@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>বৈঠকখানা - বাংলা সোশ্যাল সাইট</title>
+    <link rel="preconnect" href="https://www.youtube-nocookie.com">
+    <link rel="preconnect" href="https://i.ytimg.com">
+    <link rel="preconnect" href="https://www.google.com">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -31,12 +34,19 @@
         }
         .story-clamp {
             display: -webkit-box;
-            -webkit-line-clamp: 5;
+            -webkit-line-clamp: 6;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         @keyframes popupShrink {
             from { width: 100%; }
@@ -47,6 +57,7 @@
 <body class="bg-neutral-50 text-neutral-900 antialiased min-h-screen pb-10">
 
     <div id="app" class="min-h-screen flex flex-col"></div>
+    <div id="tvDock" style="position:absolute;display:none;z-index:30;top:0;left:0" class="rounded-2xl overflow-hidden bg-black"></div>
 
     <script>
         // ১. ফায়ারবেস কনফিগারেশন
@@ -66,9 +77,13 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const NEWS_TTL = 60 * 60 * 1000;      // ১ ঘণ্টা পরপর সংবাদ আপডেট
-        const OTHER_TTL = 6 * 60 * 60 * 1000; // ৬ ঘণ্টা পরপর কুরআন ও হাদিস আপডেট
-        const CACHE_KEY = "boithokkhana_live_cards_v5";
+        const CACHE_KEY = "boithokkhana_live_cards_v10";
+
+        // চ্যাট কনস্ট্যান্টস
+        const MAX_ACTIVE_CHATS = 3;
+        const CHAT_ACTIVE_DURATION_MS = 5 * 60 * 1000;
+        const CHAT_HISTORY_DELETE_MS = 7 * 60 * 1000;
+        const DAILY_CHAT_LIMIT_SEC = 5 * 60;
 
         const professions = [
             "কৃষক", "ছাত্র", "শিক্ষক", "প্রকৌশলী",
@@ -90,7 +105,6 @@
             ["সোনায় সোহাগা।", "ভালোর সাথে আরও ভালোর মিলন।"]
         ];
 
-        // ১১৪টি সূরার বিশুদ্ধ বাংলা নাম
         const SURAH_NAMES_BN = [
             "", "আল-ফাতিহা", "আল-বাকারা", "আলে ইমরান", "আন-নিসা", "আল-মায়িদাহ", "আল-আনআম", "আল-আরাফ", "আল-আনফাল", "আত-তাওবাহ", "ইউনুস",
             "হুদ", "ইউসুফ", "আর-রাদ", "ইবরাহীম", "আল-হিজর", "আন-নাহল", "বনী ইসরাঈল", "আল-কাহফ", "মারইয়াম", "ত্বা-হা",
@@ -98,7 +112,7 @@
             "লুকমান", "আস-সাজদাহ", "আল-আহযাব", "সাবা", "ফাতির", "ইয়াসীন", "আস-সাফফাত", "সোয়াদ", "আয-যুমার", "গাফির",
             "হা-মীম সাজদাহ", "আশ-শূরা", "আয-যুখরুফ", "আদ-দুখান", "আল-জাসিয়াহ", "আল-আহকাফ", "মুহাম্মদ", "আল-ফাতহ", "আল-হুজুরাত", "ক্বাফ",
             "আয-যারিয়াত", "আত-তূর", "আন-নাজম", "আল-ক্বামার", "আর-রাহমান", "আল-ওয়াকিয়াহ", "আল-হাদীদ", "আল-মুজাদালাহ", "আল-হাশর", "আল-মুমতাহিনাহ",
-            "আস-সাফ", "আল-জুমুআহ", "আল-মুনাফিকুন", "আত-তাগাবুন", "আত-তালাক", "আত-তাহরীম", "আল-মুলক", "আল-ক্বালাম", "আল-হাক্কাহ", "আল-মাআরিজ",
+            "আস-সাফ", "আল-জুমুআহ", "আল-মুনাফিকুন", "আত-তাগাবুন", "আত-তালাক", "আল-তাহরীম", "আল-মুলক", "আল-ক্বালাম", "আল-হাক্কাহ", "আল-মাআরিজ",
             "নূহ", "আল-জিন", "আল-মুযযাম্মিল", "আল-মুদ্দাসসির", "আল-কিয়ামাহ", "আদ-দাহর", "আল-মুরসালাত", "আন-নাবা", "আন-নাযিআত", "আবাসা",
             "আত-তাকভীর", "আল-ইনফিতার", "আল-মুতাফফিফীন", "আল-ইনশিকাক", "আল-বুরূজ", "আত-তারিক", "আল-আলা", "আল-গাশিয়াহ", "আল-ফাজর", "আল-বালাদ",
             "আশ-শামস", "আল-লাইল", "আদ-দুহা", "আল-ইনশিরাহ", "আল-তীন", "আল-আলাক", "আল-ক্বদর", "আল-বাইয়্যিনাহ", "আয-যিলযাল", "আল-আদিয়াত",
@@ -106,45 +120,35 @@
             "আল-লাহাব", "আল-ইখলাস", "আল-ফালাক", "আন-নাস"
         ];
 
-        const BENGALI_QURAN_FALLBACK = [
-            "“হে মুমিনগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।”\n— সূরা আল-বাকারা (২), আয়াত নং: ১৫৩",
-            "“নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।”\n— সূরা আল-ইনশিরাহ (৯৪), আয়াত নং: ৫-৬",
-            "“তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আর আমার কৃতজ্ঞতা প্রকাশ করো, অকৃতজ্ঞ হয়ো না।”\n— সূরা আল-বাকারা (২), আয়াত নং: ১৫২",
-            "“আল্লাহ কারো ওপর তার সাধ্যের অতিরিক্ত বোঝা চাপিয়ে দেন না।”\n— সূরা আল-বাকারা (২), আয়াত নং: ২৮৬"
+        const DETAILED_QURAN_TAFSIR_LIST = [
+            `“হে মুমিনগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।”\n— সূরা আল-বাকারা (২), আয়াত নং: ১৫৩\n\nবিস্তারিত তাফসির:\n• প্রেক্ষাপট ও মর্মকথা: মানুষের জীবনে বিপদ, মানসিক চাপ ও সংকট আসা স্বাভাবিক। এই আয়াতে আল্লাহ তাআলা মুমিনদের দুটি স্থায়ী অবলম্বনের কথা বলেছেন—সবর (ধৈর্য) ও সালাত।\n• ধৈর্যের স্তর: বিপদে ভেঙে না পড়ে শোক ও কষ্ট সামলে নেওয়া, হারাম থেকে নিজেকে বাঁচিয়ে রাখা এবং আল্লাহর বিধান পালনে অটল থাকা—সবই ধৈর্যের অন্তর্ভুক্ত।\n• সালাতের ভূমিকা: সালাত বান্দাকে সরাসরি রবের সাথে যুক্ত করে, অন্তরের অস্থিরতা দূর করে এবং সঠিক সিদ্ধান্ত নেওয়ার মানসিক শক্তি জোগায়।`,
+            `“নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।”\n— সূরা আল-ইনশিরাহ (৯৪), আয়াত নং: ৫-৬\n\nবিস্তারিত তাফসির:\n• প্রেক্ষাপট ও মর্মকথা: কঠিন প্রতিকূলতার মাঝে মুমিনদের হৃদয়ে প্রশান্তি ও দৃঢ়তা দান করতে এই আয়াত নাজিল হয়।\n• তাফসিরের বিশেষ দিক: দুনিয়ার কোনো অবস্থাই চিরস্থায়ী নয়—রাতের আঁধারের পর যেমন সকাল আসে, তেমনি সংকটের পর স্বস্তি আসে।\n• করণীয় শিক্ষা: কঠিন সময়ে হতাশ না হয়ে আল্লাহর প্রতি সুধারণা রাখা, চেষ্টা অব্যাহত রাখা এবং স্বস্তির সময়ে শোকরগুজার হওয়া এই আয়াতের মূল শিক্ষা।`,
+            `“তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আর আমার কৃতজ্ঞতা প্রকাশ করো, অকৃতজ্ঞ হয়ো না।”\n— সূরা আল-বাকারা (২), আয়াত নং: ১৫২\n\nবিস্তারিত তাফসির:\n• জিকির ও প্রতিদান: বান্দা যখন অন্তর ও জবানে আল্লাহকে স্মরণ করে, তখন আল্লাহও বান্দাকে রহমত, মাগফিরাত ও বিশেষ অনুগ্রহের মাধ্যমে স্মরণ করেন।\n• কৃতজ্ঞতার গুরুত্ব: শোকরিয়া শুধু মুখে ‘আলহামদুলিল্লাহ’ বলার মধ্যে সীমাবদ্ধ নয়; বরং আল্লাহর দেওয়া নেয়ামতকে সঠিক পথে ও বৈধ কাজে ব্যয় করাই প্রকৃত কৃতজ্ঞতা।`,
+            `“আল্লাহ কারো ওপর তার সাধ্যের অতিরিক্ত বোঝা চাপিয়ে দেন না।”\n— সূরা আল-বাকারা (২), আয়াত নং: ২৮৬\n\nবিস্তারিত তাফসির:\n• ন্যায়বিচার ও রহমত: এই আয়াত আল্লাহর সীমাহীন দয়া ও প্রজ্ঞার প্রমাণ। শরিয়তের কোনো হুকুম বা জীবনের কোনো পরীক্ষা এমন নয় যা মানুষ বহন করতে অক্ষম।\n• আত্মিক শিক্ষা: নিজের সীমাবদ্ধতা নিয়ে অযথা অপরাধবোধ বা চরম হতাশায় না ভুগে সাধ্যমতো চেষ্টা করাই বান্দার দায়িত্ব।`
         ];
 
-        const BENGALI_HADITH_FALLBACK = [
-            "“তোমাদের মধ্যে সেই ব্যক্তিই সর্বোত্তম, যে নিজে কুরআন শিক্ষা করে এবং অপরকে তা শিক্ষা দেয়।”\n— সহীহ বুখারী, হাদিস নং: ৫০২৭",
-            "“সমস্ত আমল নিয়তের ওপর নির্ভরশীল। আর প্রত্যেক ব্যক্তি তাই পাবে, যা সে নিয়ত করবে।”\n— সহীহ বুখারী, হাদিস নং: ১",
-            "“প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিম নিরাপদ থাকে।”\n— সহীহ বুখারী, হাদিস নং: ১০",
-            "“তোমাদের কেউ প্রকৃত মুমিন হতে পারবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে তার ভাইয়ের জন্যও তাই পছন্দ করে।”\n— সহীহ বুখারী, হাদিস নং: ১৩",
-            "“যে ব্যক্তি আল্লাহ ও শেষ দিবসের প্রতি ঈমান রাখে, সে যেন উত্তম কথা বলে অথবা চুপ থাকে।”\n— সহীহ বুখারী, হাদিস নং: ৬০১৮",
-            "“পবিত্রতা ঈমানের অর্ধেক। আর ‘আলহামদুলিল্লাহ’ পাল্লাকে পরিপূর্ণ করে দেয়।”\n— সহীহ মুসলিম, হাদিস নং: ২২৩"
+        const DETAILED_HADITH_BEKKHA_LIST = [
+            `“তোমাদের মধ্যে সেই ব্যক্তিই সর্বোত্তম, যে নিজে কুরআন শিক্ষা করে এবং অপরকে তা শিক্ষা দেয়।”\n— সহীহ বুখারী, হাদিস নং: ৫০২৭\n\nবিস্তারিত ব্যাখ্যা:\n• শ্রেষ্ঠত্বের মানদণ্ড: ইসলামে ইলম ও আমলের মূল্য অনেক বেশি। কুরআনের সাথে সম্পর্ক স্থাপন করা ঈমানের প্রাণ।\n• শিক্ষা ও শিক্ষাদান: নিজে শুদ্ধভাবে কুরআন তিলাওয়াত ও বিধান শেখা প্রথম ধাপ; আর অর্জিত জ্ঞান অন্যের মাঝে ছড়িয়ে দেওয়া সাদকায়ে জারিয়ার সমতুল্য।`,
+            `“সমস্ত আমল নিয়তের ওপর নির্ভরশীল। আর প্রত্যেক ব্যক্তি তাই পাবে, যা সে নিয়ত করবে।”\n— সহীহ বুখারী, হাদিস নং: ১\n\nবিস্তারিত ব্যাখ্যা:\n• নিয়তের কেন্দ্রীয় গুরুত্ব: যেকোনো কাজের ফলাফল ও গ্রহণযোগ্যতা নির্ভর করে মানুষের অন্তরের উদ্দেশ্যের ওপর।\n• ইখলাস বা একনিষ্ঠতা: কেবল আল্লাহর সন্তুষ্টির উদ্দেশ্যে কাজ করলে সাধারণ কাজও ইবাদতে পরিণত হয়।`,
+            `“প্রকৃত মুসলিম সেই ব্যক্তি, যার জিহ্বা ও হাত থেকে অন্য মুসলিম নিরাপদ থাকে।”\n— সহীহ বুখারী, হাদিস নং: ১০\n\nবিস্তারিত ব্যাখ্যা:\n• সামাজিক নিরাপত্তা ও চরিত্র: প্রকৃত ঈমান কেবল আনুষ্ঠানিক ইবাদতে সীমাবদ্ধ নয়, বরং মানুষের আচরণেও তা প্রতিফলিত হতে হয়।\n• জিহ্বা ও হাতের সংযম: কথায় ও কাজে অন্যের জন্য প্রশান্তি ও নিরাপত্তার কারণ হওয়াই সুন্দর মুসলিম চরিত্রের পরিচয়।`,
+            `“তোমাদের কেউ প্রকৃত মুমিন হতে পারবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে তার ভাইয়ের জন্যও তাই পছন্দ করে।”\n— সহীহ বুখারী, হাদিস নং: ১৩\n\nবিস্তারিত ব্যাখ্যা:\n• ভ্রাতৃত্ব ও সহমর্মিতা: এই হাদিস সমাজে স্বার্থপরতা দূর করে সহমর্মিতা ও ভ্রাতৃত্ববোধ গড়ে তোলার নির্দেশ দেয়।\n• কল্যাণকামিতা: অন্যের কল্যাণ ও সফলতার জন্য দোয়া ও সহযোগিতা করাই এর মূল শিক্ষা।`
         ];
 
         const hasBengaliScript = str => /[\u0980-\u09FF]/.test(String(str || ''));
-        // ম্যানুয়াল কার্ডে যেকোনো ভাষার লেখা চলবে; অটো কার্ডে বাংলা থাকতে হবে
         const validStory = (item, idx) => !!item && (item.mode === 'manual'
             ? !!item.text
             : hasBengaliScript(item.title) && (idx === 0 || idx === 3 || hasBengaliScript(item.text)));
+
         const STORY_DEFAULTS = [
-            { id: 'st1', title: 'আজকের তারিখ ও সময়', text: '' },
-            { id: 'st2', title: 'আজকের কুরআন আয়াত', text: BENGALI_QURAN_FALLBACK[0] },
-            { id: 'st3', title: 'আজকের হাদিস', text: BENGALI_HADITH_FALLBACK[0] },
-            { id: 'st4', title: 'বাংলার প্রবাদ', text: '' },
-            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক' }
+            { id: 'st1', title: 'আজকের তারিখ ও সময়', text: '', syncHours: 1 },
+            { id: 'st2', title: 'আজকের কুরআন আয়াত ও বিস্তারিত তাফসির', text: DETAILED_QURAN_TAFSIR_LIST[0], syncHours: 6 },
+            { id: 'st3', title: 'আজকের হাদিস ও বিস্তারিত ব্যাখ্যা', text: DETAILED_HADITH_BEKKHA_LIST[0], syncHours: 6 },
+            { id: 'st4', title: 'বাংলার প্রবাদ', text: '', syncHours: 6 },
+            { id: 'st5', title: 'সর্বশেষ সংবাদ (জাতীয়, আন্তর্জাতিক ও খেলাধুলা)', text: '• [জাতীয়] দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• [আন্তর্জাতিক] বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• [খেলাধুলা] দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1 }
         ];
         const storyOpen = {};
 
-        // ৫টি লাইভ কার্ড (সম্পূর্ণ বাংলা লেখা)
-        let fixedStories = [
-            { id: 'st1', title: 'আজকের তারিখ ও সময়', text: '' },
-            { id: 'st2', title: 'আজকের কুরআন আয়াত', text: BENGALI_QURAN_FALLBACK[0] },
-            { id: 'st3', title: 'আজকের হাদিস', text: BENGALI_HADITH_FALLBACK[0] },
-            { id: 'st4', title: 'বাংলার প্রবাদ', text: '' },
-            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• শিক্ষা, কৃষি ও প্রযুক্তিতে এগিয়ে যাচ্ছে বাংলাদেশ\n— সূত্র: বাংলা সংবাদ ডেস্ক' }
-        ];
-
+        let fixedStories = STORY_DEFAULTS.map(x => ({ ...x }));
         let storyIndex = 0;
         let otherUpdatedAt = 0;
         let newsUpdatedAt = 0;
@@ -152,13 +156,35 @@
         let newsBusy = false;
         let popupAutoCloseTimer = null;
 
-        // লোকাল ক্যাশ থেকে তাৎক্ষণিক লোড
+        let tvActiveIdx = 0;
+
+        // ---------- রিফ্রেশের পরও একই পেজে থাকার জন্য ----------
+        const UI_KEY = 'boithokkhana_ui_state';
+        const RESTORABLE_VIEWS = ['feed', 'chat', 'television', 'notifications', 'profile', 'all_members', 'editor_panel'];
+        let lastUiSaved = '';
+        function loadUiState() {
+            try { return JSON.parse(localStorage.getItem(UI_KEY) || 'null') || {}; } catch (e) { return {}; }
+        }
+        function saveUiState() {
+            if (!state.currentUser || !RESTORABLE_VIEWS.includes(state.currentView)) return;
+            const s = JSON.stringify({
+                v: state.currentView,
+                p: state.currentView === 'profile' ? state.viewingProfilePhone : null,
+                c: state.activeChatId || null,
+                pop: !!state.chatPopOpen,
+                min: !!state.chatPopMinimized
+            });
+            if (s === lastUiSaved) return;
+            lastUiSaved = s;
+            try { localStorage.setItem(UI_KEY, s); } catch (e) {}
+        }
+
         try {
             const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
             if (cached && Array.isArray(cached.items) && cached.items.length === 5) {
                 cached.items.forEach((item, idx) => {
                     if (validStory(item, idx)) {
-                        fixedStories[idx] = item;
+                        fixedStories[idx] = { ...STORY_DEFAULTS[idx], ...item };
                     }
                 });
                 otherUpdatedAt = cached.otherUpdatedAt || 0;
@@ -176,6 +202,17 @@
             } catch (e) {}
         }
 
+        function getBangladeshDateObj() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utcMs + (6 * 3600000));
+        }
+
+        function getTodayKeyBD() {
+            const d = getBangladeshDateObj();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
         let state = {
             currentUser: null,
             authReady: false,
@@ -185,9 +222,21 @@
             postsMore: false,
             memberQuery: '',
             adminQuery: '',
+            chatUserQuery: '',
+            showAddChatPicker: false,
             users: [],
             posts: [],
             notifications: [],
+            chats: [],
+            activeChatId: null,
+            chatPopOpen: false,
+            chatPopMinimized: false,
+            chatPopUserPicker: false,
+            chatPopQuery: '',
+            tvSchedulesByDate: {},
+            tvPlaylist: [],
+            tvStartByDate: {},
+            editorSelectedDate: getTodayKeyBD(),
             currentView: 'login',
             activeModalPostId: null,
             viewingProfilePhone: null,
@@ -226,6 +275,29 @@
             return t.length > n ? t.slice(0, n - 1) + '…' : t;
         };
 
+        function formatCountdownBn(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = String(totalSec % 60).padStart(2, '0');
+            if (h > 0) {
+                return `${toBnDigits(h)}:${toBnDigits(String(m).padStart(2, '0'))}:${toBnDigits(s)}`;
+            }
+            return `${toBnDigits(m)}:${toBnDigits(s)}`;
+        }
+
+        function formatMediaSecBn(sec) {
+            if (!isFinite(sec) || sec < 0) return '০:০০';
+            const total = Math.floor(sec);
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = String(total % 60).padStart(2, '0');
+            if (h > 0) {
+                return `${toBnDigits(h)}:${toBnDigits(String(m).padStart(2, '0'))}:${toBnDigits(s)}`;
+            }
+            return `${toBnDigits(m)}:${toBnDigits(s)}`;
+        }
+
         function showToast(msg, isError = false) {
             const old = document.getElementById('bk-toast');
             if (old) old.remove();
@@ -238,7 +310,7 @@
             }`;
             el.textContent = msg;
             document.body.appendChild(el);
-            setTimeout(() => { if (el.parentNode) el.remove(); }, 3200);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 3600);
         }
 
         function showPromptModal({ title, placeholder = '', type = 'text', defaultValue = '', confirmLabel = 'সংরক্ষণ' }) {
@@ -301,6 +373,158 @@
             else t.src = getAutoAvatar();
         }, true);
 
+        // ---------- YouTube Embed Code ও লিংক পার্সার ----------
+        function extractEmbedSrcFromCode(input) {
+            const raw = String(input || '').trim();
+            if (!raw) return '';
+            const srcMatch = raw.match(/<iframe[^>]*\ssrc=["']([^"']+)["'][^>]*>/i);
+            return srcMatch && srcMatch[1] ? srcMatch[1].trim() : raw;
+        }
+
+        function extractYouTubeId(urlOrEmbed) {
+            const clean = extractEmbedSrcFromCode(urlOrEmbed);
+            if (!clean) return '';
+            const patterns = [
+                /(?:youtube\.com\/watch\?.*v=|youtube-nocookie\.com\/embed\/|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+                /^([a-zA-Z0-9_-]{11})$/
+            ];
+            for (const p of patterns) {
+                const m = clean.match(p);
+                if (m && m[1]) return m[1];
+            }
+            return '';
+        }
+
+        function buildYouTubeEmbedSrc(ytId, autoplay = false) {
+            const ap = autoplay ? '&autoplay=1' : '';
+            return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0&playsinline=1&modestbranding=1${ap}`;
+        }
+
+        function parseMediaUrl(urlOrEmbed) {
+            const raw = String(urlOrEmbed || '').trim();
+            if (!raw) return null;
+            const clean = extractEmbedSrcFromCode(raw);
+            const ytId = extractYouTubeId(clean);
+            if (ytId) {
+                return {
+                    type: 'youtube',
+                    id: ytId,
+                    url: `https://www.youtube.com/watch?v=${ytId}`,
+                    embedSrc: buildYouTubeEmbedSrc(ytId, false),
+                    activeEmbedSrc: buildYouTubeEmbedSrc(ytId, true)
+                };
+            }
+            if (/\.(mp3|wav|m4a|aac|oga|flac)(\?.*)?$/i.test(clean)) {
+                return { type: 'audio', url: clean };
+            }
+            return { type: 'image', url: clean };
+        }
+
+        function toggleCustomMediaPlay(uid) {
+            const media = document.getElementById('cm-media-' + uid);
+            const icon = document.getElementById('cm-icon-' + uid);
+            if (!media) return;
+            document.querySelectorAll('[id^="cm-media-"]').forEach(el => {
+                if (el.id !== 'cm-media-' + uid && !el.paused) el.pause();
+            });
+            if (media.paused) {
+                media.play().catch(() => {});
+                if (icon) icon.className = 'fa-solid fa-pause text-xs';
+            } else {
+                media.pause();
+                if (icon) icon.className = 'fa-solid fa-play text-xs ml-0.5';
+            }
+        }
+
+        function toggleCustomMediaMute(uid) {
+            const media = document.getElementById('cm-media-' + uid);
+            const icon = document.getElementById('cm-mute-' + uid);
+            if (!media) return;
+            media.muted = !media.muted;
+            if (icon) {
+                icon.className = media.muted ? 'fa-solid fa-volume-xmark text-xs' : 'fa-solid fa-volume-high text-xs';
+            }
+        }
+
+        function updateCustomMediaProgress(uid) {
+            const media = document.getElementById('cm-media-' + uid);
+            const bar = document.getElementById('cm-bar-' + uid);
+            const timeEl = document.getElementById('cm-time-' + uid);
+            const icon = document.getElementById('cm-icon-' + uid);
+            if (!media) return;
+            const dur = media.duration || 0;
+            const cur = media.currentTime || 0;
+            if (bar && dur > 0) {
+                bar.style.width = Math.min(100, (cur / dur) * 100) + '%';
+            }
+            if (timeEl) {
+                timeEl.textContent = `${formatMediaSecBn(cur)} / ${formatMediaSecBn(dur)}`;
+            }
+            if (icon) {
+                icon.className = media.paused ? 'fa-solid fa-play text-xs ml-0.5' : 'fa-solid fa-pause text-xs';
+            }
+        }
+
+        function seekCustomMedia(event, uid) {
+            const media = document.getElementById('cm-media-' + uid);
+            const track = event.currentTarget;
+            if (!media || !track || !media.duration) return;
+            const rect = track.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+            media.currentTime = ratio * media.duration;
+            updateCustomMediaProgress(uid);
+        }
+
+        function renderPostMediaHTML(mediaUrl, keySuffix = 'feed') {
+            const m = parseMediaUrl(mediaUrl);
+            if (!m) return '';
+            const safe = safeUrl(m.url);
+            if (!safe) return '';
+            const uid = `${keySuffix}_${Math.abs(Array.from(safe).reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0))}`;
+
+            if (m.type === 'youtube') {
+                return `
+                    <div class="mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-950 aspect-video">
+                        <iframe class="w-full h-full" src="${esc(m.embedSrc)}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                `;
+            }
+
+            if (m.type === 'audio') {
+                return `
+                    <div class="mb-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
+                        <audio id="cm-media-${uid}" src="${safe}" preload="metadata"
+                            ontimeupdate="updateCustomMediaProgress('${uid}')"
+                            onloadedmetadata="updateCustomMediaProgress('${uid}')"
+                            onended="updateCustomMediaProgress('${uid}')"></audio>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="toggleCustomMediaPlay('${uid}')" class="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs transition" aria-label="Play/Pause">
+                                <i id="cm-icon-${uid}" class="fa-solid fa-play text-xs ml-0.5"></i>
+                            </button>
+                            <div class="flex-grow min-w-0 space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="font-bold text-emerald-900 flex items-center gap-1.5"><i class="fa-solid fa-waveform-lines text-emerald-600"></i> অডিও বার্তা</span>
+                                    <span id="cm-time-${uid}" class="text-neutral-600 font-semibold tabular-nums">০:০০ / ০:০০</span>
+                                </div>
+                                <div onclick="seekCustomMedia(event, '${uid}')" class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden cursor-pointer">
+                                    <div id="cm-bar-${uid}" class="h-full bg-emerald-600 w-0 transition-all duration-75"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleCustomMediaMute('${uid}')" class="w-8 h-8 rounded-full bg-white border border-emerald-200 hover:bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0" aria-label="Mute/Unmute">
+                                <i id="cm-mute-${uid}" class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 max-h-80 flex items-center justify-center">
+                    <img src="${safe}" alt="Post image" class="w-full object-cover max-h-80">
+                </div>
+            `;
+        }
+
         function timeAgo(ts, fallback) {
             if (!ts) return fallback || 'এইমাত্র';
             const s = Math.floor((Date.now() - ts) / 1000);
@@ -309,13 +533,6 @@
             if (s < 86400) return bnNum(Math.floor(s / 3600)) + ' ঘণ্টা আগে';
             if (s < 2592000) return bnNum(Math.floor(s / 86400)) + ' দিন আগে';
             return new Date(ts).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
-        }
-
-        // বাংলাদেশ স্ট্যান্ডার্ড সময় (BST, UTC+6)
-        function getBangladeshDateObj() {
-            const now = new Date();
-            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
-            return new Date(utcMs + (6 * 3600000));
         }
 
         function getStandardTimeBD() {
@@ -333,7 +550,6 @@
             return `${period} ${toBnDigits(h12)}:${toBnDigits(m)}:${toBnDigits(s)} (বাংলাদেশ সময়)`;
         }
 
-        // সঠিক বাংলা সন (সংশোধিত বাংলা বর্ষপঞ্জি)
         function banglaDate(d = getBangladeshDateObj()) {
             const y = d.getFullYear();
             let sy = y, by = y - 593;
@@ -351,12 +567,11 @@
             return `${bnNum(off + 1)} ${names[m]} ${bnNum(by)} বাংলা সন`;
         }
 
-        // সঠিক হিজরি তারিখ ও বাংলায় আরবি মাসের নাম
         function hijriDateBD(d = getBangladeshDateObj()) {
             const bdDay = new Date(d.getTime() - 864e5);
             const hijriMonthsBn = [
                 'মুহররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি',
-                'জমাদিউল আউয়াল', 'জমাদিউস সানি', 'রজব', 'শাবান',
+                'জমাদিউল আউয়াল', 'জমাদিউল সানি', 'রজব', 'শাবান',
                 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'
             ];
 
@@ -376,7 +591,6 @@
                 } catch (e) {}
             }
 
-            // ব্যাকআপ গাণিতিক হিজরি হিসাব
             const jd = Math.floor((Date.UTC(bdDay.getFullYear(), bdDay.getMonth(), bdDay.getDate()) / 864e5) + 2440587.5);
             let l = jd - 1948440 + 10632;
             const n = Math.floor((l - 1) / 10631);
@@ -401,21 +615,27 @@
             return `বার: ${wd}\nইংরেজি: ${en}\nবাংলা: ${bn}\nআরবি: ${ar}`;
         }
 
+        function getCardSyncMs(idx) {
+            const hrs = Math.max(0.25, Number(fixedStories[idx]?.syncHours) || (idx === 0 || idx === 4 ? 1 : 6));
+            return hrs * 3600 * 1000;
+        }
+
         function liveStory(st) {
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
             if (st.id === 'st4') {
-                const slot = Math.floor(Date.now() / OTHER_TTL);
+                const slot = Math.floor(Date.now() / getCardSyncMs(3));
                 const pr = PROVERBS[slot % PROVERBS.length];
                 return { ...st, text: `“${pr[0]}”\nঅর্থ: ${pr[1]}` };
             }
             return st;
         }
 
-        // লাইভ স্ট্যান্ডার্ড ঘড়ি আপডেট (প্রতি সেকেন্ডে, পেজ রি-রেন্ডার না করে)
         setInterval(() => {
             const clockEl = document.getElementById('liveStandardClock');
             if (clockEl) clockEl.textContent = getStandardTimeBD();
+            tickChatsLifecycle();
+            tvTick();
         }, 1000);
 
         async function fetchJson(url, ms = 7500) {
@@ -428,16 +648,34 @@
             } finally { clearTimeout(t); }
         }
 
-        // ---------- রিয়েল সংবাদ সোর্স (একাধিক বাংলা পত্রিকার RSS) ----------
+        // ---------- জাতীয়, আন্তর্জাতিক ও খেলাধুলা নিয়ে টপ ৭টি সংবাদের ব্যাকগ্রাউন্ড সোর্স ----------
         const NEWS_SOURCES = [
-            { name: 'বিবিসি বাংলা', rss: 'https://feeds.bbci.co.uk/bengali/rss.xml' },
-            { name: 'প্রথম আলো', rss: 'https://www.prothomalo.com/feed/' },
-            { name: 'যুগান্তর', rss: 'https://www.jugantor.com/feed/rss.xml' },
-            { name: 'কালের কণ্ঠ', rss: 'https://www.kalerkantho.com/rss.xml' },
-            { name: 'জাগো নিউজ', rss: 'https://www.jagonews24.com/rss/rss.xml' },
-            { name: 'বাংলা নিউজ ২৪', rss: 'https://www.banglanews24.com/rss/rss.xml' }
+            // জাতীয় (National)
+            { name: 'প্রথম আলো', category: 'জাতীয়', rss: 'https://www.prothomalo.com/feed/' },
+            { name: 'যুগান্তর', category: 'জাতীয়', rss: 'https://www.jugantor.com/feed/rss.xml' },
+            { name: 'কালের কণ্ঠ', category: 'জাতীয়', rss: 'https://www.kalerkantho.com/rss.xml' },
+            { name: 'জাগো নিউজ', category: 'জাতীয়', rss: 'https://www.jagonews24.com/rss/national.xml' },
+            { name: 'বাংলা নিউজ ২৪', category: 'জাতীয়', rss: 'https://www.banglanews24.com/rss/national.xml' },
+            // আন্তর্জাতিক (International)
+            { name: 'বিবিসি বাংলা', category: 'আন্তর্জাতিক', rss: 'https://feeds.bbci.co.uk/bengali/rss.xml' },
+            { name: 'জাগো নিউজ', category: 'আন্তর্জাতিক', rss: 'https://www.jagonews24.com/rss/international.xml' },
+            { name: 'বাংলা নিউজ ২৪', category: 'আন্তর্জাতিক', rss: 'https://www.banglanews24.com/rss/international.xml' },
+            // খেলাধুলা (Sports)
+            { name: 'জাগো নিউজ', category: 'খেলাধুলা', rss: 'https://www.jagonews24.com/rss/sports.xml' },
+            { name: 'বাংলা নিউজ ২৪', category: 'খেলাধুলা', rss: 'https://www.banglanews24.com/rss/sports.xml' },
+            { name: 'প্রথম আলো খেলা', category: 'খেলাধুলা', rss: 'https://www.prothomalo.com/sports/feed' }
         ];
-        const isHttpLink = u => /^https?:\/\//i.test(String(u || ''));
+
+        function classifyNewsCategory(title, defaultCategory = 'জাতীয়') {
+            const t = String(title || '');
+            const sportsKw = /(ক্রিকেট|ফুটবল|সাকিব|তামিম|লিটন|মুশফিক|মেসি|রোনালদো|নেইমার|বিশ্বকাপ|বিপিএল|আইপিএল|টেস্ট|ওয়ানডে|টি-টোয়েন্টি|গোল|ম্যাচ|টুর্নামেন্ট|অলিম্পিক|ফিফা|আইসিসি|বিসিবি|খেলোয়াড়|কোচ|সেমিফাইনাল|ফাইনাল|চ্যাম্পিয়ন|ব্রাজিল|আর্জেন্টিনা)/;
+            const intlKw = /(যুক্তরাষ্ট্র|আমেরিকা|ভারত|পাকিস্তান|চীন|রাশিয়া|ইউক্রেন|গাজা|ইসরায়েল|ফিলিস্তিন|ইরান|মধ্যপ্রাচ্য|জাতিসংঘ|ব্রিটেন|যুক্তরাজ্য|লন্ডন|ফ্রান্স|জার্মানি|জাপান|কানাডা|অস্ট্রেলিয়া|সৌদি|তুরস্ক|মালয়েশিয়া|ট্রাম্প|পুতিন|মোদি|বিশ্ব|আন্তর্জাতিক)/;
+            if (sportsKw.test(t)) return 'খেলাধুলা';
+            if (intlKw.test(t)) return 'আন্তর্জাতিক';
+            return defaultCategory || 'জাতীয়';
+        }
+
+        const isHttpLink = u => /^https?:\/\//i.test(extractEmbedSrcFromCode(u));
         const isManual = i => !!(fixedStories[i] && fixedStories[i].mode === 'manual');
 
         function parseFeedTime(p) {
@@ -447,21 +685,31 @@
             return isNaN(t) ? 0 : Math.min(t, Date.now());
         }
 
-        function parseFeedXml(xml, srcName) {
+        function parseFeedXml(xml, srcName, srcCategory) {
             const doc = new DOMParser().parseFromString(xml, 'text/xml');
-            return Array.from(doc.querySelectorAll('item')).slice(0, 15).map(it => {
+            return Array.from(doc.querySelectorAll('item')).slice(0, 12).map(it => {
                 const g = tag => (it.querySelector(tag)?.textContent || '').trim();
-                return { title: g('title'), link: g('link'), time: parseFeedTime(g('pubDate')), source: srcName };
+                const title = g('title');
+                return {
+                    title,
+                    link: g('link'),
+                    time: parseFeedTime(g('pubDate')),
+                    source: srcName,
+                    category: classifyNewsCategory(title, srcCategory)
+                };
             });
         }
 
         async function fetchFeedItems(src) {
-            // ১ম চেষ্টা: rss2json; ব্যর্থ হলে ২য় চেষ্টা: সরাসরি RSS XML (প্রক্সি দিয়ে)
             try {
                 const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 6500);
                 if (f.status && f.status !== 'ok') throw new Error('rss2json');
-                const items = (f.items || []).slice(0, 15).map(i => ({
-                    title: i.title, link: i.link, time: parseFeedTime(i.pubDate), source: src.name
+                const items = (f.items || []).slice(0, 12).map(i => ({
+                    title: i.title,
+                    link: i.link,
+                    time: parseFeedTime(i.pubDate),
+                    source: src.name,
+                    category: classifyNewsCategory(i.title, src.category)
                 }));
                 if (items.length) return items;
             } catch (e) {}
@@ -470,7 +718,7 @@
             try {
                 const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(src.rss), { signal: c.signal });
                 if (!r.ok) throw new Error(r.status);
-                return parseFeedXml(await r.text(), src.name);
+                return parseFeedXml(await r.text(), src.name, src.category);
             } finally { clearTimeout(t); }
         }
 
@@ -495,42 +743,78 @@
                 if (force) showToast('সংবাদ কার্ড এখন ম্যানুয়াল মোডে আছে। অটোতে ফেরালে আপডেট হবে।', true);
                 return false;
             }
-            if (!force && (Date.now() - newsUpdatedAt < NEWS_TTL)) return false;
+            if (!force && (Date.now() - newsUpdatedAt < getCardSyncMs(4))) return false;
             newsBusy = true;
             try {
                 const results = await Promise.allSettled(NEWS_SOURCES.map(fetchFeedItems));
                 const now = Date.now();
                 let all = [];
-                let liveSources = 0;
                 results.forEach(r => {
-                    if (r.status === 'fulfilled' && r.value.length) { liveSources++; all = all.concat(r.value); }
+                    if (r.status === 'fulfilled' && r.value.length) {
+                        all = all.concat(r.value);
+                    }
                 });
                 all = all
-                    .map(i => ({ ...i, title: clip(i.title, 110) }))
+                    .map(i => ({
+                        ...i,
+                        title: clip(i.title, 110),
+                        category: classifyNewsCategory(i.title, i.category)
+                    }))
                     .filter(i => hasBengaliScript(i.title) && isHttpLink(i.link))
                     .filter(i => !i.time || now - i.time < 48 * 3600 * 1000);
                 all.sort((a, b) => (b.time || 0) - (a.time || 0));
 
-                const cap = liveSources >= 3 ? 2 : 4;
-                const perSrc = {};
+                // জাতীয় (৩টি), আন্তর্জাতিক (২টি) ও খেলাধুলা (২টি) মিলিয়ে মোট টপ ৭টি সংবাদ বাছাই
                 const seen = new Set();
                 const picked = [];
+                const quotas = { 'জাতীয়': 3, 'আন্তর্জাতিক': 2, 'খেলাধুলা': 2 };
+                const catCount = { 'জাতীয়': 0, 'আন্তর্জাতিক': 0, 'খেলাধুলা': 0 };
+
+                const makeKey = title => title.replace(/[\s\u200c\u200d।,.\-–:‘’“”"']/g, '').slice(0, 40);
+
+                // প্রথম ধাপ: প্রতিটি বিভাগ থেকে নির্ধারিত সংখ্যক টপ সংবাদ নেওয়া
                 for (const i of all) {
-                    const key = i.title.replace(/[\s\u200c\u200d।,.\-–:‘’“”"']/g, '').slice(0, 40);
-                    if (seen.has(key) || (perSrc[i.source] || 0) >= cap) continue;
+                    const cat = quotas[i.category] ? i.category : 'জাতীয়';
+                    const key = makeKey(i.title);
+                    if (seen.has(key) || catCount[cat] >= quotas[cat]) continue;
                     seen.add(key);
-                    perSrc[i.source] = (perSrc[i.source] || 0) + 1;
-                    picked.push(i);
-                    if (picked.length >= 6) break;
+                    catCount[cat]++;
+                    picked.push({ ...i, category: cat });
+                    if (picked.length >= 7) break;
                 }
+
+                // দ্বিতীয় ধাপ: কোনো বিভাগে কম থাকলে বাকি সর্বশেষ সংবাদ দিয়ে মোট ৭টি পূর্ণ করা
+                if (picked.length < 7) {
+                    for (const i of all) {
+                        const key = makeKey(i.title);
+                        if (seen.has(key)) continue;
+                        seen.add(key);
+                        picked.push(i);
+                        if (picked.length >= 7) break;
+                    }
+                }
+
                 if (!picked.length) {
                     if (force) showToast('এই মুহূর্তে কোনো সোর্স থেকে সংবাদ আনা যায়নি।', true);
                     return false;
                 }
-                const news = picked.map(i => ({ t: i.title, u: i.link, s: i.source, d: i.time || 0 }));
-                const text = news.map(n => '• ' + n.t + ' (' + n.s + ')').join('\n')
+
+                const news = picked.slice(0, 7).map(i => ({
+                    t: i.title,
+                    u: i.link,
+                    s: i.source,
+                    c: i.category || 'জাতীয়',
+                    d: i.time || 0
+                }));
+                const text = news.map(n => `• [${n.c}] ${n.t} (${n.s})`).join('\n')
                     + '\n— সূত্র: ' + [...new Set(news.map(n => n.s))].join(', ');
-                fixedStories[4] = { id: 'st5', title: 'সর্বশেষ সংবাদ', text, news };
+                fixedStories[4] = {
+                    ...fixedStories[4],
+                    id: 'st5',
+                    title: 'সর্বশেষ সংবাদ (জাতীয়, আন্তর্জাতিক ও খেলাধুলা)',
+                    text,
+                    news
+                };
                 newsUpdatedAt = Date.now();
                 saveLocalStoriesCache();
                 if (state.currentUser?.isEditor) {
@@ -541,13 +825,25 @@
                     }, { merge: true }).catch(() => {});
                 }
                 render();
-                if (force) showToast('সর্বশেষ সংবাদ আপডেট হয়েছে!');
+                if (force) showToast('জাতীয়, আন্তর্জাতিক ও খেলাধুলার টপ ৭টি সংবাদ আপডেট হয়েছে!');
                 return true;
             } catch (e) {
                 return false;
             } finally {
                 newsBusy = false;
             }
+        }
+
+        function buildDetailedQuranTafsir(surahBn, sNum, ayahNum, bnText) {
+            const base = DETAILED_QURAN_TAFSIR_LIST[Math.abs((sNum * 13) + ayahNum) % DETAILED_QURAN_TAFSIR_LIST.length];
+            const detailPart = base.split('\n\n')[1] || '';
+            return `“${bnText.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(ayahNum)}\n\n${detailPart}`;
+        }
+
+        function buildDetailedHadithBekkhah(bookName, hadithNum, bnText) {
+            const base = DETAILED_HADITH_BEKKHA_LIST[Math.abs(Number(hadithNum) || 1) % DETAILED_HADITH_BEKKHA_LIST.length];
+            const detailPart = base.split('\n\n')[1] || '';
+            return `“${bnText.trim()}”\n— ${bookName}, হাদিস নং: ${bnNum(hadithNum)}\n\n${detailPart}`;
         }
 
         async function refreshOtherStoriesEvery6Hours(force = false) {
@@ -557,15 +853,15 @@
                 if (force) showToast('কুরআন ও হাদিস কার্ড এখন ম্যানুয়াল মোডে আছে।', true);
                 return false;
             }
-            if (!force && (Date.now() - otherUpdatedAt < OTHER_TTL)) return false;
+            const minSyncMs = Math.min(getCardSyncMs(1), getCardSyncMs(2));
+            if (!force && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
             storyBusy = true;
             try {
-                const slot = force ? Math.floor(Date.now() / 1000) : Math.floor(Date.now() / OTHER_TTL);
+                const slot = force ? Math.floor(Date.now() / 1000) : Math.floor(Date.now() / minSyncMs);
                 const next = fixedStories.map(x => ({ ...x }));
                 let ok = 0;
 
                 await Promise.all([
-                    // কুরআন: আরবি (উসমানী) + বাংলা অনুবাদ, একই কলে; সংক্ষিপ্ত আয়াত বেছে নেওয়া হয়
                     skipAyah ? null : (async () => {
                         for (let a = 0; a < 4; a++) {
                             try {
@@ -579,16 +875,16 @@
                                 const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
                                 const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
                                 next[1] = {
+                                    ...next[1],
                                     id: 'st2',
-                                    title: 'আজকের কুরআন আয়াত',
-                                    text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
+                                    title: 'আজকের কুরআন আয়াত ও বিস্তারিত তাফসির',
+                                    text: arabic + buildDetailedQuranTafsir(surahBn, sNum, bn.numberInSurah, bn.text)
                                 };
                                 ok++;
                                 return;
                             } catch (e) {}
                         }
                     })(),
-                    // হাদিস: বুখারী, মুসলিম, আবু দাউদ (বাংলা সংস্করণ) থেকে সংক্ষিপ্ত হাদিস
                     skipHadith ? null : (async () => {
                         const editions = [
                             ['ben-bukhari', 4000, 'সহীহ বুখারী'],
@@ -605,9 +901,10 @@
                                     if (!t || !hasBengaliScript(t) || t.length > 380) continue;
                                     const num = h.hadithnumber || (first && first.hadithnumber) || n;
                                     next[2] = {
+                                        ...next[2],
                                         id: 'st3',
-                                        title: 'আজকের হাদিস',
-                                        text: `“${t}”\n— ${name}, হাদিস নং: ${bnNum(num)}`
+                                        title: 'আজকের হাদিস ও বিস্তারিত ব্যাখ্যা',
+                                        text: buildDetailedHadithBekkhah(name, num, t)
                                     };
                                     ok++;
                                     return;
@@ -617,7 +914,6 @@
                     })()
                 ]);
 
-                // কিছুই আনা না গেলে আগের (সত্যিকারের) কার্ডই থাকবে; পরের ৩০ মিনিটে আবার চেষ্টা হবে
                 if (ok === 0) {
                     if (force) showToast('এই মুহূর্তে কুরআন/হাদিস আনা যায়নি। পরে আবার চেষ্টা করুন।', true);
                     return false;
@@ -642,27 +938,28 @@
             }
         }
 
-        // ---------- এডিটরের ম্যানুয়াল কার্ড কন্ট্রোল ----------
         async function saveStoryCard(i) {
             if (!state.currentUser?.isEditor) return;
             const base = fixedStories[i];
             const mode = document.getElementById('cardMode_' + i).value;
             const title = document.getElementById('cardTitle_' + i).value.trim();
             const text = document.getElementById('cardText_' + i).value.trim();
+            const syncHours = Math.max(0.25, parseFloat(document.getElementById('cardSyncHours_' + i)?.value) || (i === 0 || i === 4 ? 1 : 6));
+
             if (mode === 'manual') {
                 if (!title || !text) {
                     showToast('ম্যানুয়াল কার্ডে শিরোনাম ও লেখা দুটোই দিন!', true);
                     return;
                 }
-                fixedStories[i] = { id: base.id, title, text, mode: 'manual' };
+                fixedStories[i] = { id: base.id, title, text, syncHours, mode: 'manual' };
             } else {
-                fixedStories[i] = { ...STORY_DEFAULTS[i] };
+                fixedStories[i] = { ...STORY_DEFAULTS[i], syncHours };
             }
             saveLocalStoriesCache();
             await pushStoriesToCloud();
             render();
             if (mode === 'manual') {
-                showToast('কার্ড ম্যানুয়াল মোডে সংরক্ষণ হয়েছে।');
+                showToast('কার্ড সংরক্ষণ হয়েছে।');
             } else {
                 showToast('কার্ড অটো মোডে ফিরেছে।');
                 if (i === 4) refreshNewsEveryHour(true);
@@ -676,7 +973,7 @@
         }
 
         setInterval(() => refreshNewsEveryHour(false), 15 * 60 * 1000);
-        setInterval(() => refreshOtherStoriesEvery6Hours(false), 30 * 60 * 1000);
+        setInterval(() => refreshOtherStoriesEvery6Hours(false), 15 * 60 * 1000);
 
         async function saveDataToCloud() {
             if (!auth.currentUser) return;
@@ -750,21 +1047,31 @@
             });
             if (first) {
                 state.authReady = true;
-                if (state.currentView === 'login' || state.currentView === 'signup') state.currentView = 'feed';
+                if (state.currentView === 'login' || state.currentView === 'signup') {
+                    const ui = loadUiState();
+                    let v = RESTORABLE_VIEWS.includes(ui.v) ? ui.v : 'feed';
+                    if (v === 'profile' && !ui.p) v = 'feed';
+                    state.currentView = v;
+                    if (v === 'profile') state.viewingProfilePhone = ui.p;
+                    if (ui.c) state.activeChatId = ui.c;
+                    if (ui.pop) { state.chatPopOpen = true; state.chatPopMinimized = !!ui.min; }
+                }
                 startNotifListener(me.phone);
+                startChatsListener(me.phone);
                 refreshNewsEveryHour(false);
                 refreshOtherStoriesEvery6Hours(false);
             }
             return true;
         }
 
-        let unsubs = [], notifUnsub = null, postsUnsub = null;
+        let unsubs = [], notifUnsub = null, postsUnsub = null, chatsUnsub = null;
 
         function stopListeners() {
             unsubs.forEach(u => u());
             unsubs = [];
             if (notifUnsub) { notifUnsub(); notifUnsub = null; }
             if (postsUnsub) { postsUnsub(); postsUnsub = null; }
+            if (chatsUnsub) { chatsUnsub(); chatsUnsub = null; }
         }
 
         function startNotifListener(phone) {
@@ -773,6 +1080,23 @@
                 state.notifications = snap.docs.map(d => d.data()).sort(byNewest);
                 synced.notifications = {};
                 state.notifications.forEach(o => { synced.notifications[o.id] = JSON.stringify(o); });
+                render();
+            }, e => console.error(e));
+        }
+
+        function startChatsListener(phone) {
+            if (chatsUnsub) chatsUnsub();
+            chatsUnsub = db.collection('chats').where('participants', 'array-contains', phone).onSnapshot(snap => {
+                state.chats = snap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+                const incomingActive = state.chats.find(c => isChatCurrentlyActive(c) && c.unreadFor === phone);
+                if (incomingActive && state.currentView !== 'chat' && !state.chatPopOpen) {
+                    state.activeChatId = incomingActive.id;
+                    state.chatPopOpen = true;
+                    state.chatPopMinimized = false;
+                }
+                if ((state.currentView === 'chat' || (state.chatPopOpen && !state.chatPopMinimized)) && state.activeChatId) {
+                    markActiveChatSeen(state.activeChatId);
+                }
                 render();
             }, e => console.error(e));
         }
@@ -791,6 +1115,14 @@
         function loadMorePosts() {
             state.postLimit += 15;
             startPostsListener();
+        }
+
+        function resolveTvDayPlaylist(schedulesByDate) {
+            const dayKey = getTodayKeyBD();
+            if (schedulesByDate && Array.isArray(schedulesByDate[dayKey])) {
+                return schedulesByDate[dayKey];
+            }
+            return [];
         }
 
         function startListeners() {
@@ -816,7 +1148,7 @@
                     const cloudItems = d.data().items;
                     cloudItems.forEach((item, idx) => {
                         if (idx < 5 && validStory(item, idx)) {
-                            fixedStories[idx] = item;
+                            fixedStories[idx] = { ...STORY_DEFAULTS[idx], ...item };
                         }
                     });
                     synced.stories = JSON.stringify(fixedStories);
@@ -830,19 +1162,30 @@
                 refreshNewsEveryHour(false);
                 refreshOtherStoriesEvery6Hours(false);
             }, err));
-            // এডিটর প্যানেল থেকে সেট করা পপআপ উইন্ডো রিয়েল-টাইম লিসেনার
             unsubs.push(db.collection('config').doc('popup').onSnapshot(d => {
                 state.popupConfig = d.exists ? d.data() : null;
                 render();
             }, err));
+            unsubs.push(db.collection('config').doc('television').onSnapshot(d => {
+                const raw = d.exists ? d.data() : {};
+                const byDate = (raw && typeof raw.byDate === 'object' && raw.byDate !== null) ? { ...raw.byDate } : {};
+                const dayKey = getTodayKeyBD();
+                if (Array.isArray(raw.items) && raw.items.length > 0 && !Array.isArray(byDate[dayKey])) {
+                    byDate[dayKey] = raw.items;
+                }
+                state.tvSchedulesByDate = byDate;
+                state.tvStartByDate = (raw && typeof raw.startByDate === 'object' && raw.startByDate !== null) ? { ...raw.startByDate } : {};
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                render();
+            }, err));
         }
 
-        // সরাসরি অথেনটিকেশন (কোনো ইমেইল ভেরিফিকেশন ছাড়াই)
         auth.onAuthStateChanged(async user => {
             stopListeners();
             if (!user) {
                 state.currentUser = null;
                 state.notifications = [];
+                state.chats = [];
                 state.popupDismissedId = null;
                 state.authReady = true;
                 if (state.currentView !== 'signup') state.currentView = 'login';
@@ -865,9 +1208,465 @@
             startListeners();
         });
 
+        // ---------- চ্যাট সিস্টেম লজিক ----------
+        function getChatIdForPair(p1, p2) {
+            return 'chat_' + [p1, p2].sort().map(p => p.replace('+', '')).join('_');
+        }
+
+        function isChatCurrentlyActive(c, now = Date.now()) {
+            if (!c || c.status !== 'active') return false;
+            if (c.seenAt && (now - c.seenAt >= CHAT_ACTIVE_DURATION_MS)) return false;
+            if (!c.seenAt && c.createdAt && (now - c.createdAt >= CHAT_HISTORY_DELETE_MS)) return false;
+            return true;
+        }
+
+        function getMyActiveChats(now = Date.now()) {
+            return state.chats.filter(c => isChatCurrentlyActive(c, now));
+        }
+
+        function getDailyUsedSeconds(chatDoc) {
+            const today = getTodayKeyBD();
+            if (!chatDoc || chatDoc.dailyDate !== today) return 0;
+            return Number(chatDoc.dailyUsedSeconds || 0);
+        }
+
+        function tickChatsLifecycle() {
+            if (!state.currentUser) return;
+            const now = Date.now();
+
+            state.chats.forEach(c => {
+                if (c.status === 'active' && c.seenAt && (now - c.seenAt >= CHAT_ACTIVE_DURATION_MS)) {
+                    const elapsedSec = Math.min(DAILY_CHAT_LIMIT_SEC, Math.floor((now - c.seenAt) / 1000));
+                    const prevDaily = getDailyUsedSeconds(c);
+                    db.collection('chats').doc(c.id).set({
+                        status: 'ended',
+                        endedAt: now,
+                        dailyDate: getTodayKeyBD(),
+                        dailyUsedSeconds: Math.min(DAILY_CHAT_LIMIT_SEC, prevDaily + elapsedSec)
+                    }, { merge: true }).catch(() => {});
+                }
+
+                const refTime = c.endedAt || c.seenAt || c.createdAt || now;
+                if ((c.messages && c.messages.length > 0) || c.status !== 'empty') {
+                    if (now - refTime >= CHAT_HISTORY_DELETE_MS) {
+                        db.collection('chats').doc(c.id).set({
+                            status: 'empty',
+                            messages: [],
+                            seenAt: null,
+                            endedAt: null,
+                            unreadFor: ''
+                        }, { merge: true }).catch(() => {});
+                    }
+                }
+
+                const remText = c.seenAt
+                    ? formatCountdownBn(Math.max(0, CHAT_ACTIVE_DURATION_MS - (now - c.seenAt)))
+                    : '০৫:০০ (অপেক্ষমাণ)';
+
+                const timerEl = document.getElementById(`chat-timer-${c.id}`);
+                if (timerEl && c.status === 'active') timerEl.textContent = remText;
+
+                const popTimerEl = document.getElementById(`chat-pop-timer-${c.id}`);
+                if (popTimerEl && c.status === 'active') popTimerEl.textContent = remText;
+            });
+        }
+
+        async function markActiveChatSeen(chatId) {
+            if (!state.currentUser || !chatId) return;
+            const c = state.chats.find(x => x.id === chatId);
+            if (!c || c.status !== 'active') return;
+            const me = state.currentUser.phone;
+            const updates = {};
+            if (c.unreadFor === me) {
+                updates.unreadFor = '';
+            }
+            if (!c.seenAt && c.initiatorPhone && c.initiatorPhone !== me) {
+                updates.seenAt = Date.now();
+            }
+            if (Object.keys(updates).length > 0) {
+                await db.collection('chats').doc(chatId).set(updates, { merge: true }).catch(() => {});
+            }
+        }
+
+        async function notifyReceiverAboutWaitingChat(targetPhone, now) {
+            if (!state.currentUser) return;
+            const nid = 'n_wait_' + targetPhone.replace('+', '') + '_' + state.currentUser.phone.replace('+', '');
+            await db.collection('notifications').doc(nid).set({
+                id: nid,
+                recipientPhone: targetPhone,
+                text: `${state.currentUser.name} আপনাকে মেসেজ করতে চাচ্ছেন।`,
+                isRead: false,
+                isEditorBroadcast: false,
+                date: 'এইমাত্র',
+                createdAt: now
+            }).catch(() => {});
+        }
+
+        async function startOrOpenChatWith(targetPhone, openInPop = false) {
+            if (!state.currentUser || targetPhone === state.currentUser.phone) return;
+            const now = Date.now();
+            const me = state.currentUser.phone;
+            const chatId = getChatIdForPair(me, targetPhone);
+            let existing = state.chats.find(c => c.id === chatId);
+
+            if (!existing) {
+                try {
+                    const doc = await db.collection('chats').doc(chatId).get();
+                    if (doc.exists) existing = doc.data();
+                } catch (e) {}
+            }
+
+            if (existing && isChatCurrentlyActive(existing, now)) {
+                state.activeChatId = chatId;
+                state.showAddChatPicker = false;
+                state.chatPopUserPicker = false;
+                if (openInPop || state.currentView !== 'chat') {
+                    state.chatPopOpen = true;
+                    state.chatPopMinimized = false;
+                } else {
+                    state.currentView = 'chat';
+                }
+                await markActiveChatSeen(chatId);
+                render();
+                return;
+            }
+
+            const myActive = getMyActiveChats(now);
+            if (myActive.length >= MAX_ACTIVE_CHATS) {
+                showToast('আপনার ইতিমধ্যে ৩টি চ্যাট চালু আছে! নতুন চ্যাট শুরু করতে আগের একটি চ্যাট শেষ (End) করুন।', true);
+                return;
+            }
+
+            if (existing && getDailyUsedSeconds(existing) >= DAILY_CHAT_LIMIT_SEC) {
+                showToast('এই ইউজারের সাথে আজকের ৫ মিনিটের চ্যাট সময় শেষ হয়েছে। আগামীকাল আবার চ্যাট করতে পারবেন।', true);
+                return;
+            }
+
+            try {
+                const targetSnap = await db.collection('chats').where('participants', 'array-contains', targetPhone).get();
+                const targetActiveCount = targetSnap.docs
+                    .map(d => d.data())
+                    .filter(c => c.id !== chatId && isChatCurrentlyActive(c, now)).length;
+                if (targetActiveCount >= MAX_ACTIVE_CHATS) {
+                    await notifyReceiverAboutWaitingChat(targetPhone, now);
+                    showToast('এই ইউজার এখন অন্য ৩টি চ্যাটে ব্যস্ত (Busy) আছেন। তাঁকে জানানো হয়েছে যে আপনি মেসেজ করতে চাচ্ছেন।', true);
+                    return;
+                }
+            } catch (e) {}
+
+            const today = getTodayKeyBD();
+            const prevDaily = existing && existing.dailyDate === today ? (existing.dailyUsedSeconds || 0) : 0;
+            const chatPayload = {
+                id: chatId,
+                participants: [me, targetPhone].sort(),
+                status: 'active',
+                initiatorPhone: me,
+                createdAt: now,
+                updatedAt: now,
+                seenAt: null,
+                endedAt: null,
+                unreadFor: '',
+                dailyDate: today,
+                dailyUsedSeconds: prevDaily,
+                messages: (existing && (now - (existing.endedAt || existing.createdAt || 0) < CHAT_HISTORY_DELETE_MS)) ? (existing.messages || []) : []
+            };
+
+            await db.collection('chats').doc(chatId).set(chatPayload);
+            state.activeChatId = chatId;
+            state.showAddChatPicker = false;
+            state.chatPopUserPicker = false;
+            if (openInPop || state.currentView !== 'chat') {
+                state.chatPopOpen = true;
+                state.chatPopMinimized = false;
+            } else {
+                state.currentView = 'chat';
+            }
+            render();
+        }
+
+        async function handleSendChatMessage(event, chatId, inputId = 'chatMsgInput') {
+            event.preventDefault();
+            const input = document.getElementById(inputId);
+            const text = (input ? input.value : '').trim();
+            if (!text || !state.currentUser) return;
+
+            const now = Date.now();
+            const me = state.currentUser.phone;
+            const c = state.chats.find(x => x.id === chatId);
+            if (!c) return;
+            const targetPhone = c.participants.find(p => p !== me);
+
+            if (!isChatCurrentlyActive(c, now)) {
+                const myActive = getMyActiveChats(now);
+                if (myActive.length >= MAX_ACTIVE_CHATS) {
+                    showToast('আপনার ইতিমধ্যে ৩টি চ্যাট চালু আছে! অন্য কারো সাথে চ্যাট করতে আগের একটি চ্যাট শেষ করুন।', true);
+                    return;
+                }
+                if (getDailyUsedSeconds(c) >= DAILY_CHAT_LIMIT_SEC) {
+                    showToast('আজকের ৫ মিনিট চ্যাট সীমা শেষ হয়েছে!', true);
+                    return;
+                }
+                try {
+                    const targetSnap = await db.collection('chats').where('participants', 'array-contains', targetPhone).get();
+                    const targetActiveCount = targetSnap.docs
+                        .map(d => d.data())
+                        .filter(x => x.id !== chatId && isChatCurrentlyActive(x, now)).length;
+                    if (targetActiveCount >= MAX_ACTIVE_CHATS) {
+                        await notifyReceiverAboutWaitingChat(targetPhone, now);
+                        showToast('রিসিভার এখন Busy (৩টি চ্যাট চালু আছে)। তাঁকে জানানো হয়েছে যে আপনি মেসেজ করতে চাচ্ছেন।', true);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            const msgObj = {
+                id: 'm_' + now,
+                senderPhone: me,
+                senderName: state.currentUser.name,
+                text,
+                createdAt: now
+            };
+
+            const isNewSession = !isChatCurrentlyActive(c, now);
+            const updatedMessages = [...(c.messages || []), msgObj];
+
+            const updatePayload = {
+                status: 'active',
+                messages: updatedMessages,
+                updatedAt: now,
+                unreadFor: targetPhone
+            };
+            if (isNewSession) {
+                updatePayload.initiatorPhone = me;
+                updatePayload.createdAt = now;
+                updatePayload.seenAt = null;
+                updatePayload.endedAt = null;
+            }
+
+            input.value = '';
+            await db.collection('chats').doc(chatId).set(updatePayload, { merge: true });
+        }
+
+        async function endChatManually(chatId) {
+            const c = state.chats.find(x => x.id === chatId);
+            if (!c) return;
+            if (!(await showConfirmModal('আপনি কি এখনই এই চ্যাট সেশনটি শেষ (End) করতে চান?', 'চ্যাট শেষ করুন'))) return;
+            const now = Date.now();
+            const elapsedSec = c.seenAt ? Math.min(DAILY_CHAT_LIMIT_SEC, Math.floor((now - c.seenAt) / 1000)) : 0;
+            const prevDaily = getDailyUsedSeconds(c);
+            await db.collection('chats').doc(chatId).set({
+                status: 'ended',
+                endedAt: now,
+                dailyDate: getTodayKeyBD(),
+                dailyUsedSeconds: Math.min(DAILY_CHAT_LIMIT_SEC, prevDaily + elapsedSec)
+            }, { merge: true });
+            showToast('চ্যাট সেশন শেষ করা হয়েছে। ৭ মিনিট পর হিস্ট্রি মুছে যাবে।');
+        }
+
+        // ---------- ফ্লোটিং Chat-Pop উইন্ডো ----------
+        function toggleChatPopWindow() {
+            if (!state.chatPopOpen) {
+                state.chatPopOpen = true;
+                state.chatPopMinimized = false;
+                const myActive = getMyActiveChats();
+                if (!state.activeChatId && myActive.length > 0) {
+                    state.activeChatId = myActive[0].id;
+                }
+                if (state.activeChatId) markActiveChatSeen(state.activeChatId);
+            } else if (state.chatPopMinimized) {
+                state.chatPopMinimized = false;
+                if (state.activeChatId) markActiveChatSeen(state.activeChatId);
+            } else {
+                state.chatPopOpen = false;
+            }
+            render();
+        }
+
+        function renderChatPopWindow() {
+            if (!state.currentUser || state.currentView === 'chat') return '';
+            const now = Date.now();
+            const me = state.currentUser.phone;
+            const myActiveChats = getMyActiveChats(now);
+            const unreadChats = myActiveChats.filter(c => c.unreadFor === me).length;
+
+            if (!state.chatPopOpen) {
+                return `
+                    <div class="fixed bottom-4 right-4 z-50">
+                        <button type="button" onclick="toggleChatPopWindow()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-lg border border-emerald-500 flex items-center gap-2 text-xs font-bold transition">
+                            <i class="fa-solid fa-comments text-sm"></i>
+                            <span>চ্যাট পপ</span>
+                            ${myActiveChats.length > 0 ? `<span class="bg-white text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full font-bold tabular-nums">${bnNum(myActiveChats.length)}</span>` : ''}
+                            ${unreadChats > 0 ? `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 border border-white"></span>` : ''}
+                        </button>
+                    </div>
+                `;
+            }
+
+            const activeChat = state.chats.find(c => c.id === state.activeChatId) || myActiveChats[0] || null;
+            if (activeChat && state.activeChatId !== activeChat.id) {
+                state.activeChatId = activeChat.id;
+            }
+
+            let activePartner = null;
+            if (activeChat) {
+                const partnerPhone = activeChat.participants.find(p => p !== me);
+                activePartner = state.users.find(u => u.phone === partnerPhone) || { name: partnerPhone, phone: partnerPhone, profilePhoto: getAutoAvatar(), profession: '' };
+            }
+
+            const isCurrentSessionLive = activeChat && isChatCurrentlyActive(activeChat, now);
+            const remainingMs = (isCurrentSessionLive && activeChat.seenAt)
+                ? Math.max(0, CHAT_ACTIVE_DURATION_MS - (now - activeChat.seenAt))
+                : CHAT_ACTIVE_DURATION_MS;
+
+            const q = (state.chatPopQuery || '').trim().toLowerCase();
+            const candidateUsers = state.users.filter(u =>
+                u.phone !== me && (!q || [u.name, u.phone, u.location, u.profession].join(' ').toLowerCase().includes(q))
+            );
+
+            if (state.chatPopMinimized) {
+                return `
+                    <div class="fixed bottom-4 right-4 z-50 w-72 bg-white border border-emerald-300 rounded-2xl shadow-xl overflow-hidden">
+                        <div class="bg-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+                            <button type="button" onclick="state.chatPopMinimized = false; ${activeChat ? `markActiveChatSeen('${esc(activeChat.id)}');` : ''} render();" class="flex items-center gap-2 min-w-0 text-left flex-grow">
+                                <i class="fa-solid fa-comments text-xs"></i>
+                                <span class="text-xs font-bold truncate">${activePartner ? esc(activePartner.name) : `চ্যাট পপ (${bnNum(myActiveChats.length)}/৩)`}</span>
+                                ${unreadChats > 0 ? `<span class="bg-rose-500 text-white text-[10px] px-1.5 rounded-full font-bold">${bnNum(unreadChats)}</span>` : ''}
+                            </button>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button type="button" onclick="state.chatPopMinimized = false; render();" class="w-6 h-6 rounded-lg hover:bg-emerald-700 flex items-center justify-center text-xs" title="বড় করুন">
+                                    <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px]"></i>
+                                </button>
+                                <button type="button" onclick="state.chatPopOpen = false; render();" class="w-6 h-6 rounded-lg hover:bg-emerald-700 flex items-center justify-center text-xs" title="বন্ধ করুন">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+                <div class="pointer-events-auto w-full max-w-[17rem] bg-white border border-neutral-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+                    <!-- হেডার -->
+                    <div class="bg-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-comments text-xs"></i>
+                            <span class="text-xs font-bold truncate">চ্যাট পপ (${bnNum(myActiveChats.length)}/৩)</span>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" onclick="switchView('chat')" class="px-2 py-0.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-[10px] font-bold" title="পূর্ণ স্ক্রিন চ্যাট">
+                                পূর্ণ পেজ
+                            </button>
+                            <button type="button" onclick="state.chatPopMinimized = true; render();" class="w-6 h-6 rounded-lg hover:bg-emerald-700 flex items-center justify-center text-xs" title="মিনিমাইজ">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <button type="button" onclick="state.chatPopOpen = false; render();" class="w-6 h-6 rounded-lg hover:bg-emerald-700 flex items-center justify-center text-xs" title="বন্ধ করুন">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- অ্যাক্টিভ চ্যাট ট্যাব ও নতুন চ্যাট বাটন -->
+                    <div class="px-3 py-2 bg-emerald-50/70 border-b border-emerald-200 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                        <button type="button" onclick="state.chatPopUserPicker = !state.chatPopUserPicker; render();" class="w-8 h-8 rounded-full border border-dashed ${state.chatPopUserPicker ? 'border-emerald-700 bg-emerald-200 text-emerald-900' : 'border-emerald-500 bg-white text-emerald-700'} flex items-center justify-center flex-shrink-0 text-xs font-bold" title="নতুন চ্যাট">
+                            <i class="fa-solid ${state.chatPopUserPicker ? 'fa-xmark' : 'fa-plus'}"></i>
+                        </button>
+                        ${myActiveChats.map(c => {
+                            const pPhone = c.participants.find(p => p !== me);
+                            const pUser = state.users.find(u => u.phone === pPhone) || { name: pPhone, profilePhoto: getAutoAvatar() };
+                            const isSelected = activeChat && activeChat.id === c.id && !state.chatPopUserPicker;
+                            const hasUnread = c.unreadFor === me;
+                            return `
+                                <button type="button" onclick="state.activeChatId = '${esc(c.id)}'; state.chatPopUserPicker = false; markActiveChatSeen('${esc(c.id)}'); render();" class="relative flex items-center gap-1.5 px-2 py-1 rounded-full border text-[11px] font-semibold flex-shrink-0 transition ${isSelected ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-800 border-neutral-200 hover:border-emerald-400'}">
+                                    <img src="${safeUrl(pUser.profilePhoto)}" class="w-4 h-4 rounded-full object-cover">
+                                    <span class="max-w-[65px] truncate">${esc(pUser.name.split(' ')[0])}</span>
+                                    ${hasUnread ? `<span class="w-2 h-2 rounded-full bg-rose-500"></span>` : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${state.chatPopUserPicker ? `
+                        <div class="p-2.5 space-y-2 bg-neutral-50 max-h-48 overflow-y-auto">
+                            <input id="chatPopQuery" type="search" autocomplete="off" value="${esc(state.chatPopQuery || '')}" oninput="state.chatPopQuery = this.value; render();" placeholder="সদস্য খুঁজুন..." class="w-full px-3 py-1.5 rounded-xl border border-neutral-300 bg-white focus:border-emerald-600 focus:outline-none text-xs">
+                            <div class="space-y-1.5">
+                                ${candidateUsers.length === 0 ? '<p class="text-center text-[11px] text-neutral-500 py-3">কোনো সদস্য পাওয়া যায়নি।</p>' : ''}
+                                ${candidateUsers.slice(0, 12).map(u => `
+                                    <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-neutral-200">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <img src="${safeUrl(u.profilePhoto)}" class="w-7 h-7 rounded-full object-cover">
+                                            <div class="min-w-0">
+                                                <p class="font-bold text-[11px] text-neutral-900 truncate">${esc(u.name)}</p>
+                                                <p class="text-[10px] text-neutral-500 truncate">${esc(u.profession)}</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="startOrOpenChatWith('${esc(u.phone)}', true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold flex-shrink-0">
+                                            চ্যাট
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : activeChat && activePartner ? `
+                        <div class="px-3 py-2 bg-white border-b border-neutral-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${safeUrl(activePartner.profilePhoto)}" class="w-7 h-7 rounded-full object-cover border border-emerald-300">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-xs text-neutral-900 truncate">${esc(activePartner.name)}</p>
+                                    <p class="text-[10px] text-neutral-500 tabular-nums">
+                                        ${isCurrentSessionLive
+                                            ? `বাকি: <strong id="chat-pop-timer-${esc(activeChat.id)}" class="text-emerald-700">${activeChat.seenAt ? formatCountdownBn(remainingMs) : '০৫:০০ (অপেক্ষমাণ)'}</strong>`
+                                            : '<span class="text-rose-600 font-semibold">সেশন শেষ</span>'}
+                                    </p>
+                                </div>
+                            </div>
+                            ${isCurrentSessionLive ? `
+                                <button type="button" onclick="endChatManually('${esc(activeChat.id)}')" class="bg-neutral-900 hover:bg-rose-600 text-white px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                                    End
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-2.5 space-y-1.5 h-40 overflow-y-auto bg-neutral-50">
+                            ${(activeChat.messages || []).length === 0 ? '<p class="text-center text-[11px] text-neutral-400 py-10">বার্তা লিখুন...</p>' : ''}
+                            ${(activeChat.messages || []).map(m => {
+                                const isMe = m.senderPhone === me;
+                                return `
+                                    <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                                        <div class="max-w-[82%] px-3 py-1.5 rounded-2xl text-[11px] leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white border border-neutral-200 text-neutral-900 rounded-bl-sm'}">
+                                            <p class="whitespace-pre-line break-words">${esc(m.text)}</p>
+                                            <span class="block text-[9px] mt-0.5 ${isMe ? 'text-emerald-100 text-right' : 'text-neutral-400'}">${timeAgo(m.createdAt)}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <form onsubmit="handleSendChatMessage(event, '${esc(activeChat.id)}', 'chatPopMsgInput')" class="p-2 bg-white border-t border-neutral-200 flex gap-1.5">
+                            <input id="chatPopMsgInput" type="text" maxlength="1000" placeholder="বার্তা লিখুন..." class="flex-grow px-3 py-1.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-xs">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    ` : `
+                        <div class="p-5 text-center text-[11px] text-neutral-500 space-y-2.5 bg-neutral-50">
+                            <p>কোনো সক্রিয় চ্যাট চালু নেই।</p>
+                            <button type="button" onclick="state.chatPopUserPicker = true; render();" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                + নতুন চ্যাট শুরু করুন
+                            </button>
+                        </div>
+                    `}
+                </div>
+                </div>
+            `;
+        }
+
+        // ---------- নেভিগেশন বার ----------
         function renderNavbar() {
             if (!state.currentUser) return '';
             const unreadCount = state.notifications.filter(n => n.recipientPhone === state.currentUser.phone && !n.isRead).length;
+            const unreadChats = state.chats.filter(c => isChatCurrentlyActive(c) && c.unreadFor === state.currentUser.phone).length;
 
             return `
                 <header class="bg-white border-b border-neutral-200 sticky top-0 z-40">
@@ -877,8 +1676,9 @@
                             <span class="text-xl font-bold text-neutral-900 tracking-tight">বৈঠকখানা</span>
                         </div>
                         <div class="flex items-center space-x-3 sm:space-x-5 text-sm font-medium">
-                            <button onclick="switchView('feed')" class="px-3 py-1.5 rounded-xl flex items-center space-x-1.5 transition ${state.currentView === 'feed' ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'text-neutral-600 hover:bg-neutral-100'}">
-                                <i class="fa-solid fa-house text-xs"></i> <span class="hidden sm:inline">ফিড</span>
+                            <button onclick="switchView('chat')" class="px-3 py-1.5 rounded-xl relative flex items-center space-x-1.5 transition ${state.currentView === 'chat' ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'text-neutral-600 hover:bg-neutral-100'}">
+                                <i class="fa-solid fa-comments text-xs"></i> <span class="hidden sm:inline">চ্যাট</span>
+                                ${unreadChats > 0 ? `<span class="bg-emerald-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">${bnNum(unreadChats)}</span>` : ''}
                             </button>
                             <button onclick="switchView('notifications')" class="px-3 py-1.5 rounded-xl relative flex items-center space-x-1.5 transition ${state.currentView === 'notifications' ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'text-neutral-600 hover:bg-neutral-100'}">
                                 <i class="fa-solid fa-bell text-xs"></i> <span class="hidden sm:inline">বিজ্ঞপ্তি</span>
@@ -892,6 +1692,9 @@
                                 <div id="navSubmenu" class="absolute right-0 mt-2 w-48 bg-white text-neutral-800 rounded-2xl shadow-xl py-1.5 hidden border border-neutral-200 z-50">
                                     <button onclick="viewMyProfile()" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold">
                                         <i class="fa-solid fa-user text-emerald-600 w-4"></i> <span>প্রোফাইল</span>
+                                    </button>
+                                    <button onclick="switchView('television')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold">
+                                        <i class="fa-solid fa-tv text-emerald-600 w-4"></i> <span>টেলিভিশন</span>
                                     </button>
                                     <button onclick="switchView('all_members')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold">
                                         <i class="fa-solid fa-users text-emerald-600 w-4"></i> <span>সকল সদস্য</span>
@@ -1023,7 +1826,6 @@
             return `
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-5 flex-grow w-full space-y-5">
-                    <!-- হালকা সবুজ ও সাদা-কালো লাইভ ইনফো কার্ড (৫টি বাংলা কার্ড) -->
                     <div class="soft-green-box p-4 sm:p-5">
                         <div class="flex items-start gap-3.5">
                             <div class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
@@ -1053,7 +1855,6 @@
                         </div>
                     </div>
 
-                    <!-- পোস্ট তৈরির বক্স -->
                     <div class="clean-card p-4">
                         <div class="flex items-center space-x-3 mb-3">
                             <img src="${safeUrl(state.currentUser.profilePhoto)}" class="w-9 h-9 rounded-full border border-neutral-200 object-cover">
@@ -1065,13 +1866,12 @@
                         <form onsubmit="handleCreatePost(event)" class="space-y-2.5">
                             <textarea id="postContent" rows="3" maxlength="5000" placeholder="আজ আপনার মনে কী চলছে?" class="w-full p-3 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-sm resize-none"></textarea>
                             <div class="flex items-center justify-between gap-2">
-                                <input type="text" id="postImage" placeholder="ছবির লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
+                                <input type="text" id="postImage" placeholder="ছবি বা অডিও লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
                                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">পোস্ট করুন</button>
                             </div>
                         </form>
                     </div>
 
-                    <!-- পোস্ট ফিড -->
                     <div class="space-y-4">
                         ${visiblePosts.length === 0 ? '<p class="text-center text-neutral-500 py-10 text-sm">এখনো কোনো পোস্ট নেই।</p>' : ''}
                         ${visiblePosts.map(post => renderPostCard(post)).join('')}
@@ -1085,16 +1885,17 @@
             const open = !!storyOpen[st.id];
             const toggle = label => `<button onclick="toggleStoryOpen('${st.id}')" class="mt-1.5 text-xs font-bold text-emerald-800 hover:underline">${label}</button>`;
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
-                const list = open ? st.news : st.news.slice(0, 3);
+                const list = open ? st.news.slice(0, 7) : st.news.slice(0, 3);
                 return `<ul class="mt-1.5 space-y-1.5">${list.map(n => {
                     const u = isHttpLink(n.u) ? safeUrl(n.u) : '';
                     const t = esc(n.t);
-                    return `<li class="text-sm font-medium text-neutral-800 leading-relaxed break-words">• ${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-800 hover:underline">${t}</a>` : t} <span class="text-[11px] text-neutral-500">— ${esc(n.s)}${n.d ? ' · ' + esc(timeAgo(n.d)) : ''}</span></li>`;
-                }).join('')}</ul>${st.news.length > 3 ? toggle(open ? 'কম দেখান' : `আরও ${bnNum(st.news.length - 3)}টি সংবাদ দেখুন`) : ''}`;
+                    const cat = n.c ? `<span class="text-[10px] font-bold bg-white text-emerald-800 border border-emerald-200 px-1.5 py-0.2 rounded mr-1">${esc(n.c)}</span>` : '';
+                    return `<li class="text-sm font-medium text-neutral-800 leading-relaxed break-words">• ${cat}${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-800 hover:underline">${t}</a>` : t} <span class="text-[11px] text-neutral-500">— ${esc(n.s)}${n.d ? ' · ' + esc(timeAgo(n.d)) : ''}</span></li>`;
+                }).join('')}</ul>${st.news.length > 3 ? toggle(open ? 'কম দেখান' : `আরও ${bnNum(Math.min(7, st.news.length) - 3)}টি সংবাদ দেখুন`) : ''}`;
             }
             const txt = String(st.text || '');
-            const big = txt.length > 200 || txt.split('\n').length > 6;
-            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big && !open ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? toggle(open ? 'কম দেখান' : 'আরও পড়ুন') : ''}`;
+            const big = txt.length > 260 || txt.split('\n').length > 7;
+            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big && !open ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? toggle(open ? 'কম দেখান' : 'বিস্তারিত পড়ুন') : ''}`;
         }
 
         function goStory(i) {
@@ -1107,7 +1908,6 @@
             render();
         }
 
-        // পোস্ট কার্ড (কোনো অ্যানিমেশন বা লাফানো ছাড়া স্থির ডিজাইন)
         function renderPostCard(post, isModal = false) {
             const isAuthor = post.authorPhone === state.currentUser?.phone;
             const isAdmin = state.currentUser?.isEditor;
@@ -1156,11 +1956,7 @@
                         ${isLong && !isModal ? `<button onclick="openPostModal('${esc(post.id)}')" class="text-emerald-700 font-bold ml-1 hover:underline focus:outline-none text-xs">বিস্তারিত...</button>` : ''}
                     </div>
 
-                    ${post.image ? `
-                        <div class="mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100 max-h-80 flex items-center justify-center">
-                            <img src="${safeUrl(post.image)}" alt="Post image" class="w-full object-cover max-h-80">
-                        </div>
-                    ` : ''}
+                    ${post.image ? renderPostMediaHTML(post.image, isModal ? 'modal_' + post.id : 'feed_' + post.id) : ''}
 
                     <div data-react-summary="${esc(post.id)}" class="flex items-center justify-between text-[11px] text-neutral-500 border-b border-neutral-100 pb-2 mb-2.5 min-h-[26px] tabular-nums">
                         <div>
@@ -1191,14 +1987,38 @@
                             <button type="submit" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">কমেন্ট</button>
                         </form>
 
-                        <div data-comment-list="${esc(post.id)}" class="space-y-1.5 mt-2">
+                        <div data-comment-list="${esc(post.id)}" class="space-y-2 mt-2">
                             ${commentsToShow.map(c => `
-                                <div class="bg-neutral-50 px-3 py-2 rounded-xl border border-neutral-100 text-xs flex justify-between items-center">
-                                    <div>
-                                        <span class="font-bold text-neutral-900 mr-1.5 cursor-pointer hover:text-emerald-700 hover:underline" onclick="viewUserProfile('${esc(c.authorPhone)}')">${esc(c.authorName)}</span>
-                                        <span class="text-neutral-700">${esc(c.text)}</span>
+                                <div class="bg-neutral-50 px-3 py-2 rounded-xl border border-neutral-100 text-xs space-y-1.5">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div>
+                                            <span class="font-bold text-neutral-900 mr-1.5 cursor-pointer hover:text-emerald-700 hover:underline" onclick="viewUserProfile('${esc(c.authorPhone)}')">${esc(c.authorName)}</span>
+                                            <span class="text-neutral-700">${esc(c.text)}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                                            ${isAuthor ? `
+                                                <button type="button" onclick="toggleOwnerReplyBox('${esc(post.id)}', '${esc(c.id)}')" class="text-[11px] text-emerald-700 hover:underline font-bold">
+                                                    ${c.ownerReply ? 'রিপ্লাই এডিট' : 'রিপ্লাই'}
+                                                </button>
+                                            ` : ''}
+                                            ${(c.authorPhone === state.currentUser.phone || isAuthor || isAdmin) ? `<button onclick="deleteComment('${esc(post.id)}', '${esc(c.id)}')" class="text-neutral-400 hover:text-rose-600 px-1" title="মন্তব্য মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                                        </div>
                                     </div>
-                                    ${(c.authorPhone === state.currentUser.phone || isAuthor || isAdmin) ? `<button onclick="deleteComment('${esc(post.id)}', '${esc(c.id)}')" class="text-neutral-400 hover:text-rose-600 px-1" title="মন্তব্য মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                                    ${c.ownerReply ? `
+                                        <div class="ml-3 pl-2.5 border-l-2 border-emerald-500 bg-emerald-50/70 py-1.5 px-2.5 rounded-r-lg text-[11px] flex justify-between items-start gap-2">
+                                            <div>
+                                                <span class="font-bold text-emerald-900">${esc(post.authorName)} <span class="text-[10px] bg-emerald-200/80 text-emerald-900 px-1.5 py-0.2 rounded">লেখক</span>:</span>
+                                                <span class="text-neutral-800 ml-1">${esc(c.ownerReply.text)}</span>
+                                            </div>
+                                            ${isAuthor ? `<button type="button" onclick="deleteOwnerReply('${esc(post.id)}', '${esc(c.id)}')" class="text-neutral-400 hover:text-rose-600" title="রিপ্লাই মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                                        </div>
+                                    ` : ''}
+                                    ${isAuthor ? `
+                                        <form id="reply-box-${esc(post.id)}-${esc(c.id)}" onsubmit="handleOwnerReplySubmit(event, '${esc(post.id)}', '${esc(c.id)}')" class="hidden ml-3 pt-1 flex gap-1.5">
+                                            <input type="text" id="reply-input-${esc(post.id)}-${esc(c.id)}" value="${esc(c.ownerReply?.text || '')}" placeholder="পোস্টদাতা হিসেবে রিপ্লাই দিন..." class="flex-grow px-2.5 py-1 rounded-lg border border-emerald-300 text-xs bg-white focus:outline-none">
+                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">পাঠান</button>
+                                        </form>
+                                    ` : ''}
                                 </div>
                             `).join('')}
                         </div>
@@ -1215,7 +2035,58 @@
             `;
         }
 
-        // রিঅ্যাকশন দিলে পুরো পেজ রি-রেন্ডার না করে শুধুমাত্র নির্দিষ্ট পোস্টের বার আপডেট (যাতে একটুও না কাঁপে)
+        function toggleOwnerReplyBox(postId, commentId) {
+            const box = document.getElementById(`reply-box-${postId}-${commentId}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                const inp = document.getElementById(`reply-input-${postId}-${commentId}`);
+                if (inp) inp.focus();
+            }
+        }
+
+        async function handleOwnerReplySubmit(event, postId, commentId) {
+            event.preventDefault();
+            const post = state.posts.find(p => p.id === postId);
+            if (!post || post.authorPhone !== state.currentUser?.phone) return;
+            const inp = document.getElementById(`reply-input-${postId}-${commentId}`);
+            const text = (inp ? inp.value : '').trim();
+            if (!text) return;
+            const comment = (post.comments || []).find(c => c.id === commentId);
+            if (!comment) return;
+
+            comment.ownerReply = {
+                text,
+                createdAt: Date.now()
+            };
+
+            if (comment.authorPhone !== state.currentUser.phone) {
+                state.notifications.unshift({
+                    id: 'n_' + Date.now(),
+                    recipientPhone: comment.authorPhone,
+                    postId: post.id,
+                    text: `${state.currentUser.name} আপনার মন্তব্যের উত্তর দিয়েছেন।`,
+                    isRead: false,
+                    isEditorBroadcast: false,
+                    date: 'এইমাত্র',
+                    createdAt: Date.now()
+                });
+            }
+
+            await saveDataToCloud();
+            render();
+        }
+
+        async function deleteOwnerReply(postId, commentId) {
+            const post = state.posts.find(p => p.id === postId);
+            if (!post || post.authorPhone !== state.currentUser?.phone) return;
+            const comment = (post.comments || []).find(c => c.id === commentId);
+            if (!comment) return;
+            delete comment.ownerReply;
+            await saveDataToCloud();
+            render();
+        }
+
         function updatePostReactionsDOM(postId) {
             const post = state.posts.find(p => p.id === postId);
             if (!post) return;
@@ -1247,6 +2118,332 @@
                 if (btns[1]) btns[1].className = myReaction === 'Dua Roilo' ? activeCls : normalCls;
                 if (btns[2]) btns[2].className = myReaction === 'Innalillah' ? activeCls : normalCls;
             });
+        }
+
+        // ---------- চ্যাট ভিউ রেন্ডার ----------
+        function renderChat() {
+            const now = Date.now();
+            const me = state.currentUser.phone;
+            const myActiveChats = getMyActiveChats(now);
+            const activeChat = myActiveChats.find(c => c.id === state.activeChatId);
+
+            const q = (state.chatUserQuery || '').trim().toLowerCase();
+            const candidateUsers = state.users.filter(u =>
+                u.phone !== me && (!q || [u.name, u.phone, u.location, u.profession].join(' ').toLowerCase().includes(q))
+            );
+
+            let activePartner = null;
+            if (activeChat) {
+                const partnerPhone = activeChat.participants.find(p => p !== me);
+                activePartner = state.users.find(u => u.phone === partnerPhone) || { name: partnerPhone, phone: partnerPhone, profilePhoto: getAutoAvatar(), profession: '' };
+            }
+
+            const isCurrentSessionLive = activeChat && isChatCurrentlyActive(activeChat, now);
+            const remainingMs = (isCurrentSessionLive && activeChat.seenAt)
+                ? Math.max(0, CHAT_ACTIVE_DURATION_MS - (now - activeChat.seenAt))
+                : CHAT_ACTIVE_DURATION_MS;
+
+            return `
+                ${renderNavbar()}
+                <main class="max-w-2xl mx-auto px-4 py-5 flex-grow w-full space-y-4">
+                    <div class="clean-card p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-neutral-800">সক্রিয় চ্যাট (${bnNum(myActiveChats.length)} / ৩)</span>
+                            <span class="text-[11px] text-neutral-500">Seen হওয়ার পর ৫ মিনিট · ৭ মিনিট পর হিস্ট্রি মুছে যায়</span>
+                        </div>
+                        <div class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-1">
+                            <button type="button" onclick="state.showAddChatPicker = !state.showAddChatPicker; render();" class="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none">
+                                <div class="w-14 h-14 rounded-full border-2 border-dashed ${state.showAddChatPicker ? 'border-emerald-600 bg-emerald-100 text-emerald-800' : 'border-emerald-400 bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100'} flex items-center justify-center transition">
+                                    <i class="fa-solid ${state.showAddChatPicker ? 'fa-xmark' : 'fa-plus'} text-lg"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-neutral-800">Add Chat</span>
+                            </button>
+
+                            ${myActiveChats.map(c => {
+                                const pPhone = c.participants.find(p => p !== me);
+                                const pUser = state.users.find(u => u.phone === pPhone) || { name: pPhone, profilePhoto: getAutoAvatar() };
+                                const isSelected = state.activeChatId === c.id;
+                                const hasUnread = c.unreadFor === me;
+                                return `
+                                    <button type="button" onclick="state.activeChatId = '${esc(c.id)}'; state.showAddChatPicker = false; markActiveChatSeen('${esc(c.id)}'); render();" class="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[70px] focus:outline-none">
+                                        <div class="relative">
+                                            <img src="${safeUrl(pUser.profilePhoto)}" alt="${esc(pUser.name)}" class="w-14 h-14 rounded-full object-cover ${isSelected ? 'ring-2 ring-emerald-600 ring-offset-2' : 'border-2 border-emerald-400'}">
+                                            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${hasUnread ? 'bg-rose-500' : 'bg-emerald-500'} border-2 border-white"></span>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-neutral-800 truncate w-full text-center">${esc(pUser.name.split(' ')[0])}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${state.showAddChatPicker ? `
+                        <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40" onclick="if(event.target===this){state.showAddChatPicker=false;render();}">
+                        <div class="bg-white rounded-2xl shadow-2xl border border-emerald-200 w-full max-w-sm p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold text-emerald-900">নতুন চ্যাটের জন্য সদস্য নির্বাচন করুন</h3>
+                                <button type="button" onclick="state.showAddChatPicker = false; render();" class="text-xs text-neutral-500 hover:text-neutral-900"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <input id="chatUserQuery" type="search" autocomplete="off" value="${esc(state.chatUserQuery || '')}" oninput="state.chatUserQuery = this.value; render();" placeholder="নাম বা নম্বর লিখে খুঁজুন..." class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 bg-white focus:border-emerald-600 focus:outline-none text-xs">
+                            <div class="space-y-2 max-h-64 overflow-y-auto">
+                                ${candidateUsers.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-3">কোনো সদস্য পাওয়া যায়নি।</p>' : ''}
+                                ${candidateUsers.map(u => `
+                                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <img src="${safeUrl(u.profilePhoto)}" class="w-9 h-9 rounded-full object-cover">
+                                            <div class="min-w-0">
+                                                <p class="font-bold text-xs text-neutral-900 truncate">${esc(u.name)}</p>
+                                                <p class="text-[11px] text-neutral-500 truncate">${esc(u.profession)} · ${esc(u.location)}</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="startOrOpenChatWith('${esc(u.phone)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0">
+                                            চ্যাট
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        </div>
+                    ` : ''}
+
+                    ${activeChat && activePartner ? `
+                        <div class="clean-card overflow-hidden border-emerald-200">
+                            <div class="bg-emerald-50/80 px-4 py-3 border-b border-emerald-200 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img src="${safeUrl(activePartner.profilePhoto)}" class="w-9 h-9 rounded-full object-cover border border-emerald-300">
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-sm text-neutral-900 truncate">${esc(activePartner.name)}</h3>
+                                        <p class="text-[11px] text-neutral-600 tabular-nums">
+                                            ${isCurrentSessionLive
+                                                ? `সময় বাকি: <strong id="chat-timer-${esc(activeChat.id)}" class="text-emerald-800">${activeChat.seenAt ? formatCountdownBn(remainingMs) : '০৫:০০ (অপেক্ষমাণ)'}</strong>`
+                                                : '<span class="text-rose-600 font-semibold">সেশন শেষ হয়েছে (৭ মিনিট পর হিস্ট্রি মুছবে)</span>'}
+                                        </p>
+                                    </div>
+                                </div>
+                                ${isCurrentSessionLive ? `
+                                    <button onclick="endChatManually('${esc(activeChat.id)}')" class="bg-neutral-900 hover:bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition" title="এখনই চ্যাট শেষ করুন">
+                                        <i class="fa-solid fa-xmark"></i> <span>End</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <div class="p-4 space-y-2.5 max-h-80 overflow-y-auto bg-neutral-50">
+                                ${(activeChat.messages || []).length === 0 ? '<p class="text-center text-xs text-neutral-400 py-8">বার্তা লিখে কথোপকথন শুরু করুন...</p>' : ''}
+                                ${(activeChat.messages || []).map(m => {
+                                    const isMe = m.senderPhone === me;
+                                    return `
+                                        <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                                            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white border border-neutral-200 text-neutral-900 rounded-bl-sm'}">
+                                                <p class="whitespace-pre-line break-words">${esc(m.text)}</p>
+                                                <span class="block text-[9px] mt-1 ${isMe ? 'text-emerald-100 text-right' : 'text-neutral-400'}">${timeAgo(m.createdAt)}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <form onsubmit="handleSendChatMessage(event, '${esc(activeChat.id)}')" class="p-3 bg-white border-t border-neutral-200 flex gap-2">
+                                <input id="chatMsgInput" type="text" maxlength="1000" placeholder="বার্তা লিখুন..." class="flex-grow px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-xs">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">পাঠান</button>
+                            </form>
+                        </div>
+                    ` : `
+                        <div class="clean-card p-8 text-center text-neutral-500 text-xs space-y-2">
+                            <p class="font-semibold text-neutral-700">উপরের গোল বৃত্ত থেকে অ্যাক্টিভ চ্যাটে ক্লিক করুন অথবা <strong>Add Chat (+)</strong> চেপে নতুন চ্যাট শুরু করুন।</p>
+                        </div>
+                    `}
+                </main>
+            `;
+        }
+
+        // ---------- টেলিভিশন: বাংলাদেশ সময়ে শুরু, তারপর ২৪ ঘণ্টা অটো-প্লে ----------
+        const TV_DAY_MS = 24 * 3600 * 1000;
+        let tvOverride = null;
+        let tvFrame = null;
+        let tvFrameKey = '';
+        let tvLastSig = '';
+        const pad2 = n => String(n).padStart(2, '0');
+
+        function bdKeyFromMs(ms) {
+            const d = new Date(ms + 6 * 3600000);
+            return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+        }
+        function bdTimeFromMs(ms) {
+            const d = new Date(ms + 6 * 3600000);
+            return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+        }
+        function tvStartMsFor(dateKey) {
+            const t = (state.tvStartByDate || {})[dateKey] || '00:00';
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const [h, mi] = t.split(':').map(Number);
+            return Date.UTC(y, m - 1, d, h || 0, mi || 0) - 6 * 3600000;
+        }
+
+        function getTvInfo(now = Date.now()) {
+            const by = state.tvSchedulesByDate || {};
+            let run = null, next = null;
+            for (const key of [bdKeyFromMs(now - TV_DAY_MS), bdKeyFromMs(now)]) {
+                const list = by[key];
+                if (!Array.isArray(list) || !list.length) continue;
+                const start = tvStartMsFor(key);
+                if (now >= start && now < start + TV_DAY_MS) run = { key, list, start };
+                else if (start > now && (!next || start < next.start)) next = { key, list, start };
+            }
+            if (!run) return next ? { mode: 'waiting', ...next } : { mode: 'none' };
+            const durs = run.list.map(it => Math.max(1, Number(it.duration) || 15) * 60000);
+            const total = durs.reduce((a, b) => a + b, 0);
+            let off = (now - run.start) % total, idx = 0;
+            while (off >= durs[idx]) { off -= durs[idx]; idx++; }
+            let info = { mode: 'playing', key: run.key, list: run.list, start: run.start, endsAt: run.start + TV_DAY_MS, idx, offsetMs: off, durMs: durs[idx], override: false };
+            if (tvOverride && now < tvOverride.until && run.list[tvOverride.idx]) {
+                info = { ...info, idx: tvOverride.idx, offsetMs: now - tvOverride.startedAt, durMs: Math.max(1, Number(run.list[tvOverride.idx].duration) || 15) * 60000, override: true };
+            } else {
+                tvOverride = null;
+            }
+            return info;
+        }
+
+        function tvSig(info) {
+            return [info.mode, info.key || '', info.idx ?? '', info.override ? 'o' : ''].join('|');
+        }
+
+        function playTvIndex(idx) {
+            const info = getTvInfo();
+            if (info.mode !== 'playing' || !info.list[idx]) return;
+            const dur = Math.max(1, Number(info.list[idx].duration) || 15) * 60000;
+            const now = Date.now();
+            tvOverride = { idx, startedAt: now, until: now + dur };
+            render();
+        }
+
+        function tvEmbedSrc(ytId, startSec) {
+            const id = encodeURIComponent(ytId);
+            return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&loop=1&playlist=${id}&start=${Math.max(0, Math.floor(startSec))}`;
+        }
+
+        // প্লেয়ার #app-এর বাইরে থাকে, তাই অন্য যেকোনো আপডেটে ভিডিও রিলোড হয় না
+        function syncTvDock() {
+            const dock = document.getElementById('tvDock');
+            if (!dock) return;
+            const slot = (state.currentUser && state.currentView === 'television') ? document.getElementById('tvSlot') : null;
+            let info = null, ytId = '';
+            if (slot) {
+                info = getTvInfo();
+                if (info.mode === 'playing') {
+                    const m = parseMediaUrl(info.list[info.idx].link);
+                    if (m && m.type === 'youtube') ytId = m.id;
+                }
+            }
+            if (!slot || !ytId) {
+                dock.style.display = 'none';
+                if (tvFrame && tvFrameKey) { tvFrame.src = 'about:blank'; tvFrameKey = ''; }
+                return;
+            }
+            if (!tvFrame) {
+                tvFrame = document.createElement('iframe');
+                tvFrame.title = 'বৈঠকখানা টেলিভিশন';
+                tvFrame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen');
+                tvFrame.setAttribute('allowfullscreen', '');
+                tvFrame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                tvFrame.setAttribute('frameborder', '0');
+                tvFrame.style.cssText = 'width:100%;height:100%;border:0;display:block';
+                dock.appendChild(tvFrame);
+            }
+            const key = `${info.idx}|${ytId}|${info.override ? tvOverride.startedAt : ''}`;
+            if (key !== tvFrameKey) {
+                tvFrameKey = key;
+                tvFrame.src = tvEmbedSrc(ytId, info.offsetMs / 1000);
+            }
+            const r = slot.getBoundingClientRect();
+            const css = `top:${Math.round(r.top + window.scrollY)}px;left:${Math.round(r.left + window.scrollX)}px;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;display:block`;
+            if (dock.dataset.pos !== css) {
+                dock.dataset.pos = css;
+                dock.style.top = Math.round(r.top + window.scrollY) + 'px';
+                dock.style.left = Math.round(r.left + window.scrollX) + 'px';
+                dock.style.width = Math.round(r.width) + 'px';
+                dock.style.height = Math.round(r.height) + 'px';
+            }
+            dock.style.display = 'block';
+        }
+
+        function tvTick() {
+            if (!state.currentUser || state.currentView !== 'television') return;
+            const info = getTvInfo();
+            if (tvSig(info) !== tvLastSig) { render(); return; }
+            const cd = document.getElementById('tvCountdown');
+            if (cd && info.mode === 'waiting') cd.textContent = formatCountdownBn(info.start - Date.now());
+            const nx = document.getElementById('tvNextIn');
+            if (nx && info.mode === 'playing') nx.textContent = formatCountdownBn(info.durMs - info.offsetMs);
+            syncTvDock();
+        }
+
+        function renderTelevision() {
+            const info = getTvInfo();
+            tvLastSig = tvSig(info);
+            const when = (ms) => `${toBnDigits(bdKeyFromMs(ms))} · ${toBnDigits(bdTimeFromMs(ms))}`;
+            let main = '';
+
+            if (info.mode === 'playing') {
+                const item = info.list[info.idx];
+                const m = parseMediaUrl(item.link);
+                const durMin = Math.max(1, Number(item.duration) || 15);
+                main = `
+                    <div class="space-y-2.5">
+                        ${m && m.type === 'youtube'
+                            ? '<div id="tvSlot" class="aspect-video w-full rounded-2xl bg-black border border-neutral-200"></div>'
+                            : '<div class="aspect-video rounded-2xl bg-neutral-900 text-neutral-400 flex items-center justify-center text-xs p-4 text-center">সঠিক YouTube লিংক পাওয়া যায়নি।</div>'}
+                        <div class="soft-green-box p-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-emerald-950 truncate">${esc(item.description || 'টেলিভিশন অনুষ্ঠান')}</p>
+                                <p class="text-[11px] text-emerald-800 mt-0.5">পরের অনুষ্ঠান: <span id="tvNextIn" class="font-bold tabular-nums">${formatCountdownBn(info.durMs - info.offsetMs)}</span> পরে</p>
+                            </div>
+                            <span class="text-xs font-bold bg-white text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full flex-shrink-0 tabular-nums">ডিউরেশন: ${bnNum(durMin)} মিনিট</span>
+                        </div>
+                        <p class="text-[11px] text-neutral-500">শুরু: ${when(info.start)} (বাংলাদেশ সময়) · চলবে: ${when(info.endsAt)} পর্যন্ত</p>
+                    </div>`;
+            } else if (info.mode === 'waiting') {
+                main = `
+                    <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-2">
+                        <i class="fa-solid fa-tv text-2xl text-emerald-400"></i>
+                        <p class="text-xs">অনুষ্ঠান শুরু হবে ${when(info.start)} (বাংলাদেশ সময়)</p>
+                        <p class="text-2xl font-bold tabular-nums" id="tvCountdown">${formatCountdownBn(info.start - Date.now())}</p>
+                    </div>`;
+            } else {
+                main = '<div class="py-10 text-center text-neutral-500 text-sm">এখন কোনো অনুষ্ঠান চালু নেই।</div>';
+            }
+
+            const list = info.mode === 'none' ? [] : (info.list || []);
+            return `
+                ${renderNavbar()}
+                <main class="max-w-3xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
+                    <div class="clean-card p-5 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-lg font-bold text-neutral-900 flex items-center gap-2">
+                                <i class="fa-solid fa-tv text-emerald-600"></i> বৈঠকখানা টেলিভিশন
+                            </h2>
+                            <span class="text-xs font-semibold text-neutral-500">${esc(getTodayKeyBD())}</span>
+                        </div>
+                        ${main}
+                    </div>
+
+                    ${list.length > 0 ? `
+                        <div class="clean-card p-4 space-y-2.5">
+                            <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(list.length)})</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${list.map((item, idx) => {
+                                    const isPlaying = info.mode === 'playing' && idx === info.idx;
+                                    const durMin = Math.max(1, Number(item.duration) || 15);
+                                    return `
+                                        <button type="button" onclick="playTvIndex(${idx})" class="px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
+                                            <span class="text-xs font-semibold leading-snug truncate">${bnNum(idx + 1)}. ${esc(item.description || 'অনুষ্ঠান')}</span>
+                                            <span class="text-[11px] font-bold flex-shrink-0 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${isPlaying ? 'চলছে · ' : ''}${bnNum(durMin)} মি.</span>
+                                        </button>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </main>
+            `;
         }
 
         function renderNotifications() {
@@ -1295,7 +2492,7 @@
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
                     <div class="clean-card p-6 text-center relative">
-                        <img src="${safeUrl(user.profilePhoto)}" class="w-22 h-22 w-24 h-24 rounded-full mx-auto border-2 border-emerald-600 object-cover mb-3 bg-neutral-100">
+                        <img src="${safeUrl(user.profilePhoto)}" class="w-24 h-24 rounded-full mx-auto border-2 border-emerald-600 object-cover mb-3 bg-neutral-100">
                         <h2 class="text-xl font-bold text-neutral-900">${esc(user.name)}</h2>
                         <p class="text-xs text-neutral-500 mt-1">মোবাইল: ${esc(user.phone)}</p>
                         ${isOwnProfile && currentEmail ? `
@@ -1304,6 +2501,14 @@
                             </p>
                         ` : ''}
                         <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold mt-2">${esc(user.profession)}</span>
+
+                        ${!isOwnProfile ? `
+                            <div class="mt-3">
+                                <button onclick="startOrOpenChatWith('${esc(user.phone)}', true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-comments"></i> চ্যাট করুন
+                                </button>
+                            </div>
+                        ` : ''}
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-neutral-100 text-center text-xs">
                             <div class="bg-neutral-50 p-2.5 rounded-xl">
@@ -1371,16 +2576,19 @@
                     <input id="memberSearch" type="search" value="${esc(state.memberQuery || '')}" oninput="state.memberQuery = this.value; render()" placeholder="নাম, ঠিকানা, পেশা বা ব্যাচ দিয়ে খুঁজুন" class="w-full mb-4 px-4 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         ${visibleUsers.map(u => `
-                            <div class="clean-card p-3.5 flex items-center justify-between">
-                                <div class="flex items-center space-x-3 cursor-pointer" onclick="viewUserProfile('${esc(u.phone)}')">
-                                    <img src="${safeUrl(u.profilePhoto)}" class="w-11 h-11 rounded-full border border-neutral-200 object-cover">
-                                    <div>
-                                        <h4 class="font-bold text-sm text-neutral-900">${esc(u.name)}</h4>
+                            <div class="clean-card p-3.5 flex items-center justify-between gap-2">
+                                <div class="flex items-center space-x-3 cursor-pointer min-w-0" onclick="viewUserProfile('${esc(u.phone)}')">
+                                    <img src="${safeUrl(u.profilePhoto)}" class="w-11 h-11 rounded-full border border-neutral-200 object-cover flex-shrink-0">
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-neutral-900 truncate">${esc(u.name)}</h4>
                                         <span class="text-[11px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-medium">${esc(u.profession)}</span>
-                                        <p class="text-[11px] text-neutral-400 mt-0.5">ব্যাচ: ${esc(u.sscBatch)} | ${esc(u.location)}</p>
+                                        <p class="text-[11px] text-neutral-400 mt-0.5 truncate">ব্যাচ: ${esc(u.sscBatch)} | ${esc(u.location)}</p>
                                     </div>
                                 </div>
-                                <button onclick="viewUserProfile('${esc(u.phone)}')" class="bg-neutral-100 text-neutral-900 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition">প্রোফাইল</button>
+                                <div class="flex flex-col gap-1 flex-shrink-0">
+                                    <button onclick="viewUserProfile('${esc(u.phone)}')" class="bg-neutral-100 text-neutral-900 hover:bg-emerald-600 hover:text-white px-3 py-1 rounded-xl text-xs font-semibold transition">প্রোফাইল</button>
+                                    ${u.phone !== state.currentUser.phone ? `<button onclick="startOrOpenChatWith('${esc(u.phone)}', true)" class="bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white border border-emerald-200 px-3 py-1 rounded-xl text-xs font-semibold transition">চ্যাট</button>` : ''}
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -1396,6 +2604,8 @@
                 !q || [u.name, u.phone, u.sscBatch, u.location].join(' ').toLowerCase().includes(q)
             );
             const pop = state.popupConfig || { image: '', text: '', duration: 8, active: false };
+            const selectedDate = state.editorSelectedDate || getTodayKeyBD();
+            const dateVideos = (state.tvSchedulesByDate && state.tvSchedulesByDate[selectedDate]) || [];
 
             return `
                 ${renderNavbar()}
@@ -1419,7 +2629,61 @@
                         </div>
                     </div>
 
-                    <!-- ফার্স্ট পেজ পপআপ উইন্ডো কন্ট্রোল (ছবিসহ, কোনো বাড়তি লেখা ছাড়া, নির্দিষ্ট সেকেন্ড পর অটো-ভ্যানিশ) -->
+                    <!-- এডিটর প্যানেলে টেলিভিশন ভিডিও ও ডিউরেশন ম্যানেজার -->
+                    <div class="clean-card p-5 space-y-3 border-emerald-200">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-tv text-emerald-600"></i> এডিটর টেলিভিশন ভিডিও ও ডিউরেশন
+                            </h3>
+                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${esc(selectedDate)} · ${bnNum(dateVideos.length)}টি</span>
+                        </div>
+
+                        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 flex items-end gap-3 flex-wrap">
+                            <div>
+                                <label class="block text-xs font-semibold text-neutral-700 mb-1">${esc(selectedDate)} — প্রথম ভিডিও শুরুর সময় (বাংলাদেশ সময়)</label>
+                                <input type="time" id="tvStartTime" value="${esc((state.tvStartByDate || {})[selectedDate] || '00:00')}" class="px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                            </div>
+                            <button type="button" onclick="handleSaveTvStart()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">সময় সেভ করুন</button>
+                            <p class="text-[11px] text-neutral-500 w-full">এই সময় থেকে তালিকার ভিডিও পরপর চলবে এবং ২৪ ঘণ্টা অটো-প্লে হবে।</p>
+                        </div>
+
+                        <form onsubmit="handleAddTvVideo(event)" class="space-y-3 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">তারিখ নির্বাচন করুন</label>
+                                    <input type="date" id="tvScheduleDate" value="${esc(selectedDate)}" onchange="state.editorSelectedDate = this.value; render();" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ডিউরেশন (মিনিট)</label>
+                                    <input type="number" id="tvDuration" min="1" max="300" value="15" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-neutral-700 mb-1">অনুষ্ঠানের শিরোনাম / বিবরণ</label>
+                                <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের নাম বা বিবরণ লিখুন" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-neutral-700 mb-1">YouTube Embed Code বা ভিডিও লিংক</label>
+                                <textarea id="tvLink" rows="2" required placeholder='<iframe src="https://www.youtube-nocookie.com/embed/..." ...></iframe> অথবা YouTube লিংক' class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">সেভ করুন</button>
+                        </form>
+
+                        ${dateVideos.length > 0 ? `
+                            <div class="space-y-2 pt-1">
+                                ${dateVideos.map((item, idx) => `
+                                    <div class="p-3 rounded-xl border border-neutral-200 bg-white flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-neutral-900 truncate">${bnNum(idx + 1)}. ${esc(item.description)} <span class="text-emerald-700 font-semibold">(${bnNum(item.duration || 15)} মিনিট)</span></p>
+                                            <p class="text-[11px] text-neutral-500 truncate">${esc(item.link)}</p>
+                                        </div>
+                                        <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200 flex-shrink-0">মুছুন</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+
                     <div class="clean-card p-5 space-y-3 border-emerald-200">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
@@ -1429,7 +2693,6 @@
                                 ${pop.active ? 'চালু আছে' : 'বন্ধ আছে'}
                             </span>
                         </div>
-                        <p class="text-xs text-neutral-500">পপআপে কোনো বাড়তি লেখা বা ঘোষণা থাকবে না—শুধু আপনার দেওয়া ছবি ও বার্তা দেখাবে এবং নির্দিষ্ট সেকেন্ড পর নিজ থেকেই ভ্যানিশ হয়ে যাবে।</p>
                         <form onsubmit="handleSavePopupConfig(event)" class="space-y-3">
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">ছবির লিংক (Image URL - ঐচ্ছিক)</label>
@@ -1468,34 +2731,41 @@
                         </form>
                     </div>
 
+                    <!-- Story Editor -->
                     <div class="clean-card p-5 space-y-3">
                         <div class="flex justify-between items-center flex-wrap gap-2">
-                            <h3 class="font-bold text-neutral-900 text-sm"><i class="fa-solid fa-rotate text-emerald-600 mr-1"></i> লাইভ কার্ড ম্যানেজার</h3>
-                            <div class="flex gap-2">
+                            <h3 class="font-bold text-neutral-900 text-sm"><i class="fa-solid fa-wand-magic-sparkles text-emerald-600 mr-1"></i> Story Editor</h3>
+                            <div class="flex gap-2 flex-wrap">
                                 <button onclick="refreshNewsEveryHour(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">সংবাদ রিফ্রেশ</button>
                                 <button onclick="refreshOtherStoriesEvery6Hours(true)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">কুরআন ও হাদিস রিফ্রেশ</button>
                             </div>
                         </div>
                         <p class="text-xs text-neutral-500">
-                            সংবাদ: ${newsUpdatedAt ? timeAgo(newsUpdatedAt) : 'এখনো হয়নি'} · কুরআন ও হাদিস: ${otherUpdatedAt ? timeAgo(otherUpdatedAt) : 'এখনো হয়নি'}
+                            সর্বশেষ সংবাদ Sync: ${newsUpdatedAt ? timeAgo(newsUpdatedAt) : 'এখনো হয়নি'} · কুরআন ও হাদিস Sync: ${otherUpdatedAt ? timeAgo(otherUpdatedAt) : 'এখনো হয়নি'}
                         </p>
-                        <p class="text-xs text-neutral-500">প্রতিটি কার্ড অটো (সোর্স থেকে নিজে আপডেট) বা ম্যানুয়াল (আপনার লেখা) মোডে রাখতে পারবেন। ম্যানুয়াল কার্ড অটো আপডেটে বদলাবে না।</p>
                         ${fixedStories.map((st, i) => {
                             const ls = liveStory(st);
                             const manual = st.mode === 'manual';
+                            const syncHrs = st.syncHours || (i === 0 || i === 4 ? 1 : 6);
                             return `
-                            <div class="rounded-xl border ${manual ? 'border-amber-300 bg-amber-50/50' : 'border-neutral-200 bg-neutral-50'} p-3 space-y-2">
+                            <div class="rounded-xl border ${manual ? 'border-amber-300 bg-amber-50/50' : 'border-neutral-200 bg-neutral-50'} p-3.5 space-y-2.5">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
                                     <span class="text-xs font-bold text-neutral-900">কার্ড ${bnNum(i + 1)}</span>
-                                    <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${manual ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${manual ? 'ম্যানুয়াল' : 'অটো'}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${manual ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${manual ? 'ম্যানুয়াল' : 'অটো আপডেট'}</span>
                                 </div>
-                                <input id="cardTitle_${i}" maxlength="60" value="${esc(ls.title)}" placeholder="কার্ডের শিরোনাম" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
-                                <textarea id="cardText_${i}" rows="3" maxlength="800" placeholder="কার্ডের লেখা" class="w-full p-3 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">${esc(ls.text)}</textarea>
+                                <input id="cardTitle_${i}" maxlength="80" value="${esc(ls.title)}" placeholder="কার্ডের শিরোনাম" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                                <textarea id="cardText_${i}" rows="5" maxlength="2500" placeholder="কার্ডের লেখা / তাফসির / ব্যাখ্যা / বিবরণ এখানে লিখুন" class="w-full p-3 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">${esc(ls.text)}</textarea>
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <select id="cardMode_${i}" class="p-2 rounded-xl border border-neutral-300 text-xs bg-white font-semibold">
-                                        <option value="auto" ${manual ? '' : 'selected'}>অটো আপডেট</option>
-                                        <option value="manual" ${manual ? 'selected' : ''}>ম্যানুয়াল (আমার লেখা)</option>
-                                    </select>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <select id="cardMode_${i}" class="p-2 rounded-xl border border-neutral-300 text-xs bg-white font-semibold">
+                                            <option value="auto" ${manual ? '' : 'selected'}>অটো আপডেট</option>
+                                            <option value="manual" ${manual ? 'selected' : ''}>ম্যানুয়াল</option>
+                                        </select>
+                                        <label class="text-xs font-semibold text-neutral-700 flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-xl border border-neutral-300">
+                                            <span>Sync (ঘণ্টা):</span>
+                                            <input id="cardSyncHours_${i}" type="number" step="0.25" min="0.25" max="72" value="${esc(syncHrs)}" class="w-16 font-bold text-emerald-800 focus:outline-none tabular-nums">
+                                        </label>
+                                    </div>
                                     <button onclick="saveStoryCard(${i})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl text-xs font-bold">কার্ড সেভ করুন</button>
                                 </div>
                             </div>`;
@@ -1522,7 +2792,84 @@
             `;
         }
 
-        // পপআপ উইন্ডো রেন্ডার (কোনো ঘোষণা বা বাড়তি লেখা ছাড়া: শুধু ইউজারের দেওয়া ছবি ও বার্তা + ক্রস আইকন, এবং স্ট্যান্ডার্ড সেকেন্ড পর নিজ থেকেই ভ্যানিশ)
+        async function handleSaveTvStart() {
+            if (!state.currentUser?.isEditor) return;
+            const dateKey = state.editorSelectedDate || getTodayKeyBD();
+            const t = (document.getElementById('tvStartTime')?.value || '00:00').trim();
+            const startByDate = { ...(state.tvStartByDate || {}), [dateKey]: t };
+            try {
+                await saveTvSchedulesToCloud(state.tvSchedulesByDate || {}, startByDate);
+                state.tvStartByDate = startByDate;
+                showToast(`${dateKey} তারিখের শুরুর সময় ${t} সেভ হয়েছে!`);
+                render();
+            } catch (e) {
+                showToast('সময় সেভ করা যায়নি।', true);
+            }
+        }
+
+        async function saveTvSchedulesToCloud(byDate, startByDate = state.tvStartByDate || {}) {
+            const dayKey = getTodayKeyBD();
+            const todayItems = Array.isArray(byDate[dayKey]) ? byDate[dayKey] : [];
+            await db.collection('config').doc('television').set({
+                byDate,
+                startByDate,
+                items: todayItems,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+
+        async function handleAddTvVideo(event) {
+            event.preventDefault();
+            if (!state.currentUser?.isEditor) return;
+            const dateKey = (document.getElementById('tvScheduleDate').value || getTodayKeyBD()).trim();
+            const duration = Math.max(1, parseInt(document.getElementById('tvDuration').value, 10) || 15);
+            const description = document.getElementById('tvDesc').value.trim();
+            const rawLinkOrEmbed = document.getElementById('tvLink').value.trim();
+            if (!description || !rawLinkOrEmbed || !dateKey) return;
+
+            const normalizedLink = extractEmbedSrcFromCode(rawLinkOrEmbed);
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            const listForDate = Array.isArray(byDate[dateKey]) ? [...byDate[dateKey]] : [];
+            listForDate.push({
+                id: 'tv_' + Date.now(),
+                dateKey,
+                description,
+                duration,
+                link: normalizedLink
+            });
+            byDate[dateKey] = listForDate;
+
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.editorSelectedDate = dateKey;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                document.getElementById('tvDesc').value = '';
+                document.getElementById('tvLink').value = '';
+                showToast(`${dateKey} তারিখের জন্য টেলিভিশন অনুষ্ঠান সেভ হয়েছে!`);
+                render();
+            } catch (e) {
+                showToast('সেভ করা যায়নি। আবার চেষ্টা করুন।', true);
+            }
+        }
+
+        async function deleteTvVideo(dateKey, idx) {
+            if (!state.currentUser?.isEditor) return;
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            const listForDate = Array.isArray(byDate[dateKey]) ? byDate[dateKey].filter((_, i) => i !== idx) : [];
+            byDate[dateKey] = listForDate;
+
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                showToast('তালিকা থেকে মুছে ফেলা হয়েছে।');
+                render();
+            } catch (e) {
+                showToast('মুছে ফেলা যায়নি।', true);
+            }
+        }
+
         function renderWelcomePopup() {
             if (!state.currentUser || state.currentView !== 'feed') return '';
             const pop = state.popupConfig;
@@ -1678,7 +3025,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ইমেইল ভেরিফিকেশন ছাড়াই সরাসরি সাইনআপ
         async function handleSignup(event) {
             event.preventDefault();
             const btn = document.getElementById('signupSubmitBtn');
@@ -1787,6 +3133,7 @@
             stopListeners();
             auth.signOut().catch(() => {});
             state.currentUser = null;
+            state.chatPopOpen = false;
             switchView('login');
         }
 
@@ -1856,7 +3203,7 @@
                 <div class="bg-white border border-neutral-200 rounded-2xl max-w-lg w-full p-6 shadow-xl">
                     <h3 class="text-base font-bold text-neutral-900 mb-3">পোস্ট এডিট করুন</h3>
                     <textarea id="editPostText" rows="5" maxlength="5000" class="w-full p-3 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm"></textarea>
-                    <input id="editPostImage" type="text" placeholder="ছবির লিংক (ঐচ্ছিক)" class="w-full mt-3 px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:border-emerald-600 focus:outline-none">
+                    <input id="editPostImage" type="text" placeholder="ছবি বা অডিও লিংক (ঐচ্ছিক)" class="w-full mt-3 px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:border-emerald-600 focus:outline-none">
                     <div class="flex justify-end gap-2 mt-4">
                         <button onclick="closeEditPost()" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-xs font-bold">বাতিল</button>
                         <button onclick="saveEditedPost('${esc(post.id)}')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">সংরক্ষণ</button>
@@ -1890,7 +3237,6 @@
             }
         }
 
-        // রিঅ্যাকশন দিলে পেজ রি-রেন্ডার না করে তাৎক্ষণিক বাটন আপডেট (একটুও না কাঁপার জন্য)
         async function toggleReaction(postId, reactionType) {
             const post = state.posts.find(p => p.id === postId);
             if (!post) return;
@@ -1993,7 +3339,6 @@
             render();
         }
 
-        // নিজের ইমেইল পরিবর্তন ফাংশন
         async function promptChangeEmail() {
             const curPass = await showPromptModal({
                 title: 'নিরাপত্তার জন্য বর্তমান পাসওয়ার্ড দিন',
@@ -2195,6 +3540,8 @@
             } else {
                 switch (state.currentView) {
                     case 'feed': contentHTML = renderFeed(); break;
+                    case 'chat': contentHTML = renderChat(); break;
+                    case 'television': contentHTML = renderTelevision(); break;
                     case 'notifications': contentHTML = renderNotifications(); break;
                     case 'profile': contentHTML = renderProfile(state.viewingProfilePhone); break;
                     case 'all_members': contentHTML = renderAllMembers(); break;
@@ -2205,9 +3552,10 @@
 
             contentHTML += renderPostModal();
             contentHTML += renderWelcomePopup();
+            contentHTML += renderChatPopWindow();
 
             const saved = {};
-            app.querySelectorAll('#postContent, #postImage, [id^="comment-input-"]').forEach(el => {
+            app.querySelectorAll('#postContent, #postImage, #chatMsgInput, #chatPopMsgInput, [id^="comment-input-"], [id^="reply-input-"]').forEach(el => {
                 if (el.value) saved[el.id] = el.value;
             });
             const a = document.activeElement;
@@ -2225,7 +3573,10 @@
                 if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
             }
             schedulePopupAutoDismiss();
+            saveUiState();
+            syncTvDock();
         }
+        window.addEventListener('resize', () => syncTvDock());
     </script>
 </body>
 </html>
