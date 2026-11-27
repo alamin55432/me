@@ -231,8 +231,6 @@
             showAddChatPicker: false,
             chatPopupOpen: false,
             viewTag: '',
-            searchOpen: false,
-            searchQuery: '',
             users: [],
             posts: [],
             notifications: [],
@@ -1711,9 +1709,6 @@
                             <span class="text-xl font-bold text-neutral-900 tracking-tight">বৈঠকখানা</span>
                         </div>
                         <div class="flex items-center space-x-3 sm:space-x-5 text-sm font-medium">
-                            <button onclick="openSearchPopup()" aria-label="খুঁজুন" class="px-3 py-1.5 rounded-xl relative flex items-center space-x-1.5 transition text-neutral-600 hover:bg-neutral-100">
-                                <i class="fa-solid fa-magnifying-glass text-xs"></i> <span class="hidden sm:inline">খুঁজুন</span>
-                            </button>
                             <button onclick="switchView('chat')" class="px-3 py-1.5 rounded-xl relative flex items-center space-x-1.5 transition ${state.currentView === 'chat' ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'text-neutral-600 hover:bg-neutral-100'}">
                                 <i class="fa-solid fa-comments text-xs"></i> <span class="hidden sm:inline">চ্যাট</span>
                                 ${unreadChats > 0 ? `<span class="bg-emerald-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">${bnNum(unreadChats)}</span>` : ''}
@@ -2152,103 +2147,6 @@
                     ${posts.length ? posts.map(p => renderPostCard(p)).join('') : '<div class="clean-card p-8 text-center text-neutral-500 text-sm">কোনো পোস্ট পাওয়া যায়নি।</div>'}
                     ${state.postsMore ? '<button onclick="loadMorePosts()" class="w-full py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-800 text-xs font-bold hover:bg-emerald-50 transition">আরও পুরনো পোস্ট দেখুন</button>' : ''}
                 </main>`;
-        }
-
-        // ---------- পপআপ সার্চ ----------
-        function openSearchPopup() {
-            state.searchOpen = true;
-            render();
-            setTimeout(() => { const i = document.getElementById('searchInput'); if (i) i.focus(); }, 50);
-        }
-
-        function closeSearchPopup() {
-            state.searchOpen = false;
-            state.searchQuery = '';
-            render();
-        }
-
-        function searchGoProfile(phone) {
-            state.searchOpen = false;
-            state.searchQuery = '';
-            viewUserProfile(phone);
-        }
-
-        function searchGoPost(id) {
-            state.searchOpen = false;
-            state.searchQuery = '';
-            openPostModal(id);
-        }
-
-        function onSearchInput(v) {
-            state.searchQuery = v;
-            clearTimeout(window._sq);
-            window._sq = setTimeout(() => {
-                const el = document.getElementById('searchResults');
-                if (el) el.innerHTML = renderSearchResults();
-            }, 150);
-        }
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && state.searchOpen) closeSearchPopup();
-        });
-
-        function renderSearchResults() {
-            const q = (state.searchQuery || '').trim();
-            if (!q) return '<p class="text-center text-xs text-neutral-400 py-8">মানুষের নাম, পোস্টের লেখা বা #হ্যাশট্যাগ লিখুন</p>';
-            const ql = q.toLowerCase();
-            const isTag = q.startsWith('#');
-            const people = isTag ? [] : state.users.filter(u => [u.name, u.profession, u.location, u.phone].join(' ').toLowerCase().includes(ql)).slice(0, 6);
-            const posts = (state.posts || []).filter(p => {
-                if (isTag) return (String(p.content || '').match(/#[\p{L}\p{M}\p{N}_]+/gu) || []).some(t => t.toLowerCase() === ql);
-                return [p.content, p.authorName].join(' ').toLowerCase().includes(ql);
-            }).slice(0, 10);
-            if (!people.length && !posts.length) return '<p class="text-center text-xs text-neutral-500 py-8">কিছু পাওয়া যায়নি।</p>';
-            return `
-                ${people.length ? `
-                    <div>
-                        <p class="text-[11px] font-bold text-neutral-500 px-1 mb-1">মানুষ</p>
-                        ${people.map(u => `
-                            <button type="button" onclick="searchGoProfile('${esc(u.phone)}')" class="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-emerald-50 text-left">
-                                <div class="relative flex-shrink-0">
-                                    <img src="${safeUrl(u.profilePhoto || getAutoAvatar())}" class="w-9 h-9 rounded-full object-cover border border-neutral-200">
-                                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isUserOnline(u) ? 'bg-emerald-500' : 'bg-neutral-400'} border-2 border-white"></span>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold text-neutral-900 truncate">${esc(u.name)}</p>
-                                    <p class="text-[11px] text-neutral-500 truncate">${esc(u.profession || '')}${u.location ? ' · ' + esc(u.location) : ''}</p>
-                                </div>
-                            </button>`).join('')}
-                    </div>` : ''}
-                ${posts.length ? `
-                    <div>
-                        <p class="text-[11px] font-bold text-neutral-500 px-1 mb-1 mt-2">পোস্ট</p>
-                        ${posts.map(p => `
-                            <button type="button" onclick="searchGoPost('${esc(p.id)}')" class="w-full flex items-start gap-3 p-2 rounded-xl hover:bg-emerald-50 text-left">
-                                <img src="${safeUrl(p.authorAvatar || getAutoAvatar())}" class="w-9 h-9 rounded-full object-cover border border-neutral-200 flex-shrink-0">
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-neutral-900 truncate">${esc(p.authorName)} <span class="font-normal text-neutral-400">· ${esc(timeAgo(p.createdAt, p.date))}</span></p>
-                                    <p class="text-xs text-neutral-700 leading-snug break-words">${esc(clip(p.content || 'ছবি/মিডিয়া পোস্ট', 110))}</p>
-                                </div>
-                            </button>`).join('')}
-                    </div>` : ''}
-                ${state.postsMore ? '<button type="button" onclick="loadMorePosts()" class="w-full py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-neutral-700 text-[11px] font-bold hover:bg-emerald-50 mt-2">আরও পুরনো পোস্টে খুঁজুন</button>' : ''}`;
-        }
-
-        function renderSearchPopup() {
-            if (!state.searchOpen) return '';
-            return `
-                <div class="fixed inset-0 bg-neutral-900/50 z-[80] flex items-start justify-center px-4 pt-16 sm:pt-20" onclick="if(event.target===this) closeSearchPopup();">
-                    <div class="bg-white border border-neutral-200 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-                        <div class="p-3 border-b border-neutral-200 flex items-center gap-2">
-                            <div class="relative flex-grow">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"></i>
-                                <input id="searchInput" type="text" autocomplete="off" value="${esc(state.searchQuery)}" oninput="onSearchInput(this.value)" placeholder="মানুষ, পোস্ট বা #হ্যাশট্যাগ খুঁজুন..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
-                            </div>
-                            <button type="button" onclick="closeSearchPopup()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
-                        </div>
-                        <div id="searchResults" class="p-2 max-h-[60vh] overflow-y-auto">${renderSearchResults()}</div>
-                    </div>
-                </div>`;
         }
 
         function renderPostCard(post, isModal = false) {
@@ -3616,7 +3514,6 @@
         }
 
         function switchView(view) {
-            state.searchOpen = false;
             state.currentView = view;
             state.activeModalPostId = null;
             state.viewingProfilePhone = null;
@@ -4184,7 +4081,6 @@
                     default: contentHTML = renderFeed();
                 }
                 contentHTML += renderFloatingChatButton();
-                contentHTML += renderSearchPopup();
             }
 
             contentHTML += renderAddChatPickerModal();
