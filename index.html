@@ -172,8 +172,7 @@
                 p: state.currentView === 'profile' ? state.viewingProfilePhone : null,
                 c: state.activeChatId || null,
                 pop: !!state.chatPopOpen,
-                min: !!state.chatPopMinimized,
-                sv: state.storyViewer ?? null
+                min: !!state.chatPopMinimized
             });
             if (s === lastUiSaved) return;
             lastUiSaved = s;
@@ -242,10 +241,7 @@
             activeModalPostId: null,
             viewingProfilePhone: null,
             popupConfig: null,
-            popupDismissedId: null,
-            userStories: [],
-            storyViewer: (loadUiState().sv ?? null),
-            storyComposer: false
+            popupDismissedId: null
         };
 
         const synced = { users: {}, posts: {}, notifications: {}, stories: JSON.stringify(fixedStories) };
@@ -409,8 +405,6 @@
             if (!raw) return null;
             const clean = extractEmbedSrcFromCode(raw);
             const ytId = extractYouTubeId(clean);
-            const plm = !ytId && clean.match(/[?&]list=([\w-]+)/);
-            if (plm) return { type: 'youtube', id: 'list:' + plm[1], url: clean, embedSrc: `https://www.youtube-nocookie.com/embed/videoseries?list=${plm[1]}`, activeEmbedSrc: `https://www.youtube-nocookie.com/embed/videoseries?list=${plm[1]}&autoplay=1` };
             if (ytId) {
                 return {
                     type: 'youtube',
@@ -1121,7 +1115,6 @@
         function loadMorePosts() {
             state.postLimit += 15;
             startPostsListener();
-            startUserStoriesListener();
         }
 
         function resolveTvDayPlaylist(schedulesByDate) {
@@ -1471,10 +1464,8 @@
         }
 
         // ---------- ফ্লোটিং Chat-Pop উইন্ডো ----------
-        let chatPopSince = Date.now();
         function toggleChatPopWindow() {
             if (!state.chatPopOpen) {
-                chatPopSince = Date.now();
                 state.chatPopOpen = true;
                 state.chatPopMinimized = false;
                 const myActive = getMyActiveChats();
@@ -1491,8 +1482,6 @@
             render();
         }
 
-        function popMsgs(c) { return (c.messages || []).filter(m => (m.createdAt || 0) >= chatPopSince); }
-
         function renderChatPopWindow() {
             if (!state.currentUser || state.currentView === 'chat') return '';
             const now = Date.now();
@@ -1504,8 +1493,8 @@
                 return `
                     <div class="fixed bottom-4 right-4 z-50">
                         <button type="button" onclick="toggleChatPopWindow()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-lg border border-emerald-500 flex items-center gap-2 text-xs font-bold transition">
-                            ${(() => { const c0 = myActiveChats[0]; if (!c0) return '<i class="fa-solid fa-comments text-sm"></i>'; const pp = c0.participants.find(x => x !== me); const pu = state.users.find(u => u.phone === pp); return `<span class="relative"><img src="${safeUrl(pu ? pu.profilePhoto : getAutoAvatar())}" class="w-7 h-7 rounded-full object-cover border-2 border-white"><span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-400 border border-white"></span></span>`; })()}
-                            <span>${myActiveChats[0] ? 'অনলাইন' : 'চ্যাট পপ'}</span>
+                            <i class="fa-solid fa-comments text-sm"></i>
+                            <span>চ্যাট পপ</span>
                             ${myActiveChats.length > 0 ? `<span class="bg-white text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full font-bold tabular-nums">${bnNum(myActiveChats.length)}</span>` : ''}
                             ${unreadChats > 0 ? `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 border border-white"></span>` : ''}
                         </button>
@@ -1640,8 +1629,8 @@
                         </div>
 
                         <div class="p-2.5 space-y-1.5 h-40 overflow-y-auto bg-neutral-50">
-                            ${popMsgs(activeChat).length === 0 ? '<p class="text-center text-[11px] text-neutral-400 py-10">নতুন বার্তা লিখুন... (পুরনো বার্তা পূর্ণ পেজে)</p>' : ''}
-                            ${popMsgs(activeChat).map(m => {
+                            ${(activeChat.messages || []).length === 0 ? '<p class="text-center text-[11px] text-neutral-400 py-10">বার্তা লিখুন...</p>' : ''}
+                            ${(activeChat.messages || []).map(m => {
                                 const isMe = m.senderPhone === me;
                                 return `
                                     <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
@@ -1837,7 +1826,34 @@
             return `
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-5 flex-grow w-full space-y-5">
-                    ${renderStoryBar()}
+                    <div class="soft-green-box p-4 sm:p-5">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid ${storyIcons[currentStory.id] || 'fa-star'} text-base"></i>
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                    <span class="text-xs font-bold text-emerald-900">
+                                        ${esc(currentStory.title)}${currentStory.id === 'st5' && currentStory.mode !== 'manual' && newsUpdatedAt ? ' · ' + timeAgo(newsUpdatedAt) : ''}
+                                    </span>
+                                    ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? `
+                                        <span id="liveStandardClock" class="text-[11px] font-bold bg-white text-neutral-900 border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">
+                                            ${esc(getStandardTimeBD())}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                ${renderStoryBody(currentStory)}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-3.5 pt-2.5 border-t border-emerald-200/70">
+                            <div class="flex gap-1.5">
+                                ${fixedStories.map((_, i) => `<button onclick="goStory(${i})" aria-label="কার্ড ${bnNum(i + 1)}" class="h-1.5 rounded-full transition-all ${i === storyIndex % fixedStories.length ? 'w-6 bg-emerald-700' : 'w-2 bg-emerald-300'}"></button>`).join('')}
+                            </div>
+                            <button onclick="nextStory()" class="bg-white hover:bg-emerald-100 text-neutral-900 border border-emerald-200 px-3.5 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition">
+                                পরবর্তী <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
 
                     <div class="clean-card p-4">
                         <div class="flex items-center space-x-3 mb-3">
@@ -1864,199 +1880,6 @@
                 </main>
             `;
         }
-
-
-
-        // ---------- অটো পোস্ট পেজ: "ইসলাম ও জীবন" ও "বৈঠকখানা সংবাদ" ----------
-        // নোট: এগুলো কোনো সদস্য সাইট খোলা রাখলে চলে (সার্ভার ছাড়া); প্রতিটি স্লটে একবারই পোস্ট হয়।
-        const AUTO_PAGES = {
-            islam: { phone: 'bot_islam', name: 'ইসলাম ও জীবন', c1: '#047857', c2: '#10b981', icon: '☪' },
-            news: { phone: 'bot_news', name: 'বৈঠকখানা সংবাদ', c1: '#1e3a8a', c2: '#3b82f6', icon: '📰' }
-        };
-        function autoAvatar(pg) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${pg.c1}"/><text x="48" y="62" font-size="44" text-anchor="middle" fill="#fff">${pg.icon}</text></svg>`;
-            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-        }
-        function autoPicture(pg, title, sub) {
-            const t = String(title).slice(0, 34), u = String(sub || '').slice(0, 44);
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pg.c1}"/><stop offset="1" stop-color="${pg.c2}"/></linearGradient></defs><rect width="800" height="420" fill="url(#g)"/><text x="400" y="150" font-size="90" text-anchor="middle" fill="#fff" opacity=".9">${pg.icon}</text><text x="400" y="250" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">${esc(t)}</text><text x="400" y="310" font-size="26" text-anchor="middle" fill="#e5e7eb">${esc(u)}</text></svg>`;
-            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-        }
-        async function claimAutoSlot(key) {
-            const ref = db.collection('config').doc('autopost');
-            try {
-                return await db.runTransaction(async tx => {
-                    const d = await tx.get(ref);
-                    const done = (d.exists && d.data().done) || {};
-                    if (done[key]) return false;
-                    tx.set(ref, { done: { ...done, [key]: Date.now() } }, { merge: true });
-                    return true;
-                });
-            } catch (e) { return false; }
-        }
-        async function publishAutoPost(pg, content, image) {
-            const id = 'auto_' + pg.phone + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            const post = { id, authorPhone: pg.phone, authorName: pg.name, authorProfession: 'স্বয়ংক্রিয় পেজ', authorAvatar: autoAvatar(pg), content, image, date: 'এইমাত্র', createdAt: Date.now(), reactions: { 'Masaallah': [], 'Dua Roilo': [], 'Innalillah': [] }, comments: [] };
-            await db.collection('posts').doc(id).set(post);
-        }
-        async function runAutoPages() {
-            if (!auth.currentUser || !state.currentUser) return;
-            const d = getBangladeshDateObj();
-            const day = Math.floor(d.getTime() / 86400000);
-            const dk = bdKeyFromMs(Date.now());
-            const hr = d.getHours();
-            // ইসলাম ও জীবন: আয়াত ২টা (সকাল ৬টা+, সন্ধ্যা ৬টা+), হাদিস ২টা (দুপুর ১২টা+, রাত ৯টা+)
-            const slots = [['ayah_am', 6, 'ayah', 0], ['hadith_noon', 12, 'hadith', 0], ['ayah_pm', 18, 'ayah', 1], ['hadith_night', 21, 'hadith', 1]];
-            for (const [name, from, kind, n] of slots) {
-                if (hr < from) continue;
-                if (!(await claimAutoSlot(`islam_${name}_${dk}`))) continue;
-                const list = kind === 'ayah' ? DETAILED_QURAN_TAFSIR_LIST : DETAILED_HADITH_BEKKHA_LIST;
-                const text = list[(day * 2 + n) % list.length];
-                const head = kind === 'ayah' ? 'আজকের কুরআনের আয়াত' : 'আজকের হাদিস';
-                await publishAutoPost(AUTO_PAGES.islam, text, autoPicture(AUTO_PAGES.islam, head, toBnDigits(dk)));
-            }
-            // সংবাদ: প্রতি ৩ ঘণ্টায় জাতীয়/আন্তর্জাতিক/খেলাধুলা — প্রতিটিতে ৫টি শিরোনাম
-            const block = Math.floor(hr / 3);
-            if (!(await claimAutoSlot(`news_${dk}_${block}`))) return;
-            try {
-                const results = await Promise.allSettled(NEWS_SOURCES.map(fetchFeedItems));
-                let all = [];
-                results.forEach(r => { if (r.status === 'fulfilled') all = all.concat(r.value); });
-                const now = Date.now();
-                all = all.map(i => ({ ...i, title: clip(i.title, 110), category: classifyNewsCategory(i.title, i.category) }))
-                    .filter(i => hasBengaliScript(i.title) && isHttpLink(i.link) && (!i.time || now - i.time < 24 * 3600 * 1000))
-                    .sort((a, b) => (b.time || 0) - (a.time || 0));
-                for (const cat of ['জাতীয়', 'আন্তর্জাতিক', 'খেলাধুলা']) {
-                    const seen = new Set(), top = [];
-                    for (const i of all) {
-                        const k = i.title.slice(0, 30);
-                        if (i.category !== cat || seen.has(k)) continue;
-                        seen.add(k); top.push(i);
-                        if (top.length >= 5) break;
-                    }
-                    if (!top.length) continue;
-                    const body = `[${cat}] সর্বশেষ সংবাদ\n\n` + top.map((i, n) => `${bnNum(n + 1)}. ${i.title}\n   — ${i.source}`).join('\n\n');
-                    await publishAutoPost(AUTO_PAGES.news, body, autoPicture(AUTO_PAGES.news, cat + ' সংবাদ', toBnDigits(dk) + ' · ' + bnNum(block * 3) + ':০০'));
-                }
-            } catch (e) { console.error(e); }
-        }
-        setInterval(() => runAutoPages(), 10 * 60 * 1000);
-        setTimeout(() => runAutoPages(), 8000);
-
-        // ---------- ফেসবুক-স্টাইল স্টোরি ----------
-        const STORY_TTL_MS = 24 * 3600 * 1000;
-        // ঢাকার আনুমানিক ওয়াক্ত (মাস অনুযায়ী: ফজর, যোহর, আসর, মাগরিব, এশা)
-        const PRAYER_BY_MONTH = [
-            ['5:20','12:12','4:10','5:45','7:00'],['5:15','12:15','4:30','6:05','7:18'],
-            ['5:00','12:12','4:40','6:18','7:30'],['4:35','12:00','4:40','6:28','7:45'],
-            ['4:15','11:58','4:40','6:40','8:00'],['4:07','12:00','4:45','6:50','8:10'],
-            ['4:15','12:05','4:45','6:50','8:10'],['4:25','12:05','4:30','6:35','7:55'],
-            ['4:35','11:58','4:05','6:05','7:25'],['4:48','11:48','3:40','5:35','6:50'],
-            ['5:05','11:45','3:30','5:16','6:35'],['5:15','11:58','3:40','5:15','6:35']
-        ];
-        const PRAYER_NAMES = ['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'এশা'];
-        function lastPrayerText() {
-            const d = getBangladeshDateObj();
-            const row = PRAYER_BY_MONTH[d.getMonth()];
-            const now = d.getHours() * 60 + d.getMinutes();
-            const mins = row.map((t, i) => { const [h, m] = t.split(':').map(Number); let v = h * 60 + m; if (i === 1 && h < 10) v += 720; if (i > 1) v += 720; return v; });
-            let idx = -1;
-            mins.forEach((m, i) => { if (m <= now) idx = i; });
-            if (idx < 0) idx = 4;
-            return `সর্বশেষ নামাজ: ${PRAYER_NAMES[idx]} (${row[idx].replace(/\d/g, c => '০১২৩৪৫৬৭৮৯'[c])}) · আনুমানিক, ঢাকা`;
-        }
-        function activeUserStories() {
-            const cut = Date.now() - STORY_TTL_MS;
-            return (state.userStories || []).filter(x => x && x.createdAt >= cut).sort((a, b) => b.createdAt - a.createdAt);
-        }
-        function storyItems() {
-            const sys = { sys: true, name: 'আজকের স্টোরি', text: todayStoryText() + '\n' + lastPrayerText() };
-            return [sys, ...activeUserStories()];
-        }
-        function renderStoryBar() {
-            const items = storyItems();
-            const me = state.currentUser;
-            const ring = 'p-[2px] rounded-full bg-gradient-to-tr from-emerald-500 to-emerald-300';
-            return `<div class="flex gap-3 overflow-x-auto pb-1" style="scrollbar-width:none">
-                <button onclick="openStoryComposer()" class="flex-shrink-0 w-[84px] text-center">
-                    <div class="w-16 h-16 mx-auto rounded-full border-2 border-dashed border-emerald-400 bg-emerald-50 flex items-center justify-center text-emerald-700 text-2xl"><i class="fa-solid fa-plus"></i></div>
-                    <div class="text-[11px] font-bold mt-1 text-neutral-800">স্টোরি যোগ করুন</div>
-                </button>
-                ${items.map((it, i) => `<button onclick="openStoryViewer(${i})" class="flex-shrink-0 w-[84px] text-center">
-                    <div class="${ring} w-16 h-16 mx-auto"><div class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                        ${it.sys ? '<i class="fa-solid fa-calendar-days text-emerald-700 text-xl"></i>' : `<img src="${safeUrl(it.photo)}" class="w-full h-full object-cover">`}
-                    </div></div>
-                    <div class="text-[11px] font-bold mt-1 text-neutral-800 truncate">${esc(it.sys ? 'আজকের তারিখ' : it.name)}</div>
-                </button>`).join('')}
-            </div>`;
-        }
-        function renderStoryOverlays() {
-            let out = '';
-            if (state.storyComposer) {
-                out += `<div class="fixed inset-0 bg-neutral-900/60 z-[60] flex items-center justify-center p-4">
-                    <div class="bg-white rounded-2xl w-full max-w-md p-5 relative shadow-xl">
-                        <button onclick="closeStoryComposer()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-neutral-100"><i class="fa-solid fa-xmark"></i></button>
-                        <h3 class="font-bold text-neutral-900 mb-3">নতুন স্টোরি (২৪ ঘণ্টা থাকবে)</h3>
-                        <textarea id="storyText" rows="5" maxlength="1000" placeholder="স্টোরি লিখুন..." class="w-full p-3 rounded-xl border border-neutral-200 text-sm resize-none"></textarea>
-                        <input id="storyImage" type="text" placeholder="ছবির লিংক (ঐচ্ছিক)" class="w-full mt-2 px-3 py-2 rounded-xl border border-neutral-200 text-xs">
-                        <button onclick="submitStory()" class="mt-3 w-full bg-emerald-600 text-white py-2 rounded-xl text-sm font-bold">স্টোরি দিন</button>
-                    </div></div>`;
-            }
-            if (state.storyViewer !== null && state.storyViewer !== undefined) {
-                const items = storyItems();
-                const i = Math.min(Math.max(0, state.storyViewer), items.length - 1);
-                const it = items[i];
-                const txt = String(it.text || '');
-                const big = txt.length > 260 || txt.split('\n').length > 8;
-                const open = !!storyOpen['v' + i];
-                out += `<div class="fixed inset-0 bg-neutral-900/90 z-[60] flex items-center justify-center p-4">
-                    <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 relative">
-                        <div class="flex gap-1 mb-3">${items.map((_, k) => `<div class="h-1 flex-1 rounded ${k <= i ? 'bg-emerald-600' : 'bg-neutral-200'}"></div>`).join('')}</div>
-                        <button onclick="closeStoryViewer()" class="absolute top-6 right-4 w-8 h-8 rounded-full bg-neutral-100"><i class="fa-solid fa-xmark"></i></button>
-                        <div class="flex items-center gap-2 mb-3">
-                            ${it.sys ? '<i class="fa-solid fa-calendar-days text-emerald-700"></i>' : `<img src="${safeUrl(it.photo)}" class="w-9 h-9 rounded-full object-cover">`}
-                            <div><div class="text-sm font-bold">${esc(it.name)}</div>${it.sys ? '' : `<div class="text-[11px] text-neutral-500">${esc(timeAgo(it.createdAt))}</div>`}</div>
-                        </div>
-                        ${it.image && isHttpLink(it.image) ? `<img src="${safeUrl(it.image)}" class="w-full rounded-xl mb-3">` : ''}
-                        <p class="text-sm font-medium text-neutral-800 whitespace-pre-line break-words leading-relaxed ${big && !open ? 'story-clamp' : ''}">${esc(txt)}</p>
-                        ${big ? `<button onclick="storyOpen['v${i}']=!storyOpen['v${i}'];render()" class="mt-2 text-xs font-bold text-emerald-800">${open ? 'কম দেখান' : 'আরও'}</button>` : ''}
-                        <div class="flex justify-between mt-4">
-                            <button onclick="stepStory(-1)" class="px-3 py-1 rounded-full border text-xs font-bold ${i === 0 ? 'opacity-30' : ''}">আগের</button>
-                            <button onclick="stepStory(1)" class="px-3 py-1 rounded-full border text-xs font-bold ${i === items.length - 1 ? 'opacity-30' : ''}">পরের</button>
-                        </div>
-                    </div></div>`;
-            }
-            return out;
-        }
-        function openStoryViewer(i) { state.storyViewer = i; render(); }
-        function closeStoryViewer() { state.storyViewer = null; try { const o = loadUiState(); delete o.sv; localStorage.setItem(UI_KEY, JSON.stringify(o)); } catch (e) {} lastUiSaved = ''; render(); }
-        function stepStory(d) { const n = storyItems().length; state.storyViewer = Math.min(n - 1, Math.max(0, (state.storyViewer || 0) + d)); render(); }
-        function openStoryComposer() { state.storyComposer = true; render(); }
-        function closeStoryComposer() { state.storyComposer = false; render(); }
-        async function submitStory() {
-            const text = (document.getElementById('storyText')?.value || '').trim();
-            const image = (document.getElementById('storyImage')?.value || '').trim();
-            if (!text && !image) return;
-            const u = state.currentUser;
-            try {
-                await db.collection('userStories').add({ authorPhone: u.phone, name: u.name, photo: u.profilePhoto || '', text, image, createdAt: Date.now() });
-                state.storyComposer = false;
-            } catch (e) { alert('স্টোরি দেওয়া যায়নি, আবার চেষ্টা করুন।'); }
-            render();
-        }
-        function startUserStoriesListener() {
-            unsubs.push(db.collection('userStories').where('createdAt', '>', Date.now() - STORY_TTL_MS).onSnapshot(snap => {
-                state.userStories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                render();
-            }, e => console.error(e)));
-        }
-        // ২৪ ঘণ্টা পর মেয়াদোত্তীর্ণ নিজের স্টোরি মুছে ফেলা + ভিউ রিফ্রেশ
-        setInterval(async () => {
-            try {
-                const old = await db.collection('userStories').where('createdAt', '<=', Date.now() - STORY_TTL_MS).get();
-                old.forEach(d => { if (d.data().authorPhone === state.currentUser?.phone) d.ref.delete().catch(() => {}); });
-            } catch (e) {}
-        }, 10 * 60 * 1000);
 
         function renderStoryBody(st) {
             const open = !!storyOpen[st.id];
@@ -2494,7 +2317,6 @@
         }
 
         function tvEmbedSrc(ytId, startSec) {
-            if (String(ytId).startsWith('list:')) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(String(ytId).slice(5))}&autoplay=1&rel=0&playsinline=1&loop=1`;
             const id = encodeURIComponent(ytId);
             return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&loop=1&playlist=${id}&start=${Math.max(0, Math.floor(startSec))}`;
         }
@@ -2572,12 +2394,12 @@
                             : '<div class="aspect-video rounded-2xl bg-neutral-900 text-neutral-400 flex items-center justify-center text-xs p-4 text-center">সঠিক YouTube লিংক পাওয়া যায়নি।</div>'}
                         <div class="soft-green-box p-3.5 flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-emerald-950">${esc(item.description || 'টেলিভিশন অনুষ্ঠান')}</p>
-                                ${(item.subtitles || []).slice(0, 3).map(t => `<p class="text-[11px] text-emerald-800">${esc(t)}</p>`).join('')}
+                                <p class="text-xs font-bold text-emerald-950 truncate">${esc(item.description || 'টেলিভিশন অনুষ্ঠান')}</p>
                                 <p class="text-[11px] text-emerald-800 mt-0.5">পরের অনুষ্ঠান: <span id="tvNextIn" class="font-bold tabular-nums">${formatCountdownBn(info.durMs - info.offsetMs)}</span> পরে</p>
                             </div>
                             <span class="text-xs font-bold bg-white text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full flex-shrink-0 tabular-nums">ডিউরেশন: ${bnNum(durMin)} মিনিট</span>
                         </div>
+                        <p class="text-[11px] text-neutral-500">শুরু: ${when(info.start)} (বাংলাদেশ সময়) · চলবে: ${when(info.endsAt)} পর্যন্ত</p>
                     </div>`;
             } else if (info.mode === 'waiting') {
                 main = `
@@ -2614,7 +2436,7 @@
                                     return `
                                         <button type="button" onclick="playTvIndex(${idx})" class="px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
                                             <span class="text-xs font-semibold leading-snug truncate">${bnNum(idx + 1)}. ${esc(item.description || 'অনুষ্ঠান')}</span>
-                                            ${isPlaying ? '<span class="text-[11px] font-bold text-emerald-700 flex-shrink-0">চলছে</span>' : ''}
+                                            <span class="text-[11px] font-bold flex-shrink-0 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${isPlaying ? 'চলছে · ' : ''}${bnNum(durMin)} মি.</span>
                                         </button>`;
                                 }).join('')}
                             </div>
@@ -2833,16 +2655,12 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-neutral-700 mb-1">ডিউরেশন (মিনিট)</label>
-                                    <input type="number" id="tvDuration" min="1" max="300" value="" placeholder="অটো"  class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                    <input type="number" id="tvDuration" min="1" max="300" value="15" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">অনুষ্ঠানের শিরোনাম / বিবরণ</label>
-                                <input type="text" id="tvDesc" placeholder="খালি রাখলে ভিডিওর শিরোনাম অটো বসবে" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">সাবটাইটেল (সর্বোচ্চ ৩ লাইন, ঐচ্ছিক — খালি রাখলে অটো)</label>
-                                <textarea id="tvSub" rows="3" placeholder="প্রতি লাইনে একটি সাবটাইটেল" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white"></textarea>
+                                <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের নাম বা বিবরণ লিখুন" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">YouTube Embed Code বা ভিডিও লিংক</label>
@@ -3000,71 +2818,22 @@
             });
         }
 
-
-        // ---------- YouTube অটো মেটা: শিরোনাম, চ্যানেল, ডিউরেশন ----------
-        async function fetchYtTitle(url) {
-            try {
-                const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url));
-                if (!r.ok) return null;
-                return await r.json();
-            } catch (e) { return null; }
-        }
-        function loadYtApi() {
-            if (window.YT && window.YT.Player) return Promise.resolve();
-            return new Promise(res => {
-                const prev = window.onYouTubeIframeAPIReady;
-                window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
-                const t = document.createElement('script');
-                t.src = 'https://www.youtube.com/iframe_api';
-                document.head.appendChild(t);
-                setTimeout(res, 8000);
-            });
-        }
-        async function fetchYtDuration(ytId) {
-            if (!ytId || String(ytId).startsWith('list:')) return 0;
-            await loadYtApi();
-            if (!(window.YT && window.YT.Player)) return 0;
-            return new Promise(res => {
-                const box = document.createElement('div');
-                box.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px';
-                const inner = document.createElement('div');
-                box.appendChild(inner); document.body.appendChild(box);
-                let done = false;
-                const fin = v => { if (done) return; done = true; try { pl.destroy(); } catch (e) {} box.remove(); res(v); };
-                const pl = new YT.Player(inner, { videoId: ytId, events: {
-                    onReady: () => { let n = 0; const iv = setInterval(() => { const d = pl.getDuration && pl.getDuration(); if (d > 0) { clearInterval(iv); fin(d); } else if (++n > 20) { clearInterval(iv); fin(0); } }, 300); }
-                } });
-                setTimeout(() => fin(0), 9000);
-            });
-        }
-
         async function handleAddTvVideo(event) {
             event.preventDefault();
             if (!state.currentUser?.isEditor) return;
             const dateKey = (document.getElementById('tvScheduleDate').value || getTodayKeyBD()).trim();
-            let duration = parseInt(document.getElementById('tvDuration').value, 10) || 0;
-            let description = document.getElementById('tvDesc').value.trim();
-            const subRaw = (document.getElementById('tvSub')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3);
+            const duration = Math.max(1, parseInt(document.getElementById('tvDuration').value, 10) || 15);
+            const description = document.getElementById('tvDesc').value.trim();
             const rawLinkOrEmbed = document.getElementById('tvLink').value.trim();
-            if (!rawLinkOrEmbed || !dateKey) return;
+            if (!description || !rawLinkOrEmbed || !dateKey) return;
 
             const normalizedLink = extractEmbedSrcFromCode(rawLinkOrEmbed);
-            const pm = parseMediaUrl(normalizedLink);
-            showToast('ভিডিওর তথ্য নেওয়া হচ্ছে...');
-            const [meta, durSec] = await Promise.all([fetchYtTitle(pm && pm.url || normalizedLink), pm && pm.type === 'youtube' ? fetchYtDuration(pm.id) : Promise.resolve(0)]);
-            if (!description) description = (meta && meta.title) || 'টেলিভিশন অনুষ্ঠান';
-            if (!duration) duration = durSec ? Math.max(1, Math.ceil(durSec / 60)) : 15;
-            const subtitles = subRaw.slice();
-            if (subtitles.length < 3 && meta && meta.author_name) subtitles.push('চ্যানেল: ' + meta.author_name);
-            if (subtitles.length < 3) subtitles.push((pm && String(pm.id).startsWith('list:') ? 'প্লেলিস্ট' : 'ভিডিও') + ' · ' + bnNum(duration) + ' মিনিট');
-            while (subtitles.length > 3) subtitles.pop();
             const byDate = { ...(state.tvSchedulesByDate || {}) };
             const listForDate = Array.isArray(byDate[dateKey]) ? [...byDate[dateKey]] : [];
             listForDate.push({
                 id: 'tv_' + Date.now(),
                 dateKey,
                 description,
-                subtitles,
                 duration,
                 link: normalizedLink
             });
@@ -3784,7 +3553,6 @@
             contentHTML += renderPostModal();
             contentHTML += renderWelcomePopup();
             contentHTML += renderChatPopWindow();
-            contentHTML += renderStoryOverlays();
 
             const saved = {};
             app.querySelectorAll('#postContent, #postImage, #chatMsgInput, #chatPopMsgInput, [id^="comment-input-"], [id^="reply-input-"]').forEach(el => {
