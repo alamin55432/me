@@ -51,6 +51,13 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        .tag-link { color: #4d6b5c; font-weight: 500; cursor: pointer; }
+        .tag-link:hover { text-decoration: underline; }
+        .mention-link { color: #4d6b5c; background: #eef2ef; border-radius: 6px; padding: 0 4px; font-weight: 500; cursor: pointer; }
+        .mention-box { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); z-index: 30; overflow: hidden; }
+        .mention-box.hidden { display: none; }
+        .mention-item { display: block; width: 100%; text-align: left; padding: 7px 12px; font-size: 12px; color: #262626; }
+        .mention-item:hover { background: #f5f5f5; }
         @keyframes popupShrink {
             from { width: 100%; }
             to { width: 0%; }
@@ -994,6 +1001,11 @@
             { name: 'প্রথম আলো খেলা', rss: 'https://www.prothomalo.com/sports/feed' }
         ];
 
+        // শুধু দেশ-বিদেশ ও খেলাধুলা; বিনোদন/লাইফস্টাইল সংবাদ বাদ
+        const ENT_URL_RE = /\/(entertainment|binodon|showbiz|celebrity|lifestyle|cinema|movie|natok|ott|dhallywood|bollywood|hollywood|tollywood|fashion)(\/|-|\.|$)/i;
+        const ENT_TITLE_RE = /বিনোদন|সিনেমা|চলচ্চিত্র|ওটিটি|ওয়েব সিরিজ|অভিনেত্রী|নায়িকা|শোবিজ|টলিউড|বলিউড|হলিউড|ঢালিউড|গায়িকা|সেলিব্রিটি|টিজার|ট্রেলার|কনসার্ট|রিয়্যালিটি শো|রিয়েলিটি শো/;
+        const isEntertainmentNews = i => ENT_URL_RE.test(String(i.link || '')) || ENT_TITLE_RE.test(String(i.title || ''));
+
         const isHttpLink = u => /^https?:\/\//i.test(extractEmbedSrcFromCode(u));
         const isManual = i => !!(fixedStories[i] && fixedStories[i].mode === 'manual');
 
@@ -1076,6 +1088,7 @@
                         title: clip(i.title, 110)
                     }))
                     .filter(i => hasBengaliScript(i.title) && isHttpLink(i.link))
+                    .filter(i => !isEntertainmentNews(i))
                     .filter(i => !i.time || now - i.time < 48 * 3600 * 1000);
                 all.sort((a, b) => (b.time || 0) - (a.time || 0));
 
@@ -1314,9 +1327,7 @@
                     name: 'প্রধান সম্পাদক',
                     phone: '+8801700000000',
                     profession: 'সম্পাদক',
-                    age: '৩০',
                     location: 'ঢাকা',
-                    placeNote: 'ঐতিহ্যবাহী রাজধানী ও সংস্কৃতির প্রাণকেন্দ্র',
                     sscBatch: '2015',
                     profilePhoto: getAutoAvatar(),
                     isOnline: true,
@@ -1376,6 +1387,7 @@
             if (chatsUnsub) chatsUnsub();
             chatsUnsub = db.collection('chats').where('participants', 'array-contains', phone).onSnapshot(snap => {
                 state.chats = snap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+                endIdleChats();
                 if ((state.currentView === 'chat' || state.chatPopupOpen) && state.activeChatId) {
                     markActiveChatSeen(state.activeChatId);
                 }
@@ -1499,7 +1511,6 @@
                     await b.commit();
                 }
             } catch (e) {}
-            state.signingUp = false;
             state.popupDismissedId = null;
             startListeners();
         });
@@ -1694,6 +1705,28 @@
             render();
         }
 
+        // ৩০ মিনিট কোনো বার্তা না এলে চ্যাট নিজে থেকেই শেষ (হিস্ট্রিসহ মুছে যায়)
+        const CHAT_IDLE_MS = 30 * 60 * 1000;
+        let idleEnding = false;
+        async function endIdleChats() {
+            if (!state.currentUser || idleEnding) return;
+            const now = Date.now();
+            const idle = state.chats.filter(c => isChatCurrentlyActive(c) && now - Number(c.updatedAt || c.createdAt || 0) >= CHAT_IDLE_MS);
+            if (!idle.length) return;
+            idleEnding = true;
+            try {
+                for (const c of idle) {
+                    await db.collection('chats').doc(c.id).delete().catch(() => {
+                        db.collection('chats').doc(c.id).set({ status: 'empty', messages: [], unreadFor: '' }, { merge: true }).catch(() => {});
+                    });
+                    if (state.activeChatId === c.id) state.activeChatId = null;
+                }
+                showToast('৩০ মিনিট নিষ্ক্রিয় থাকায় চ্যাট স্বয়ংক্রিয়ভাবে শেষ হয়েছে।');
+                render();
+            } finally { idleEnding = false; }
+        }
+        setInterval(endIdleChats, 60 * 1000);
+
         // ---------- নেভিগেশন বার ----------
         function renderNavbar() {
             if (!state.currentUser) return '';
@@ -1805,6 +1838,7 @@
             if (!state.currentUser || state.currentView === 'chat') return '';
             const me = state.currentUser.phone;
             const myActiveChats = getMyActiveChats();
+            if (!myActiveChats.length && !state.chatPopupOpen) return '';
             const unreadChats = myActiveChats.filter(c => c.unreadFor === me).length;
             const activeChat = myActiveChats.find(c => c.id === state.activeChatId) || myActiveChats[0] || null;
             if (activeChat && state.activeChatId !== activeChat.id) {
@@ -1821,7 +1855,7 @@
                     <div class="bg-emerald-600 text-white px-3.5 py-2.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-comments text-sm"></i>
-                            <span class="font-bold text-xs">বৈঠকখানা চ্যাট</span>
+                            <span class="font-bold text-xs">কথোপকথন</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="toggleManualOffline()" title="${manualOffline ? 'অফলাইন — চাপলে অনলাইন হবেন' : 'অনলাইন — চাপলে অফলাইন হবেন'}" class="inline-flex items-center gap-1 text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-lg font-bold"><span class="w-2 h-2 rounded-full ${manualOffline ? 'bg-neutral-400' : 'bg-emerald-300'}"></span>${manualOffline ? 'অফলাইন' : 'অনলাইন'}</button>
@@ -1907,6 +1941,12 @@
             `;
         }
 
+        function toggleProfileGear(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('profileGearMenu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
         function toggleSubmenu(e) {
             e.stopPropagation();
             const menu = document.getElementById('navSubmenu');
@@ -1916,6 +1956,8 @@
         window.addEventListener('click', () => {
             const menu = document.getElementById('navSubmenu');
             if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+            const gm = document.getElementById('profileGearMenu');
+            if (gm && !gm.classList.contains('hidden')) gm.classList.add('hidden');
         });
 
         function renderLogin() {
@@ -1930,11 +1972,11 @@
                         <form onsubmit="handleLogin(event)" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">ইমেইল বা মোবাইল নম্বর</label>
-                                <input type="text" id="loginPhone" required autocomplete="username" placeholder="ইমেইল বা মোবাইল নম্বর class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
+                                <input type="text" id="loginPhone" required autocomplete="username" placeholder="ইমেইল বা মোবাইল নম্বর" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">পাসওয়ার্ড</label>
-                                <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
+                                <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
                             </div>
                             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm">লগ ইন করুন</button>
                         </form>
@@ -1979,30 +2021,18 @@
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">বয়স</label>
-                                    <input type="number" id="signupAge" min="10" max="100" required placeholder="২৫" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">পেশা</label>
+                                    <input type="text" id="signupProfession" required maxlength="40" placeholder="যেমন: শিক্ষক, ব্যবসায়ী, শিক্ষার্থী" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">পেশা</label>
-                                    <select id="signupProfession" class="w-full px-3 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
-                                        ${professions.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}
-                                    </select>
-                                </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-neutral-700 mb-1">এসএসসি ব্যাচ</label>
                                     <input type="text" id="signupBatch" required pattern="[0-9]{4}" maxlength="4" placeholder="2015" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
                                 </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-neutral-700 mb-1">ঠিকানা (জেলা বা এলাকা)</label>
                                     <input type="text" id="signupLocation" required placeholder="যেমন: কুমিল্লা / সিলেট / ঢাকা" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">নিজ জায়গার পরিচিতি (ঐচ্ছিক)</label>
-                                    <input type="text" id="signupPlaceNote" maxlength="120" placeholder="যেমন: লালমাই পাহাড় ও ময়নামতির ঐতিহ্যবাহী জনপদ" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm">
                                 </div>
                             </div>
                             <button type="submit" id="signupSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm mt-1">সাইন আপ করুন</button>
@@ -2122,7 +2152,7 @@
             let out = '', last = 0, m;
             while ((m = re.exec(raw))) {
                 out += esc(raw.slice(last, m.index));
-                out += `<span role="link" tabindex="0" onclick="openTag('${esc(m[0])}')" class="text-emerald-700 font-semibold hover:underline cursor-pointer">${esc(m[0])}</span>`;
+                out += `<span role="link" tabindex="0" onclick="openTag('${esc(m[0])}')" class="tag-link">${esc(m[0])}</span>`;
                 last = m.index + m[0].length;
             }
             return out + esc(raw.slice(last));
@@ -2229,45 +2259,16 @@
                     </div>
 
                     <div class="space-y-2.5">
-                        <form onsubmit="handleComment(event, '${esc(post.id)}')" class="flex space-x-2">
-                            <input type="text" id="comment-input-${esc(post.id)}" placeholder="মন্তব্য লিখুন..." class="flex-grow px-3 py-1.5 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-xs">
-                            <button type="submit" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">কমেন্ট</button>
+                        <form onsubmit="handleComment(event, '${esc(post.id)}')" class="relative">
+                            <div class="flex space-x-2">
+                                <input type="text" id="comment-input-${esc(post.id)}" oninput="onMentionInput(this)" autocomplete="off" placeholder="মন্তব্য লিখুন... (@ দিয়ে ট্যাগ)" class="flex-grow px-3 py-1.5 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-xs">
+                                <button type="submit" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">কমেন্ট</button>
+                            </div>
+                            <div class="mention-box hidden"></div>
                         </form>
 
                         <div data-comment-list="${esc(post.id)}" class="space-y-2 mt-2">
-                            ${commentsToShow.map(c => `
-                                <div class="bg-neutral-50 px-3 py-2 rounded-xl border border-neutral-100 text-xs space-y-1.5">
-                                    <div class="flex justify-between items-start gap-2">
-                                        <div>
-                                            <span class="font-bold text-neutral-900 mr-1.5 cursor-pointer hover:text-emerald-700 hover:underline" onclick="viewUserProfile('${esc(c.authorPhone)}')">${esc(c.authorName)}</span>
-                                            <span class="text-neutral-700">${esc(c.text)}</span>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 flex-shrink-0">
-                                            ${isAuthor ? `
-                                                <button type="button" onclick="toggleOwnerReplyBox('${esc(post.id)}', '${esc(c.id)}')" class="text-[11px] text-emerald-700 hover:underline font-bold">
-                                                    ${c.ownerReply ? 'রিপ্লাই এডিট' : 'রিপ্লাই'}
-                                                </button>
-                                            ` : ''}
-                                            ${(c.authorPhone === state.currentUser.phone || isAuthor || isAdmin) ? `<button onclick="deleteComment('${esc(post.id)}', '${esc(c.id)}')" class="text-neutral-400 hover:text-rose-600 px-1" title="মন্তব্য মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
-                                        </div>
-                                    </div>
-                                    ${c.ownerReply ? `
-                                        <div class="ml-3 pl-2.5 border-l-2 border-emerald-500 bg-emerald-50/70 py-1.5 px-2.5 rounded-r-lg text-[11px] flex justify-between items-start gap-2">
-                                            <div>
-                                                <span class="font-bold text-emerald-900">${esc(post.authorName)} <span class="text-[10px] bg-emerald-200/80 text-emerald-900 px-1.5 py-0.2 rounded">লেখক</span>:</span>
-                                                <span class="text-neutral-800 ml-1">${esc(c.ownerReply.text)}</span>
-                                            </div>
-                                            ${isAuthor ? `<button type="button" onclick="deleteOwnerReply('${esc(post.id)}', '${esc(c.id)}')" class="text-neutral-400 hover:text-rose-600" title="রিপ্লাই মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
-                                        </div>
-                                    ` : ''}
-                                    ${isAuthor ? `
-                                        <form id="reply-box-${esc(post.id)}-${esc(c.id)}" onsubmit="handleOwnerReplySubmit(event, '${esc(post.id)}', '${esc(c.id)}')" class="hidden ml-3 pt-1 flex gap-1.5">
-                                            <input type="text" id="reply-input-${esc(post.id)}-${esc(c.id)}" value="${esc(c.ownerReply?.text || '')}" placeholder="পোস্টদাতা হিসেবে রিপ্লাই দিন..." class="flex-grow px-2.5 py-1 rounded-lg border border-emerald-300 text-xs bg-white focus:outline-none">
-                                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">পাঠান</button>
-                                        </form>
-                                    ` : ''}
-                                </div>
-                            `).join('')}
+                            ${commentsToShow.map(c => renderCommentHTML(post, c)).join('')}
                         </div>
 
                         ${!isModal && post.comments.length > 2 ? `
@@ -2282,7 +2283,74 @@
             `;
         }
 
-        function toggleOwnerReplyBox(postId, commentId) {
+        // ---------- মন্তব্য, রিপ্লাই ও ট্যাগ ----------
+        function getCommentReplies(post, c) {
+            const list = [];
+            if (c.ownerReply && c.ownerReply.text) {
+                list.push({ id: 'legacy', authorPhone: post.authorPhone, authorName: post.authorName, text: c.ownerReply.text, legacy: true });
+            }
+            return list.concat(Array.isArray(c.replies) ? c.replies : []);
+        }
+
+        function mentionText(text) {
+            const raw = String(text ?? '');
+            if (!raw.includes('@')) return esc(raw);
+            const names = [...new Set(state.users.map(u => String(u.name || '').trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+            if (!names.length) return esc(raw);
+            const re = new RegExp('@(' + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+            let out = '', last = 0, m;
+            while ((m = re.exec(raw))) {
+                const u = state.users.find(x => String(x.name || '').trim() === m[1]);
+                out += esc(raw.slice(last, m.index));
+                out += u
+                    ? `<span role="link" tabindex="0" onclick="viewUserProfile('${esc(u.phone)}')" class="mention-link">${esc(m[0])}</span>`
+                    : esc(m[0]);
+                last = m.index + m[0].length;
+            }
+            return out + esc(raw.slice(last));
+        }
+
+        function renderCommentHTML(post, c) {
+            const me = state.currentUser.phone;
+            const pid = esc(post.id), cid = esc(c.id);
+            const replies = getCommentReplies(post, c);
+            return `
+                <div class="bg-neutral-50 px-3 py-2 rounded-xl border border-neutral-100 text-xs space-y-1.5">
+                    <div class="flex justify-between items-start gap-2">
+                        <div class="min-w-0 break-words">
+                            <span class="font-bold text-neutral-900 mr-1.5 cursor-pointer hover:text-emerald-700 hover:underline" onclick="viewUserProfile('${esc(c.authorPhone)}')">${esc(c.authorName)}</span>
+                            <span class="text-neutral-700">${mentionText(c.text)}</span>${c.editedAt ? '<span class="text-[10px] text-neutral-400 ml-1">(সম্পাদিত)</span>' : ''}
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button type="button" onclick="toggleReplyBox('${pid}', '${cid}')" class="text-[11px] text-neutral-600 hover:underline font-semibold">রিপ্লাই</button>
+                            ${c.authorPhone === me ? `<button type="button" onclick="editComment('${pid}', '${cid}')" class="text-neutral-400 hover:text-neutral-800 px-0.5" title="মন্তব্য এডিট করুন"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
+                        </div>
+                    </div>
+                    ${replies.length ? `
+                        <div class="ml-3 space-y-1">
+                            ${replies.map(r => `
+                                <div class="pl-2.5 border-l-2 border-neutral-300 text-[11px] flex justify-between items-start gap-2">
+                                    <div class="min-w-0 break-words">
+                                        <span class="font-semibold text-neutral-800 cursor-pointer hover:underline" onclick="viewUserProfile('${esc(r.authorPhone)}')">${esc(r.authorName)}</span>${r.authorPhone === post.authorPhone ? ' <span class="text-[10px] bg-neutral-200 text-neutral-700 px-1.5 rounded">লেখক</span>' : ''}:
+                                        <span class="text-neutral-700">${mentionText(r.text)}</span>${r.editedAt ? '<span class="text-[10px] text-neutral-400 ml-1">(সম্পাদিত)</span>' : ''}
+                                    </div>
+                                    ${!r.legacy && r.authorPhone === me ? `<button type="button" onclick="editReply('${pid}', '${cid}', '${esc(r.id)}')" class="text-neutral-400 hover:text-neutral-800 px-0.5 flex-shrink-0" title="রিপ্লাই এডিট করুন"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    <form id="reply-box-${pid}-${cid}" onsubmit="handleReplySubmit(event, '${pid}', '${cid}')" class="hidden relative ml-3 pt-1">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="reply-input-${pid}-${cid}" oninput="onMentionInput(this)" autocomplete="off" placeholder="রিপ্লাই লিখুন... (@ দিয়ে ট্যাগ)" class="flex-grow px-2.5 py-1 rounded-lg border border-neutral-300 text-xs bg-white focus:outline-none focus:border-neutral-500">
+                            <button type="submit" class="bg-neutral-800 hover:bg-neutral-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">পাঠান</button>
+                        </div>
+                        <div class="mention-box hidden"></div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function toggleReplyBox(postId, commentId) {
             const box = document.getElementById(`reply-box-${postId}-${commentId}`);
             if (!box) return;
             box.classList.toggle('hidden');
@@ -2292,46 +2360,127 @@
             }
         }
 
-        async function handleOwnerReplySubmit(event, postId, commentId) {
+        function onMentionInput(inp) {
+            const form = inp.closest('form');
+            const box = form ? form.querySelector('.mention-box') : null;
+            if (!box) return;
+            const pos = inp.selectionStart ?? inp.value.length;
+            const m = inp.value.slice(0, pos).match(/(?:^|\s)@([^\s@]*)$/);
+            if (!m) { box.classList.add('hidden'); return; }
+            const q = m[1].toLowerCase();
+            const list = state.users.filter(u => u.name && (!q || String(u.name).toLowerCase().includes(q))).slice(0, 5);
+            if (!list.length) { box.classList.add('hidden'); return; }
+            box.innerHTML = list.map(u => `<button type="button" onmousedown="pickMention(event, this, '${esc(u.uid)}')" class="mention-item">${esc(u.name)} <span class="text-[10px] text-neutral-400">${esc(u.profession || '')}</span></button>`).join('');
+            box.classList.remove('hidden');
+        }
+
+        function pickMention(e, btn, uid) {
+            e.preventDefault();
+            const u = state.users.find(x => x.uid === uid);
+            const form = btn.closest('form');
+            const inp = form ? form.querySelector('input[type="text"]') : null;
+            if (!u || !inp) return;
+            const pos = inp.selectionStart ?? inp.value.length;
+            const before = inp.value.slice(0, pos).replace(/@[^\s@]*$/, '@' + String(u.name).trim() + ' ');
+            const after = inp.value.slice(pos);
+            inp.value = before + after;
+            inp.focus();
+            try { inp.setSelectionRange(before.length, before.length); } catch (err) {}
+            form.querySelector('.mention-box').classList.add('hidden');
+        }
+
+        function mentionedUsers(text) {
+            const raw = String(text || '');
+            if (!raw.includes('@')) return [];
+            return state.users.filter(u => u.name && raw.includes('@' + String(u.name).trim()));
+        }
+
+        function pushMentionNotifications(post, text, skipPhones = []) {
+            const me = state.currentUser.phone;
+            const now = Date.now();
+            let i = 0;
+            mentionedUsers(text).forEach(u => {
+                if (u.phone === me || skipPhones.includes(u.phone)) return;
+                state.notifications.unshift({
+                    id: 'n_' + now + '_m' + (i++),
+                    recipientPhone: u.phone,
+                    postId: post.id,
+                    text: `${state.currentUser.name} আপনাকে মন্তব্যে ট্যাগ করেছেন।`,
+                    isRead: false,
+                    isEditorBroadcast: false,
+                    date: 'এইমাত্র',
+                    createdAt: now
+                });
+            });
+        }
+
+        async function handleReplySubmit(event, postId, commentId) {
             event.preventDefault();
             const post = state.posts.find(p => p.id === postId);
-            if (!post || post.authorPhone !== state.currentUser?.phone) return;
-            const inp = document.getElementById(`reply-input-${postId}-${commentId}`);
+            if (!post || !state.currentUser) return;
+            const inp = event.target.querySelector('input[type="text"]');
             const text = (inp ? inp.value : '').trim();
             if (!text) return;
             const comment = (post.comments || []).find(c => c.id === commentId);
             if (!comment) return;
-
-            comment.ownerReply = {
+            if (!Array.isArray(comment.replies)) comment.replies = [];
+            comment.replies.push({
+                id: 'r_' + Date.now(),
+                authorPhone: state.currentUser.phone,
+                authorName: state.currentUser.name,
                 text,
                 createdAt: Date.now()
-            };
+            });
 
+            const skip = [];
             if (comment.authorPhone !== state.currentUser.phone) {
+                skip.push(comment.authorPhone);
                 state.notifications.unshift({
                     id: 'n_' + Date.now(),
                     recipientPhone: comment.authorPhone,
                     postId: post.id,
-                    text: `${state.currentUser.name} আপনার মন্তব্যের উত্তর দিয়েছেন।`,
+                    text: `${state.currentUser.name} আপনার মন্তব্যের উত্তর দিয়েছেন।`,
                     isRead: false,
                     isEditorBroadcast: false,
                     date: 'এইমাত্র',
                     createdAt: Date.now()
                 });
             }
-
-            await saveDataToCloud();
+            pushMentionNotifications(post, text, skip);
+            if (inp) inp.value = '';
             render();
+            await saveDataToCloud();
         }
 
-        async function deleteOwnerReply(postId, commentId) {
+        async function editComment(postId, commentId) {
             const post = state.posts.find(p => p.id === postId);
-            if (!post || post.authorPhone !== state.currentUser?.phone) return;
-            const comment = (post.comments || []).find(c => c.id === commentId);
-            if (!comment) return;
-            delete comment.ownerReply;
-            await saveDataToCloud();
+            const c = post ? (post.comments || []).find(x => x.id === commentId) : null;
+            if (!c || c.authorPhone !== state.currentUser?.phone) return;
+            const v = await showPromptModal({ title: 'মন্তব্য এডিট করুন', defaultValue: c.text, confirmLabel: 'সংরক্ষণ' });
+            if (v === null) return;
+            const text = v.trim();
+            if (!text) { showToast('মন্তব্য খালি রাখা যাবে না!', true); return; }
+            if (text === c.text) return;
+            c.text = text;
+            c.editedAt = Date.now();
             render();
+            await saveDataToCloud();
+        }
+
+        async function editReply(postId, commentId, replyId) {
+            const post = state.posts.find(p => p.id === postId);
+            const c = post ? (post.comments || []).find(x => x.id === commentId) : null;
+            const r = c && Array.isArray(c.replies) ? c.replies.find(x => x.id === replyId) : null;
+            if (!r || r.authorPhone !== state.currentUser?.phone) return;
+            const v = await showPromptModal({ title: 'রিপ্লাই এডিট করুন', defaultValue: r.text, confirmLabel: 'সংরক্ষণ' });
+            if (v === null) return;
+            const text = v.trim();
+            if (!text) { showToast('রিপ্লাই খালি রাখা যাবে না!', true); return; }
+            if (text === r.text) return;
+            r.text = text;
+            r.editedAt = Date.now();
+            render();
+            await saveDataToCloud();
         }
 
         function updatePostReactionsDOM(postId) {
@@ -2392,7 +2541,7 @@
                 <main class="max-w-2xl mx-auto px-4 py-5 flex-grow w-full space-y-4">
                     <div class="clean-card p-4">
                         <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold text-neutral-800">আমার স্ট্যাটাস</span>
+                            <span class="text-xs font-bold text-neutral-800">কথোপকথন</span>
                             ${renderPresenceToggle()}
                         </div>
                         <div class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-1">
@@ -2806,6 +2955,8 @@
         function renderProfile(targetPhone = null) {
             const user = state.users.find(u => u.phone === (targetPhone || state.currentUser.phone)) || state.currentUser;
             const userPosts = state.posts.filter(p => p.authorPhone === user.phone);
+            const pq = (state.profileQuery || '').trim().toLowerCase();
+            const shownPosts = pq ? userPosts.filter(p => String(p.content || '').toLowerCase().includes(pq)) : userPosts;
             const isOwnProfile = user.phone === state.currentUser.phone;
             const currentEmail = isOwnProfile ? (auth.currentUser?.email || state.currentUser.email || '') : '';
             const meOnline = isUserOnline(isOwnProfile ? state.currentUser : user);
@@ -2827,14 +2978,22 @@
                                 ইমেইল: <span class="text-emerald-800 font-semibold">${esc(currentEmail)}</span>
                             </p>
                         ` : ''}
-                        <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold mt-2">${esc(user.profession)}</span>
-
-                        ${user.placeNote ? `
-                            <div class="mt-3 max-w-md mx-auto bg-emerald-50/70 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs text-emerald-950">
-                                <span class="font-bold text-emerald-800"><i class="fa-solid fa-location-dot mr-1"></i> ${esc(user.location)} পরিচিতি:</span>
-                                <span>${esc(user.placeNote)}</span>
-                            </div>
-                        ` : ''}
+                        <div class="flex items-center justify-center gap-1.5 mt-2">
+                            <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold">${esc(user.profession)}</span>
+                            ${isOwnProfile ? `
+                                <div class="relative">
+                                    <button type="button" onclick="toggleProfileGear(event)" aria-label="প্রোফাইল সেটিংস" title="প্রোফাইল সেটিংস" class="w-7 h-7 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-gear text-xs"></i>
+                                    </button>
+                                    <div id="profileGearMenu" class="hidden absolute right-0 mt-1 w-44 bg-white border border-neutral-200 rounded-xl shadow-lg z-20 py-1 text-xs text-left overflow-hidden">
+                                        <button type="button" onclick="openEditProfileModal()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-pen-to-square w-3.5"></i> প্রোফাইল এডিট</button>
+                                        <button type="button" onclick="promptChangeEmail()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-envelope w-3.5"></i> ইমেইল পরিবর্তন</button>
+                                        <button type="button" onclick="promptChangePhoto()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-image w-3.5"></i> ছবি পরিবর্তন</button>
+                                        <button type="button" onclick="promptChangePassword()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-key w-3.5"></i> পাসওয়ার্ড পরিবর্তন</button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
 
                         ${!isOwnProfile ? `
                             <div class="mt-3">
@@ -2844,11 +3003,7 @@
                             </div>
                         ` : ''}
 
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-neutral-100 text-center text-xs">
-                            <div class="bg-neutral-50 p-2.5 rounded-xl">
-                                <span class="block text-[10px] text-neutral-400 font-semibold">বয়স</span>
-                                <span class="font-bold text-neutral-900">${esc(user.age)} বছর</span>
-                            </div>
+                        <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-neutral-100 text-center text-xs">
                             <div class="bg-neutral-50 p-2.5 rounded-xl">
                                 <span class="block text-[10px] text-neutral-400 font-semibold">ঠিকানা</span>
                                 <span class="font-bold text-neutral-900">${esc(user.location)}</span>
@@ -2863,23 +3018,6 @@
                             </div>
                         </div>
 
-                        ${isOwnProfile ? `
-                            <div class="mt-5 pt-4 border-t border-neutral-100 flex flex-wrap justify-center gap-2">
-                                <button onclick="openEditProfileModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                                    <i class="fa-solid fa-pen-to-square mr-1"></i> প্রোফাইল এডিট
-                                </button>
-                                <button onclick="promptChangeEmail()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-3.5 py-2 rounded-xl text-xs font-bold transition border border-emerald-200">
-                                    <i class="fa-solid fa-envelope mr-1"></i> ইমেইল পরিবর্তন
-                                </button>
-                                <button onclick="promptChangePhoto()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-800 px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                                    <i class="fa-solid fa-image mr-1"></i> ছবি পরিবর্তন
-                                </button>
-                                <button onclick="promptChangePassword()" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                                    <i class="fa-solid fa-key mr-1"></i> পাসওয়ার্ড পরিবর্তন
-                                </button>
-                            </div>
-                        ` : ''}
-
                         ${state.currentUser.isEditor && !isOwnProfile ? `
                             <div class="mt-4 pt-4 border-t border-neutral-100 bg-neutral-100 p-3 rounded-xl text-xs text-neutral-800 flex justify-between items-center">
                                 <span><strong>অ্যাডমিন নিয়ন্ত্রণ</strong></span>
@@ -2889,9 +3027,10 @@
                     </div>
 
                     <h3 class="text-base font-bold text-neutral-900">${isOwnProfile ? 'আপনার পোস্টসমূহ' : `${esc(user.name)}-এর পোস্টসমূহ`} (${bnNum(userPosts.length)})</h3>
+                    <input id="profilePostSearch" type="search" value="${esc(state.profileQuery || '')}" oninput="state.profileQuery = this.value; render()" placeholder="এই প্রোফাইলের পোস্টে খুঁজুন" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
                     <div class="space-y-4">
-                        ${userPosts.length === 0 ? '<p class="text-center text-neutral-500 py-6 clean-card text-sm">কোনো পোস্ট নেই।</p>' : ''}
-                        ${userPosts.map(post => renderPostCard(post)).join('')}
+                        ${shownPosts.length === 0 ? `<p class="text-center text-neutral-500 py-6 clean-card text-sm">${pq ? 'কোনো পোস্ট মেলেনি।' : 'কোনো পোস্ট নেই।'}</p>` : ''}
+                        ${shownPosts.map(post => renderPostCard(post)).join('')}
                     </div>
                 </main>
             `;
@@ -2900,14 +3039,14 @@
         function renderAllMembers() {
             const q = (state.memberQuery || '').trim().toLowerCase();
             const visibleUsers = state.users.filter(u =>
-                !q || [u.name, u.location, u.placeNote, u.sscBatch, u.profession].join(' ').toLowerCase().includes(q)
+                !q || [u.name, u.location, u.sscBatch, u.profession].join(' ').toLowerCase().includes(q)
             );
 
             return `
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-6 flex-grow w-full">
                     <h2 class="text-xl font-bold mb-4 text-neutral-900">সকল সদস্য (${bnNum(visibleUsers.length)})</h2>
-                    <input id="memberSearch" type="search" value="${esc(state.memberQuery || '')}" oninput="state.memberQuery = this.value; render()" placeholder="নাম, ঠিকানা, জায়গার পরিচিতি, পেশা বা ব্যাচ দিয়ে খুঁজুন" class="w-full mb-4 px-4 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
+                    <input id="memberSearch" type="search" value="${esc(state.memberQuery || '')}" oninput="state.memberQuery = this.value; render()" placeholder="নাম, ঠিকানা, পেশা বা ব্যাচ দিয়ে খুঁজুন" class="w-full mb-4 px-4 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         ${visibleUsers.map(u => `
                             <div class="clean-card p-3.5 flex items-center justify-between gap-2">
@@ -2922,7 +3061,6 @@
                                         </div>
                                         <span class="text-[11px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-medium">${esc(u.profession)}</span>
                                         <p class="text-[11px] text-neutral-500 mt-0.5 truncate">ব্যাচ: ${esc(u.sscBatch)} | ${esc(u.location)}</p>
-                                        ${u.placeNote ? `<p class="text-[10px] text-emerald-700 truncate mt-0.5">${esc(u.placeNote)}</p>` : ''}
                                     </div>
                                 </div>
                                 <div class="flex flex-col gap-1 flex-shrink-0">
@@ -3491,16 +3629,12 @@
                                 <input type="text" id="editName" value="${esc(state.currentUser.name)}" required class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">বয়স</label>
-                                <input type="number" id="editAge" value="${esc(state.currentUser.age)}" required class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
+                                <label class="block text-xs font-semibold text-neutral-700 mb-1">পেশা</label>
+                                <input type="text" id="editProfession" value="${esc(state.currentUser.profession)}" required maxlength="40" class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">ঠিকানা (জেলা বা এলাকা)</label>
                                 <input type="text" id="editLocation" value="${esc(state.currentUser.location)}" required class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">নিজ জায়গার পরিচিতি (ঐচ্ছিক)</label>
-                                <input type="text" id="editPlaceNote" maxlength="120" value="${esc(state.currentUser.placeNote || '')}" placeholder="আপনার এলাকার বিশেষত্ব বা পরিচিতি লিখুন" class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">এসএসসি ব্যাচ</label>
@@ -3514,6 +3648,7 @@
         }
 
         function switchView(view) {
+            state.profileQuery = '';
             state.currentView = view;
             state.activeModalPostId = null;
             state.viewingProfilePhone = null;
@@ -3529,13 +3664,12 @@
             const email = document.getElementById('signupEmail').value.trim().toLowerCase();
             const password = document.getElementById('signupPassword').value;
             const rawPhone = document.getElementById('signupPhone').value.trim();
-            const profession = document.getElementById('signupProfession').value;
-            const age = document.getElementById('signupAge').value;
+            const profession = document.getElementById('signupProfession').value.trim();
             const location = document.getElementById('signupLocation').value.trim();
-            const placeNote = (document.getElementById('signupPlaceNote')?.value || '').trim();
             const sscBatch = document.getElementById('signupBatch').value.trim();
 
             if (!email) { showToast('ইমেইল আবশ্যক!', true); return; }
+            if (!profession) { showToast('আপনার পেশা লিখুন!', true); return; }
             if (password.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে!', true); return; }
             if (!/^1[0-9]{9}$/.test(rawPhone)) { showToast('মোবাইল নম্বর 1 দিয়ে শুরু ১০ ডিজিটের হতে হবে!', true); return; }
             if (!/^[0-9]{4}$/.test(sscBatch)) { showToast('এসএসসি ব্যাচ ৪ ডিজিটের হতে হবে!', true); return; }
@@ -3559,9 +3693,7 @@
                     name,
                     phone,
                     profession,
-                    age,
                     location,
-                    placeNote,
                     sscBatch,
                     profilePhoto: getAutoAvatar(),
                     isOnline: true,
@@ -3618,15 +3750,29 @@
 
         async function handleLogin(event) {
             event.preventDefault();
+            const form = event.target;
+            const btn = form && form.querySelector ? form.querySelector('button[type="submit"]') : null;
             const id = parseLoginId(document.getElementById('loginPhone').value);
             const password = document.getElementById('loginPassword').value;
             if (!id) { showToast('সঠিক ইমেইল বা মোবাইল নম্বর দিন!', true); return; }
-            const email = id.email || await lookupEmail(id.phone);
+            if (btn) { btn.disabled = true; btn.textContent = 'লগ ইন হচ্ছে...'; }
             try {
-                if (!email) throw new Error('no-user');
+                const email = id.email || await lookupEmail(id.phone);
+                if (!email) {
+                    showToast('এই মোবাইল নম্বরে কোনো একাউন্ট পাওয়া যায়নি!', true);
+                    return;
+                }
                 await auth.signInWithEmailAndPassword(email, password);
             } catch (e) {
-                showToast('ইমেইল/মোবাইল অথবা পাসওয়ার্ড ভুল হয়েছে!', true);
+                const code = e && e.code;
+                const msg = {
+                    'auth/too-many-requests': 'অনেকবার ভুল চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+                    'auth/network-request-failed': 'ইন্টারনেট সংযোগ পরীক্ষা করুন।',
+                    'auth/user-disabled': 'এই একাউন্টটি বন্ধ করা আছে।'
+                };
+                showToast(msg[code] || 'ইমেইল/মোবাইল অথবা পাসওয়ার্ড ভুল হয়েছে!', true);
+            } finally {
+                if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = 'লগ ইন করুন'; }
             }
         }
 
@@ -3758,20 +3904,24 @@
 
         async function handleComment(event, postId) {
             event.preventDefault();
-            const input = document.getElementById(`comment-input-${postId}`);
-            const text = input.value.trim();
+            const input = event.target.querySelector('input[type="text"]');
+            const text = (input ? input.value : '').trim();
             if (!text) return;
             const post = state.posts.find(p => p.id === postId);
             if (!post) return;
+            if (!post.comments) post.comments = [];
 
             post.comments.push({
                 id: 'c_' + Date.now(),
                 authorPhone: state.currentUser.phone,
                 authorName: state.currentUser.name,
-                text
+                text,
+                createdAt: Date.now()
             });
 
+            const skip = [];
             if (post.authorPhone !== state.currentUser.phone) {
+                skip.push(post.authorPhone);
                 state.notifications.unshift({
                     id: 'n_' + Date.now(),
                     recipientPhone: post.authorPhone,
@@ -3783,18 +3933,11 @@
                     createdAt: Date.now()
                 });
             }
+            pushMentionNotifications(post, text, skip);
 
             input.value = '';
             render();
             await saveDataToCloud();
-        }
-
-        async function deleteComment(postId, commentId) {
-            const post = state.posts.find(p => p.id === postId);
-            if (!post || !(await showConfirmModal('মন্তব্যটি মুছে ফেলবেন?', 'মুছুন'))) return;
-            post.comments = (post.comments || []).filter(c => c.id !== commentId);
-            await saveDataToCloud();
-            render();
         }
 
         async function clearAllNotifications() {
@@ -3840,6 +3983,7 @@
         }
 
         function viewUserProfile(phone) {
+            state.profileQuery = '';
             state.viewingProfilePhone = phone;
             state.currentView = 'profile';
             render();
@@ -3968,18 +4112,18 @@
             const sscBatch = document.getElementById('editBatch').value.trim();
             if (!/^[0-9]{4}$/.test(sscBatch)) { showToast('এসএসসি ব্যাচ ৪ ডিজিটের হতে হবে!', true); return; }
 
+            const prof = document.getElementById('editProfession').value.trim();
+            if (!prof) { showToast('পেশা লিখুন!', true); return; }
             state.currentUser.name = document.getElementById('editName').value.trim();
-            state.currentUser.age = document.getElementById('editAge').value.trim();
+            state.currentUser.profession = prof;
             state.currentUser.location = document.getElementById('editLocation').value.trim();
-            state.currentUser.placeNote = (document.getElementById('editPlaceNote')?.value || '').trim();
             state.currentUser.sscBatch = sscBatch;
 
             const u = state.users.find(x => x.phone === state.currentUser.phone);
             if (u) {
                 u.name = state.currentUser.name;
-                u.age = state.currentUser.age;
+                u.profession = state.currentUser.profession;
                 u.location = state.currentUser.location;
-                u.placeNote = state.currentUser.placeNote;
                 u.sscBatch = state.currentUser.sscBatch;
             }
 
