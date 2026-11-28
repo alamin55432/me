@@ -1387,7 +1387,6 @@
             if (chatsUnsub) chatsUnsub();
             chatsUnsub = db.collection('chats').where('participants', 'array-contains', phone).onSnapshot(snap => {
                 state.chats = snap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-                endIdleChats();
                 if ((state.currentView === 'chat' || state.chatPopupOpen) && state.activeChatId) {
                     markActiveChatSeen(state.activeChatId);
                 }
@@ -1704,28 +1703,6 @@
             showToast('চ্যাট বন্ধ করা হয়েছে এবং চ্যাট হিস্ট্রি ডিলিট হয়েছে।');
             render();
         }
-
-        // ৩০ মিনিট কোনো বার্তা না এলে চ্যাট নিজে থেকেই শেষ (হিস্ট্রিসহ মুছে যায়)
-        const CHAT_IDLE_MS = 30 * 60 * 1000;
-        let idleEnding = false;
-        async function endIdleChats() {
-            if (!state.currentUser || idleEnding) return;
-            const now = Date.now();
-            const idle = state.chats.filter(c => isChatCurrentlyActive(c) && now - Number(c.updatedAt || c.createdAt || 0) >= CHAT_IDLE_MS);
-            if (!idle.length) return;
-            idleEnding = true;
-            try {
-                for (const c of idle) {
-                    await db.collection('chats').doc(c.id).delete().catch(() => {
-                        db.collection('chats').doc(c.id).set({ status: 'empty', messages: [], unreadFor: '' }, { merge: true }).catch(() => {});
-                    });
-                    if (state.activeChatId === c.id) state.activeChatId = null;
-                }
-                showToast('৩০ মিনিট নিষ্ক্রিয় থাকায় চ্যাট স্বয়ংক্রিয়ভাবে শেষ হয়েছে।');
-                render();
-            } finally { idleEnding = false; }
-        }
-        setInterval(endIdleChats, 60 * 1000);
 
         // ---------- নেভিগেশন বার ----------
         function renderNavbar() {
@@ -2323,6 +2300,7 @@
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <button type="button" onclick="toggleReplyBox('${pid}', '${cid}')" class="text-[11px] text-neutral-600 hover:underline font-semibold">রিপ্লাই</button>
+                            ${state.currentUser.isEditor ? `<button type="button" onclick="deleteComment('${pid}', '${cid}')" class="text-neutral-400 hover:text-rose-600 px-0.5" title="মন্তব্য মুছুন (অ্যাডমিন)"><i class="fa-solid fa-xmark text-xs"></i></button>` : ''}
                             ${c.authorPhone === me ? `<button type="button" onclick="editComment('${pid}', '${cid}')" class="text-neutral-400 hover:text-neutral-800 px-0.5" title="মন্তব্য এডিট করুন"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
                         </div>
                     </div>
@@ -2331,7 +2309,7 @@
                             ${replies.map(r => `
                                 <div class="pl-2.5 border-l-2 border-neutral-300 text-[11px] flex justify-between items-start gap-2">
                                     <div class="min-w-0 break-words">
-                                        <span class="font-semibold text-neutral-800 cursor-pointer hover:underline" onclick="viewUserProfile('${esc(r.authorPhone)}')">${esc(r.authorName)}</span>${r.authorPhone === post.authorPhone ? ' <span class="text-[10px] bg-neutral-200 text-neutral-700 px-1.5 rounded">লেখক</span>' : ''}:
+                                        <span class="font-semibold text-neutral-800 cursor-pointer hover:underline" onclick="viewUserProfile('${esc(r.authorPhone)}')">${esc(r.authorName)}</span>:
                                         <span class="text-neutral-700">${mentionText(r.text)}</span>${r.editedAt ? '<span class="text-[10px] text-neutral-400 ml-1">(সম্পাদিত)</span>' : ''}
                                     </div>
                                     ${!r.legacy && r.authorPhone === me ? `<button type="button" onclick="editReply('${pid}', '${cid}', '${esc(r.id)}')" class="text-neutral-400 hover:text-neutral-800 px-0.5 flex-shrink-0" title="রিপ্লাই এডিট করুন"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
@@ -2448,6 +2426,15 @@
             }
             pushMentionNotifications(post, text, skip);
             if (inp) inp.value = '';
+            render();
+            await saveDataToCloud();
+        }
+
+        async function deleteComment(postId, commentId) {
+            if (!state.currentUser?.isEditor) return;
+            const post = state.posts.find(p => p.id === postId);
+            if (!post || !(await showConfirmModal('মন্তব্যটি মুছে ফেলবেন?', 'মুছুন'))) return;
+            post.comments = (post.comments || []).filter(c => c.id !== commentId);
             render();
             await saveDataToCloud();
         }
