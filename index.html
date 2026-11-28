@@ -1390,6 +1390,7 @@
                 if ((state.currentView === 'chat' || state.chatPopupOpen) && state.activeChatId) {
                     markActiveChatSeen(state.activeChatId);
                 }
+                trimIdleChats();
                 renderSoon();
             }, e => console.error(e));
         }
@@ -1526,6 +1527,37 @@
         function getMyActiveChats() {
             return state.chats.filter(c => isChatCurrentlyActive(c));
         }
+
+        // ---------- ৩০ মিনিট ইনঅ্যাকটিভ হলে শেষ ৩টি মেসেজ রেখে বাকি হিস্ট্রি অটো-ডিলিট ----------
+        const CHAT_IDLE_MS = 30 * 60 * 1000;
+        const CHAT_KEEP_LAST = 3;
+        let chatTrimBusy = false;
+        function chatLastActivity(c) {
+            const m = (c && c.messages) || [];
+            const last = m[m.length - 1];
+            return Number((last && last.createdAt) || (c && (c.updatedAt || c.createdAt)) || 0);
+        }
+        async function trimIdleChats() {
+            if (chatTrimBusy || !state.currentUser) return;
+            const now = Date.now();
+            const due = (state.chats || []).filter(c => c && (c.messages || []).length > CHAT_KEEP_LAST && now - chatLastActivity(c) >= CHAT_IDLE_MS);
+            if (!due.length) return;
+            chatTrimBusy = true;
+            try {
+                for (const c of due) {
+                    const ref = db.collection('chats').doc(c.id);
+                    await db.runTransaction(async tx => {
+                        const snap = await tx.get(ref);
+                        if (!snap.exists) return;
+                        const d = snap.data();
+                        const msgs = d.messages || [];
+                        if (msgs.length <= CHAT_KEEP_LAST || Date.now() - chatLastActivity(d) < CHAT_IDLE_MS) return;
+                        tx.update(ref, { messages: msgs.slice(-CHAT_KEEP_LAST) });
+                    }).catch(() => {});
+                }
+            } finally { chatTrimBusy = false; }
+        }
+        setInterval(() => { if (state.currentUser) trimIdleChats(); }, 60 * 1000);
 
         async function markActiveChatSeen(chatId) {
             if (!state.currentUser || !chatId || document.visibilityState !== 'visible') return;
@@ -2675,23 +2707,71 @@
             return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1${listParam}&start=${Math.max(0, Math.floor(startSec))}`;
         }
 
+        // ---------- ছোট ফ্লোটিং প্লেব্যাক উইন্ডো ----------
+        let tvMini = false;
+        try { tvMini = localStorage.getItem('tvMini') === '1'; } catch (e) {}
+        let tvMiniPos = null;
+        let tvMiniBar = null;
+        function toggleTvMini() {
+            tvMini = !tvMini;
+            try { localStorage.setItem('tvMini', tvMini ? '1' : '0'); } catch (e) {}
+            if (!tvMini) tvMiniPos = null;
+            render();
+            showToast(tvMini ? 'ছোট উইন্ডো চালু: অন্য পেজে গেলেও ভিডিও ছোট হয়ে চলবে।' : 'ছোট উইন্ডো বন্ধ করা হয়েছে।');
+        }
+        function ensureTvMiniBar(dock) {
+            if (tvMiniBar) return tvMiniBar;
+            const bar = document.createElement('div');
+            bar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:24px;display:none;align-items:center;justify-content:space-between;gap:6px;padding:0 6px;background:#064e3b;color:#fff;font-size:11px;font-weight:700;cursor:move;touch-action:none;user-select:none;z-index:2';
+            bar.innerHTML = '<span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">বৈঠকখানা</span>' +
+                '<span style="display:flex;gap:10px;flex-shrink:0">' +
+                '<button type="button" data-act="open" title="বড় করুন" style="color:#fff;background:none;border:0;cursor:pointer;font-size:12px;line-height:1">⤢</button>' +
+                '<button type="button" data-act="close" title="ছোট উইন্ডো বন্ধ" style="color:#fff;background:none;border:0;cursor:pointer;font-size:13px;line-height:1">✕</button></span>';
+            let drag = null;
+            bar.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                drag = { dx: e.clientX - dock.getBoundingClientRect().left, dy: e.clientY - dock.getBoundingClientRect().top };
+                try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+            });
+            bar.addEventListener('pointermove', e => {
+                if (!drag) return;
+                tvMiniPos = { left: e.clientX - drag.dx, top: e.clientY - drag.dy };
+                syncTvDock();
+            });
+            const end = () => { drag = null; };
+            bar.addEventListener('pointerup', end);
+            bar.addEventListener('pointercancel', end);
+            bar.addEventListener('click', e => {
+                const b = e.target.closest('button');
+                if (!b) return;
+                if (b.dataset.act === 'open') switchView('television');
+                else if (b.dataset.act === 'close') toggleTvMini();
+            });
+            dock.appendChild(bar);
+            tvMiniBar = bar;
+            return bar;
+        }
+
         function syncTvDock() {
             const dock = document.getElementById('tvDock');
             if (!dock) return;
-            const slot = (state.currentUser && state.currentView === 'television' && !state.activeChannelModal) ? document.getElementById('tvSlot') : null;
+            const onTv = state.currentUser && state.currentView === 'television' && !state.activeChannelModal;
+            const slot = onTv ? document.getElementById('tvSlot') : null;
             let info = null, mediaObj = null;
-            if (slot) {
+            if (state.currentUser && (slot || tvMini)) {
                 info = getTvInfo();
                 if (info.mode === 'playing') {
                     const m = parseMediaUrl(info.list[info.idx].link);
                     if (m && (m.type === 'youtube' || m.type === 'youtube_playlist')) mediaObj = m;
                 }
             }
-            if (!slot || !mediaObj) {
+            const floating = !slot && tvMini && !!mediaObj && state.currentView !== 'television';
+            if ((!slot && !floating) || !mediaObj) {
                 dock.style.display = 'none';
                 if (tvFrame && tvFrameKey) { tvFrame.src = 'about:blank'; tvFrameKey = ''; }
                 return;
             }
+            const bar = ensureTvMiniBar(dock);
             if (!tvFrame) {
                 tvFrame = document.createElement('iframe');
                 tvFrame.title = 'বৈঠকখানা';
@@ -2707,6 +2787,32 @@
                 tvFrameKey = key;
                 tvFrame.src = tvEmbedSrc(mediaObj, info.offsetMs / 1000);
             }
+            if (floating) {
+                const w = Math.min(260, Math.round(window.innerWidth * 0.62));
+                const h = Math.round(w * 9 / 16) + 24;
+                if (!tvMiniPos) tvMiniPos = { left: 12, top: window.innerHeight - h - 16 };
+                const left = Math.max(0, Math.min(window.innerWidth - w, tvMiniPos.left));
+                const top = Math.max(0, Math.min(window.innerHeight - h, tvMiniPos.top));
+                dock.dataset.pos = '';
+                dock.style.position = 'fixed';
+                dock.style.zIndex = '60';
+                dock.style.left = Math.round(left) + 'px';
+                dock.style.top = Math.round(top) + 'px';
+                dock.style.width = w + 'px';
+                dock.style.height = h + 'px';
+                dock.style.boxShadow = '0 8px 24px rgba(0,0,0,.35)';
+                bar.style.display = 'flex';
+                tvFrame.style.height = 'calc(100% - 24px)';
+                tvFrame.style.marginTop = '24px';
+                dock.style.display = 'block';
+                return;
+            }
+            dock.style.position = 'absolute';
+            dock.style.zIndex = '30';
+            dock.style.boxShadow = 'none';
+            bar.style.display = 'none';
+            tvFrame.style.height = '100%';
+            tvFrame.style.marginTop = '0';
             const r = slot.getBoundingClientRect();
             const css = `top:${Math.round(r.top + window.scrollY)}px;left:${Math.round(r.left + window.scrollX)}px;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;display:block`;
             if (dock.dataset.pos !== css) {
@@ -2720,7 +2826,8 @@
         }
 
         function tvTick() {
-            if (!state.currentUser || state.currentView !== 'television') return;
+            if (!state.currentUser) return;
+            if (state.currentView !== 'television') { if (tvMini) syncTvDock(); return; }
             const info = getTvInfo();
             if (tvSig(info) !== tvLastSig) { render(); return; }
             const cd = document.getElementById('tvCountdown');
@@ -2880,6 +2987,11 @@
                             <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(getTodayKeyBD())}</span>
                         </div>
                         ${main}
+                        ${(!selCh && info.mode === 'playing') ? `
+                            <button type="button" onclick="toggleTvMini()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition ${tvMini ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-emerald-300 text-emerald-900 hover:bg-emerald-50'}">
+                                <i class="fa-regular fa-window-restore"></i> ছোট উইন্ডো: ${tvMini ? 'চালু' : 'বন্ধ'}
+                            </button>
+                        ` : ''}
                     </div>
 
                     ${list.length > 0 ? `
