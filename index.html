@@ -184,7 +184,8 @@
             const s = JSON.stringify({
                 v: state.currentView,
                 p: state.currentView === 'profile' ? state.viewingProfilePhone : null,
-                c: state.activeChatId || null
+                c: state.activeChatId || null,
+                ch: state.activeChannelModal ? state.activeChannelModal.id : null
             });
             if (s === lastUiSaved) return;
             lastUiSaved = s;
@@ -1353,6 +1354,7 @@
                     state.currentView = v;
                     if (v === 'profile') state.viewingProfilePhone = ui.p;
                     if (ui.c) state.activeChatId = ui.c;
+                    if (ui.ch) state.activeChannelModal = { id: ui.ch };
                 }
                 updateMyPresence(true);
                 startNotifListener(me.phone);
@@ -2772,7 +2774,10 @@
                     switchView('television');
                     if (keepCh) { state.activeChannelModal = keepCh; render(); }
                 }
-                else if (b.dataset.act === 'close') toggleTvMini();
+                else if (b.dataset.act === 'close') {
+                    toggleTvMini();
+                    if (state.currentView !== 'television') state.activeChannelModal = null;
+                }
             });
             dock.appendChild(bar);
             tvMiniBar = bar;
@@ -3799,7 +3804,9 @@
             state.currentView = view;
             state.activeModalPostId = null;
             state.viewingProfilePhone = null;
-            state.activeChannelModal = null;
+            if (!tvMini && view !== 'television') {
+                state.activeChannelModal = null;
+            }
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
