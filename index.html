@@ -88,7 +88,7 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const CACHE_KEY = "boithokkhana_live_cards_v15";
+        const CACHE_KEY = "boithokkhana_live_cards_v16";
         const MAX_ACTIVE_CHATS = 3;
 
         const PAGE_OPTIONS = [
@@ -155,34 +155,23 @@
             ? !!item.text
             : hasBengaliScript(item.title) && (idx === 0 || idx === 3 || hasBengaliScript(item.text)));
 
-        const DEFAULT_BOOKS = [
-            { title: 'আর-রাহীকুল মাখতূম', author: 'আল্লামা সফিউর রহমান মোবারকপুরী (রহ.)', url: 'https://www.hadithbd.com/books/' },
-            { title: 'রাহে বেলায়াত', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' },
-            { title: 'হিসনুল মুসলিম', author: 'ড. সাঈদ ইব্‌ন আলী ইব্‌ন ওয়াহফ আল-ক্বাহত্বানী', url: 'https://www.hadithbd.com/books/' },
-            { title: 'লা-তাহযান [হতাশ হবেন না]', author: 'ড. আয়িদ আল করনী', url: 'https://www.hadithbd.com/books/' },
-            { title: 'ছালাতুর রাসূল (ছাঃ)', author: 'ডঃ মুহাম্মাদ আসাদুল্লাহ আল-গালিব', url: 'https://www.hadithbd.com/books/' },
-            { title: 'কুরআন-সুন্নাহর আলোকে ইসলামী আকীদা', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' },
-            { title: 'আদর্শ মুসলিম পরিবার', author: 'জাকেরুল্লাহ আবুল খায়ের', url: 'https://www.hadithbd.com/books/' },
-            { title: 'নবীদের কাহিনী', author: 'ডঃ মুহাম্মাদ আসাদুল্লাহ আল-গালিব', url: 'https://www.hadithbd.com/books/' },
-            { title: 'আদর্শ বিবাহ ও দাম্পত্য', author: 'আবদুল হামীদ ফাইযী', url: 'https://www.hadithbd.com/books/' },
-            { title: 'হাদীসের নামে জালিয়াতি', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' }
-        ];
-
-        const DEFAULT_EBANGLA_STORIES = [
-            { title: 'মরুভাস্কর হজরত মোহাম্মদ – মোহাম্মদ ওয়াজেদ আলী', url: 'https://www.ebanglalibrary.com/' },
-            { title: 'হেমন্তর গল্প – হেমন্ত মুখোপাধ্যায়', url: 'https://www.ebanglalibrary.com/' },
-            { title: 'জানালার ওপাশে – সাদাত হোসাইন', url: 'https://www.ebanglalibrary.com/' },
-            { title: 'আনন্দধারা – হেমন্ত মুখোপাধ্যায়', url: 'https://www.ebanglalibrary.com/' },
-            { title: 'ময়নামতীর নথ – হিমাদ্রিকিশোর দাশগুপ্ত', url: 'https://www.ebanglalibrary.com/' }
+        const DEFAULT_SAHITTO_LIST = [
+            { title: 'আবার আসিব ফিরে', author: 'জীবনানন্দ দাশ', excerpt: 'আবার আসিব ফিরে ধানসিড়িটির তীরে— এই বাংলায় / হয়তো মানুষ নয়— হয়তো বা শঙ্খচিল শালিখের বেশে...' },
+            { title: 'বিদ্রোহী', author: 'কাজী নজরুল ইসলাম', excerpt: 'বল বীর— / বল উন্নত মম শির! / শির নেহারি আমারি, নতশির ওই শিখর হিমাদ্রির!' },
+            { title: 'সোনার তরী', author: 'রবীন্দ্রনাথ ঠাকুর', excerpt: 'গগনে গরজে মেঘ, ঘন বরষা। / কূলে একা বসে আছি, নাহি ভরসা। / রাশি রাশি ভারা ভারা ধান কাটা হল সারা...' },
+            { title: 'কবর', author: 'জসীমউদ্দীন', excerpt: 'এইখানে তোর দাদির কবর ডালিম-গাছের তলে, / তিরিশ বছর ভিজায়ে রেখেছি দুই নয়নের জলে।' },
+            { title: 'আঠারো বছর বয়স', author: 'সুকান্ত ভট্টাচার্য', excerpt: 'আঠারো বছর বয়স কী দুঃসহ / স্পর্ধায় নেয় মাথা তোলবার ঝুঁকি, / আঠারো বছর বয়সেই অহরহ / বিরাট দুঃসাহসেরা দেয় যে উঁকি।' },
+            { title: 'বঙ্গভাষা', author: 'মাইকেল মধুসূদন দত্ত', excerpt: 'হে বঙ্গ, ভাণ্ডারে তব বিবিধ রতন;— / তা সবে, (অবোধ আমি!) অবহেলা করি, / পর-ধন-লোভে মত্ত, করিনু ভ্রমণ...' },
+            { title: 'পল্লীজননী', author: 'জসীমউদ্দীন', excerpt: 'রাত থম থম স্তব্ধ নিঝুম, ঘোর ঘোর আন্ধার, / নিশ্বাস ফেলি তাও শোনা যায়, নাই কোথা সাড়া কার।' },
+            { title: 'দুই বিঘা জমি', author: 'রবীন্দ্রনাথ ঠাকুর', excerpt: 'শুধু বিঘে দুই ছিল মোর ভুঁই, আর সবই গেছে ঋণে। / বাবু বলিলেন, “বুঝেছ উপেন, এ জমি লইব কিনে।”' }
         ];
 
         const STORY_DEFAULTS = [
             { id: 'st1', title: 'আজকের তারিখ, সময় ও নামাজ', text: '', syncHours: 1 },
             { id: 'st2', title: 'আজকের কুরআন আয়াত', text: DEFAULT_QURAN_LIST[0], syncHours: 6 },
             { id: 'st3', title: 'আজকের হাদিস', text: DEFAULT_HADITH_LIST[0], syncHours: 6 },
-            { id: 'st4', title: 'আজকের বই', text: '', syncHours: 6, books: DEFAULT_BOOKS },
-            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] },
-            { id: 'st6', title: 'আজকের জীবনী ও গল্প', text: '', syncHours: 24, stories: DEFAULT_EBANGLA_STORIES }
+            { id: 'st4', title: 'সাহিত্য', text: '', syncHours: 6, sahitto: DEFAULT_SAHITTO_LIST },
+            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] }
         ];
         const storyOpen = {};
 
@@ -1009,18 +998,20 @@
                 const cached = (linkMeta && (linkMeta.title || linkMeta.image)) ? linkMeta : (linkPreviewCache.get(m.url) || null);
                 if (!cached || (!cached.title && !cached.image)) ensureLinkPreview(m.url);
                 const headline = (cached && cached.title) ? cached.title : host;
-                const previewImg = (cached && cached.image) ? safeUrl(cached.image) : safeUrl('https://s.wordpress.com/mshots/v1/' + encodeURIComponent(m.url) + '?w=800');
+                const previewImg = (cached && cached.image) ? safeUrl(cached.image) : '';
                 return `
                     <button type="button" onclick="openLinkViewer('${safe}', '${esc(headline)}')" class="w-full text-left mb-3.5 rounded-xl overflow-hidden border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 transition group block">
-                        ${previewImg ? `<img src="${previewImg}" alt="Link preview" class="w-full max-h-64 object-cover bg-neutral-100 border-b border-emerald-100">` : ''}
-                        <div class="p-3 flex items-center gap-3">
-                            <img src="${esc(fav)}" alt="" class="w-8 h-8 rounded-lg border border-neutral-200 bg-white object-contain p-1 flex-shrink-0">
-                            <div class="min-w-0 flex-grow">
+                        ${previewImg ? `
+                            <img src="${previewImg}" alt="Link preview" class="w-full max-h-64 object-cover bg-neutral-100 border-b border-emerald-100">
+                            <div class="p-3">
                                 <p class="text-xs sm:text-sm font-bold text-neutral-900 line-clamp-2 group-hover:text-emerald-800 group-hover:underline">${esc(headline)}</p>
-                                <p class="text-[11px] text-emerald-700 font-medium truncate mt-0.5">${esc(host)}</p>
                             </div>
-                            <span class="text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex-shrink-0">খুলুন</span>
-                        </div>
+                        ` : `
+                            <div class="p-3 flex items-center gap-3">
+                                <img src="${esc(fav)}" alt="" class="w-9 h-9 rounded-lg border border-neutral-200 bg-white object-contain p-1 flex-shrink-0">
+                                <p class="text-xs sm:text-sm font-bold text-neutral-900 line-clamp-2 group-hover:text-emerald-800 group-hover:underline">${esc(headline)}</p>
+                            </div>
+                        `}
                     </button>
                 `;
             }
@@ -1224,25 +1215,14 @@
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
             if (st.id === 'st4') {
-                const books = (Array.isArray(st.books) && st.books.length) ? st.books : DEFAULT_BOOKS;
+                const list = (Array.isArray(st.sahitto) && st.sahitto.length) ? st.sahitto : DEFAULT_SAHITTO_LIST;
                 const slot = Math.floor(Date.now() / getCardSyncMs(3));
-                const bk = books[slot % books.length];
-                return {
-                    ...st,
-                    title: 'আজকের বই',
-                    bookUrl: bk.url || 'https://www.hadithbd.com/books/',
-                    text: `📚 ${bk.title}${bk.author ? '\n✍️ লেখক: ' + bk.author : ''}\n— সূত্র: hadithbd.com/books/`
-                };
-            }
-            if (st.id === 'st6') {
-                const list = (Array.isArray(st.stories) && st.stories.length) ? st.stories : DEFAULT_EBANGLA_STORIES;
-                const slot = Math.floor(Date.now() / getCardSyncMs(5));
                 const item = list[slot % list.length];
                 return {
                     ...st,
-                    title: 'আজকের জীবনী ও গল্প',
-                    storyUrl: item.url || 'https://www.ebanglalibrary.com/',
-                    text: `📖 ${item.title}${item.excerpt ? '\n\n' + item.excerpt : ''}\n— সূত্র: ebanglalibrary.com`
+                    title: 'সাহিত্য',
+                    sahittoUrl: item.url || '',
+                    text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}${item.excerpt ? '\n\n' + item.excerpt : ''}`
                 };
             }
             return st;
@@ -1579,49 +1559,39 @@
                 let ok = 0;
 
                 await Promise.all([
-                    (skipAyah && skipHadith) ? null : (async () => {
-                        const ihHtml = await fetchHtmlViaProxy('https://ihadis.com/');
-                        const parsed = parseIhadisDaily(ihHtml);
-                        if (!skipAyah && parsed.ayahText) {
-                            next[1] = { ...next[1], id: 'st2', title: 'আজকের কুরআন আয়াত', text: parsed.ayahText };
-                            ok++;
+                    skipAyah ? null : (async () => {
+                        for (let a = 0; a < 4; a++) {
+                            try {
+                                const n = ((slot * 37 + a * 911) % 6236) + 1;
+                                const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
+                                if (!Array.isArray(d)) continue;
+                                const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
+                                const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
+                                if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
+                                const sNum = bn.surah.number;
+                                const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
+                                const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
+                                next[1] = {
+                                    ...next[1],
+                                    id: 'st2',
+                                    title: 'আজকের কুরআন আয়াত',
+                                    text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
+                                };
+                                ok++;
+                                return;
+                            } catch (e) {}
                         }
-                        if (!skipHadith && parsed.hadithText) {
-                            next[2] = { ...next[2], id: 'st3', title: 'আজকের হাদিস', text: parsed.hadithText };
-                            ok++;
-                        }
-                        if (!skipAyah && !parsed.ayahText) {
+                    })(),
+                    skipHadith ? null : (async () => {
+                        const editions = [
+                            ['ben-bukhari', 4000, 'সহীহ বুখারী'],
+                            ['ben-muslim', 3000, 'সহীহ মুসলিম'],
+                            ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
+                        ];
+                        for (const [ed, max, name] of editions) {
                             for (let a = 0; a < 3; a++) {
                                 try {
-                                    const n = ((slot * 37 + a * 911) % 6236) + 1;
-                                    const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
-                                    if (!Array.isArray(d)) continue;
-                                    const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
-                                    const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
-                                    if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
-                                    const sNum = bn.surah.number;
-                                    const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
-                                    const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
-                                    next[1] = {
-                                        ...next[1],
-                                        id: 'st2',
-                                        title: 'আজকের কুরআন আয়াত',
-                                        text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
-                                    };
-                                    ok++;
-                                    break;
-                                } catch (e) {}
-                            }
-                        }
-                        if (!skipHadith && !parsed.hadithText) {
-                            const editions = [
-                                ['ben-bukhari', 4000, 'সহীহ বুখারী'],
-                                ['ben-muslim', 3000, 'সহীহ মুসলিম'],
-                                ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
-                            ];
-                            for (const [ed, max, name] of editions) {
-                                try {
-                                    const n = ((slot * 53) % max) + 1;
+                                    const n = ((slot * 53 + a * 617) % max) + 1;
                                     const h = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${ed}/${n}.json`);
                                     const first = h.hadiths && h.hadiths[0];
                                     const t = (h.text || (first && first.text) || '').trim();
@@ -1634,32 +1604,17 @@
                                         text: `“${t}”\n— ${name}, হাদিস নং: ${bnNum(num)}`
                                     };
                                     ok++;
-                                    break;
+                                    return;
                                 } catch (e) {}
                             }
                         }
                     })(),
                     skipBooks ? null : (async () => {
-                        const hbHtml = await fetchHtmlViaProxy('https://www.hadithbd.com/books/');
-                        const books = parseHadithbdBooks(hbHtml);
-                        const list = books.length ? books : DEFAULT_BOOKS;
-                        const bk = list[slot % list.length];
-                        next[3] = {
-                            ...next[3],
-                            id: 'st4',
-                            title: 'আজকের বই',
-                            books: list.slice(0, 60),
-                            bookUrl: bk.url || 'https://www.hadithbd.com/books/',
-                            text: `📚 ${bk.title}${bk.author ? '\n✍️ লেখক: ' + bk.author : ''}\n— সূত্র: hadithbd.com/books/`
-                        };
-                        ok++;
-                    })(),
-                    isManual(5) ? null : (async () => {
-                        let stories = [];
+                        let sahittoItems = [];
                         try {
-                            const wp = await fetchJson('https://www.ebanglalibrary.com/wp-json/wp/v2/posts?per_page=15', 5500);
+                            const wp = await fetchJson('https://www.ebanglalibrary.com/wp-json/wp/v2/posts?per_page=15', 5000);
                             if (Array.isArray(wp)) {
-                                stories = wp.map(p => {
+                                sahittoItems = wp.map(p => {
                                     const tmp = document.createElement('div');
                                     tmp.innerHTML = (p.title?.rendered || '') + '|||' + (p.excerpt?.rendered || '');
                                     const parts = (tmp.textContent || '').split('|||');
@@ -1668,34 +1623,18 @@
                                         excerpt: clip((parts[1] || '').replace(/\s+/g, ' ').trim(), 160),
                                         url: p.link || 'https://www.ebanglalibrary.com/'
                                     };
-                                }).filter(x => x.title);
+                                }).filter(x => x.title && hasBengaliScript(x.title));
                             }
                         } catch (e) {}
-                        if (!stories.length) {
-                            const ebHtml = await fetchHtmlViaProxy('https://www.ebanglalibrary.com/');
-                            if (ebHtml) {
-                                const doc = new DOMParser().parseFromString(ebHtml, 'text/html');
-                                const seen = new Set();
-                                doc.querySelectorAll('article a, .entry-title a, h2 a, h3 a').forEach(a => {
-                                    const href = a.getAttribute('href') || '';
-                                    const t = (a.textContent || '').replace(/\s+/g, ' ').trim();
-                                    if (!t || t.length < 4 || !hasBengaliScript(t) || !href.startsWith('http') || seen.has(href)) return;
-                                    seen.add(href);
-                                    stories.push({ title: t, url: href });
-                                });
-                            }
-                        }
-                        const list = stories.length ? stories : DEFAULT_EBANGLA_STORIES;
-                        const daySlot = Math.floor(Date.now() / (24 * 3600 * 1000));
-                        const item = list[daySlot % list.length];
-                        next[5] = {
-                            ...next[5],
-                            id: 'st6',
-                            title: 'আজকের জীবনী ও গল্প',
-                            syncHours: 24,
-                            stories: list.slice(0, 30),
-                            storyUrl: item.url || 'https://www.ebanglalibrary.com/',
-                            text: `📖 ${item.title}${item.excerpt ? '\n\n' + item.excerpt : ''}\n— সূত্র: ebanglalibrary.com`
+                        const list = sahittoItems.length ? sahittoItems : DEFAULT_SAHITTO_LIST;
+                        const item = list[slot % list.length];
+                        next[3] = {
+                            ...next[3],
+                            id: 'st4',
+                            title: 'সাহিত্য',
+                            sahitto: list.slice(0, 30),
+                            sahittoUrl: item.url || '',
+                            text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}${item.excerpt ? '\n\n' + item.excerpt : ''}`
                         };
                         ok++;
                     })()
@@ -2573,7 +2512,7 @@
 
         function renderFeed() {
             const currentStory = liveStory(fixedStories[storyIndex % fixedStories.length]);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-book', st5: 'fa-newspaper', st6: 'fa-feather-pointed' };
+            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
             const visiblePosts = state.posts;
 
             return `
@@ -2666,7 +2605,7 @@
             const rawSt = fixedStories.find(x => x.id === state.activeStoryModalId);
             if (!rawSt) return '';
             const st = liveStory(rawSt);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-book', st5: 'fa-newspaper', st6: 'fa-feather-pointed' };
+            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
             let bodyHtml = '';
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
                 bodyHtml = `<ul class="space-y-2.5 list-disc list-inside text-sm text-neutral-800">${st.news.slice(0, 15).map(n => {
@@ -2680,7 +2619,7 @@
                     `;
                 }).join('')}</ul>`;
             } else {
-                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>${st.id === 'st4' && st.bookUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.bookUrl)}', 'বই পড়ুন')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">📖 বইটি পড়ুন</button>` : ''}${st.id === 'st6' && st.storyUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.storyUrl)}', 'জীবনী ও গল্প')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">📖 সম্পূর্ণ পড়ুন</button>` : ''}`;
+                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>${st.id === 'st4' && st.sahittoUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.sahittoUrl)}', 'সাহিত্য')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">✒️ সম্পূর্ণ পড়ুন</button>` : ''}`;
             }
             return `
                 <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeStoryModal();">
@@ -3850,13 +3789,18 @@
                                 </form>
                             ` : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl font-semibold">সর্বোচ্চ ৫টি বুকমার্ক পূর্ণ হয়েছে। নতুন যোগ করতে আগের একটি বাদ দিন।</p>'}
                             ${myBookmarks.length > 0 ? `
-                                <div class="flex flex-wrap gap-2 pt-2 border-t border-neutral-100">
-                                    ${myBookmarks.map(b => `
-                                        <span class="inline-flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-800">
-                                            <span class="truncate max-w-[110px]">${esc(b.name)}</span>
-                                            <button type="button" onclick="deleteBookmark('${esc(b.id)}')" class="text-rose-500 hover:text-rose-700 leading-none" title="মুছুন" aria-label="মুছুন"><i class="fa-solid fa-xmark text-[11px]"></i></button>
-                                        </span>
-                                    `).join('')}
+                                <div class="pt-2.5 border-t border-neutral-100 space-y-2">
+                                    <div class="flex flex-wrap gap-2">
+                                        ${myBookmarks.map(b => `
+                                            <label class="inline-flex items-center gap-1.5 bg-neutral-50 hover:bg-rose-50/60 border border-neutral-200 px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-800 cursor-pointer select-none">
+                                                <input type="checkbox" class="bm-del-cb w-3.5 h-3.5 accent-rose-600 rounded" value="${esc(b.id)}">
+                                                <span class="truncate max-w-[120px]">${esc(b.name)}</span>
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                    <button type="button" onclick="deleteSelectedBookmarks()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1 rounded-lg text-[11px] font-bold transition">
+                                        <i class="fa-solid fa-trash text-[10px]"></i> নির্বাচিত বুকমার্ক মুছুন
+                                    </button>
                                 </div>
                             ` : ''}
                         </div>
@@ -4057,107 +4001,153 @@
                         </div>
                     </div>
 
-                    <!-- এডিটর টেলিভিশন ম্যানেজার -->
-                    <div class="clean-card p-5 space-y-4 border-emerald-200">
-                        <div class="flex items-center justify-between flex-wrap gap-2">
-                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-tv text-emerald-600"></i> এডিটর টেলিভিশন ম্যানেজার
-                            </h3>
-                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${esc(selectedDate)} · ${bnNum(dateVideos.length)}টি</span>
-                        </div>
-
-                        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 flex items-end gap-3 flex-wrap">
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">${esc(selectedDate)} — প্রথম ভিডিও শুরুর সময় (বাংলাদেশ সময়)</label>
-                                <input type="time" id="tvStartTime" value="${esc((state.tvStartByDate || {})[selectedDate] || '00:00')}" class="px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                            </div>
-                            <button type="button" onclick="handleSaveTvStart()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">সময় সেভ করুন</button>
-                        </div>
-
-                        <form onsubmit="handleAddTvVideo(event)" class="space-y-3 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">YouTube Video / YouTube Playlist লিংক বা Embed Code</label>
-                                <div class="flex gap-2">
-                                    <textarea id="tvLink" rows="2" oninput="clearTimeout(window._tvMetaTimer); window._tvMetaTimer = setTimeout(() => autoDetectTvVideoMeta(true), 600);" onchange="autoDetectTvVideoMeta(true)" required placeholder="https://www.youtube.com/watch?v=... অথবা https://www.youtube.com/playlist?list=... অথবা <iframe>" class="flex-grow px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none"></textarea>
-                                    <button type="button" onclick="autoDetectTvVideoMeta(false)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0">
-                                        Auto তথ্য আনুন
-                                    </button>
+                    <!-- এডিটর টেলিভিশন ম্যানেজার (প্রফেশনাল ব্রডকাস্ট শিডিউল) -->
+                    ${(() => {
+                        const timeline = computeTvTimeline(selectedDate, dateVideos);
+                        const totalDurMin = Math.round(timeline.reduce((a, x) => a + (x.durMs || 0), 0) / 60000);
+                        const nowMs = Date.now();
+                        const todayKey = getTodayKeyBD();
+                        const shiftDateKey = off => {
+                            const [y, m, d] = todayKey.split('-').map(Number);
+                            const dt = new Date(Date.UTC(y, m - 1, d + off));
+                            return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+                        };
+                        const yestKey = shiftDateKey(-1);
+                        const tomKey = shiftDateKey(1);
+                        return `
+                        <div class="clean-card p-5 space-y-4 border-emerald-200">
+                            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-neutral-100">
+                                <div>
+                                    <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                        <i class="fa-solid fa-tv text-emerald-600"></i> টেলিভিশন ব্রডকাস্ট শিডিউল ম্যানেজার
+                                    </h3>
+                                    <p class="text-[11px] text-neutral-500 mt-0.5">প্রতিদিনের অনুষ্ঠানমালা, সময়সূচি ও স্লট পরিচালনা করুন</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full font-bold tabular-nums">${bnNum(dateVideos.length)}টি অনুষ্ঠান</span>
+                                    <span class="text-[11px] bg-neutral-100 text-neutral-800 px-2.5 py-1 rounded-full font-bold tabular-nums">মোট ${bnNum(totalDurMin)} মি.</span>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">অনুষ্ঠানের Title (Full Manual - নিজে লিখুন)</label>
-                                    <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের শিরোনাম নিজে লিখুন" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                            <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 flex items-center justify-between gap-3 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="state.editorSelectedDate='${yestKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === yestKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">গতকাল</button>
+                                    <button type="button" onclick="state.editorSelectedDate='${todayKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === todayKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আজ</button>
+                                    <button type="button" onclick="state.editorSelectedDate='${tomKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === tomKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আগামীকাল</button>
+                                    <input type="date" id="tvScheduleDate" value="${esc(selectedDate)}" onchange="state.editorSelectedDate = this.value; render();" required class="px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs bg-white font-semibold focus:border-emerald-600 focus:outline-none">
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ভিডিওর Subtitle (Auto - YouTube থেকে)</label>
-                                    <input type="text" id="tvSubtitle" placeholder="YouTube লিংক দিলে অটো আসবে" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <label class="text-[11px] font-bold text-emerald-950">শুরু:</label>
+                                    <input type="time" id="tvStartTime" value="${esc((state.tvStartByDate || {})[selectedDate] || '00:00')}" class="px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                    <button type="button" onclick="handleSaveTvStart()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">সেভ</button>
+                                    ${dateVideos.length > 0 ? `<button type="button" onclick="clearTvDaySchedule('${esc(selectedDate)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-bold">সব মুছুন</button>` : ''}
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">তারিখ</label>
-                                    <input type="date" id="tvScheduleDate" value="${esc(selectedDate)}" onchange="state.editorSelectedDate = this.value; render();" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
+                            <form onsubmit="handleAddTvVideo(event)" class="space-y-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-neutral-800"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> নতুন অনুষ্ঠান যুক্ত করুন</span>
+                                    <button type="button" onclick="copyPreviousTvSchedule('${esc(selectedDate)}')" class="text-[11px] font-bold text-emerald-800 hover:underline">আগের দিনের শিডিউল কপি করুন</button>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Duration মোড</label>
-                                    <select id="tvDurationMode" onchange="toggleTvDurationModeUI()" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
-                                        <option value="auto" selected>Auto (YouTube থেকে)</option>
-                                        <option value="manual">Manual (মিনিট ও সেকেন্ড লিখুন)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Duration (মিনিট ও সেকেন্ড)</label>
-                                    <div class="grid grid-cols-2 gap-1.5">
-                                        <div class="relative">
-                                            <input type="number" id="tvDuration" min="0" max="600" value="15" required placeholder="মিনিট" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                            <span class="text-[10px] text-neutral-400 absolute right-2 top-2.5">মি.</span>
-                                        </div>
-                                        <div class="relative">
-                                            <input type="number" id="tvDurationSec" min="0" max="59" value="0" placeholder="সেকেন্ড" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                            <span class="text-[10px] text-neutral-400 absolute right-2 top-2.5">সে.</span>
-                                        </div>
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">YouTube Video / Playlist লিংক বা Embed Code</label>
+                                    <div class="flex gap-2">
+                                        <textarea id="tvLink" rows="2" oninput="clearTimeout(window._tvMetaTimer); window._tvMetaTimer = setTimeout(() => autoDetectTvVideoMeta(true), 600);" onchange="autoDetectTvVideoMeta(true)" required placeholder="https://www.youtube.com/watch?v=... অথবা https://www.youtube.com/playlist?list=... অথবা <iframe>" class="flex-grow px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none"></textarea>
+                                        <button type="button" onclick="autoDetectTvVideoMeta(false)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0">
+                                            Auto তথ্য আনুন
+                                        </button>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ম্যানুয়াল Start Time (ঐচ্ছিক)</label>
-                                    <input type="time" id="tvItemStart" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-neutral-700 mb-1">অনুষ্ঠানের Title (ম্যানুয়াল)</label>
+                                        <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের শিরোনাম লিখুন" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-neutral-700 mb-1">ভিডিওর Subtitle (Auto)</label>
+                                        <input type="text" id="tvSubtitle" placeholder="YouTube থেকে অটো আসবে" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ম্যানুয়াল End Time (ঐচ্ছিক)</label>
-                                    <input type="time" id="tvItemEnd" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                </div>
-                            </div>
 
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">সেভ করুন</button>
-                        </form>
-
-                        ${dateVideos.length > 0 ? `
-                            <div class="space-y-2 pt-1">
-                                ${computeTvTimeline(selectedDate, dateVideos).map((item, idx) => `
-                                    <div class="p-3 rounded-xl border border-neutral-200 bg-white flex items-center justify-between gap-2">
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-neutral-900 truncate">${bnNum(idx + 1)}. ${esc(item.description)} <span class="text-emerald-700 font-semibold">(${formatTvDurationBn(item)})</span></p>
-                                            <p class="text-[11px] text-neutral-600 tabular-nums">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}${item.startTime || item.endTime ? ' · ম্যানুয়াল' : ''}</p>
-                                            ${item.subtitle ? `<p class="text-[11px] text-emerald-800 truncate">Subtitle: ${esc(item.subtitle)}</p>` : ''}
-                                            <p class="text-[11px] text-neutral-500 truncate">${esc(item.link)}</p>
-                                        </div>
-                                        <div class="flex items-center gap-1 flex-shrink-0">
-                                            ${idx > 0 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, -1)" class="px-2 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold" title="উপরে নিন"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
-                                            ${idx < dateVideos.length - 1 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, 1)" class="px-2 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold" title="নিচে নিন"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
-                                            <button type="button" onclick="openEditTvVideoModal('${esc(selectedDate)}', ${idx})" class="text-emerald-700 hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-200">এডিট</button>
-                                            <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200">মুছুন</button>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Duration মোড</label>
+                                        <select id="tvDurationMode" onchange="toggleTvDurationModeUI()" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                            <option value="auto" selected>Auto</option>
+                                            <option value="manual">Manual</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Duration (মি. / সে.)</label>
+                                        <div class="grid grid-cols-2 gap-1">
+                                            <input type="number" id="tvDuration" min="0" max="600" value="15" required placeholder="মি." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                            <input type="number" id="tvDurationSec" min="0" max="59" value="0" placeholder="সে." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
                                         </div>
                                     </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Start Time (ঐচ্ছিক)</label>
+                                        <input type="time" id="tvItemStart" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">End Time (ঐচ্ছিক)</label>
+                                        <input type="time" id="tvItemEnd" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">অনুষ্ঠান যোগ করুন</button>
+                            </form>
+
+                            ${timeline.length > 0 ? `
+                                <div class="overflow-x-auto rounded-xl border border-neutral-200">
+                                    <table class="w-full text-left border-collapse text-xs">
+                                        <thead>
+                                            <tr class="bg-neutral-100 text-neutral-700 border-b border-neutral-200 text-[11px]">
+                                                <th class="py-2.5 px-3 font-bold">#</th>
+                                                <th class="py-2.5 px-3 font-bold">সময়সূচি</th>
+                                                <th class="py-2.5 px-3 font-bold">অনুষ্ঠান</th>
+                                                <th class="py-2.5 px-3 font-bold">অবস্থা</th>
+                                                <th class="py-2.5 px-3 font-bold text-right">অ্যাকশন</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-neutral-100 bg-white">
+                                            ${timeline.map((item, idx) => {
+                                                const isLive = nowMs >= item.startMs && nowMs < item.endMs;
+                                                const isDone = nowMs >= item.endMs;
+                                                return `
+                                                <tr class="${isLive ? 'bg-emerald-50/70' : 'hover:bg-neutral-50'}">
+                                                    <td class="py-2.5 px-3 font-bold text-neutral-700 tabular-nums align-top">${bnNum(idx + 1)}</td>
+                                                    <td class="py-2.5 px-3 whitespace-nowrap align-top">
+                                                        <span class="block font-bold text-neutral-900 tabular-nums">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
+                                                        <span class="text-[10px] text-emerald-700 font-semibold">${formatTvDurationBn(item)}${item.startTime || item.endTime ? ' · পিন্ড' : ''}</span>
+                                                    </td>
+                                                    <td class="py-2.5 px-3 min-w-[180px] max-w-[260px] align-top">
+                                                        <p class="font-bold text-neutral-900 truncate">${esc(item.description)}</p>
+                                                        ${item.subtitle ? `<p class="text-[11px] text-neutral-500 truncate">${esc(item.subtitle)}</p>` : ''}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 whitespace-nowrap align-top">
+                                                        ${isLive
+                                                            ? '<span class="inline-flex items-center gap-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> LIVE</span>'
+                                                            : isDone
+                                                                ? '<span class="bg-neutral-100 text-neutral-500 text-[10px] font-bold px-2 py-0.5 rounded-full">সমাপ্ত</span>'
+                                                                : '<span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">আসন্ন</span>'}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 whitespace-nowrap text-right align-top">
+                                                        <div class="inline-flex items-center gap-1">
+                                                            ${idx > 0 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, -1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center" title="উপরে নিন"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>` : ''}
+                                                            ${idx < timeline.length - 1 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, 1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center" title="নিচে নিন"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>` : ''}
+                                                            <button type="button" onclick="openEditTvVideoModal('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center" title="এডিট"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                                            <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center" title="মুছুন"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                                                        </div>
+                                                    </td>
+                                                </tr>`;
+                                            }).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<div class="text-center py-6 text-xs text-neutral-500 bg-neutral-50 rounded-xl border border-dashed border-neutral-300">এই তারিখের জন্য এখনো কোনো অনুষ্ঠান শিডিউল করা হয়নি।</div>'}
+                        </div>`;
+                    })()}
 
                     <!-- এডিটর প্যানেলে Other TV Channels অ্যাড/এডিট/রিমুভ -->
                     <div class="clean-card p-5 space-y-3 border-emerald-200">
@@ -4511,6 +4501,41 @@
             }
         }
 
+        async function clearTvDaySchedule(dateKey) {
+            if (!state.currentUser?.isEditor) return;
+            if (!(await showConfirmModal(`${dateKey} তারিখের সব অনুষ্ঠান মুছে ফেলবেন?`, 'সব মুছুন'))) return;
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            byDate[dateKey] = [];
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                showToast('শিডিউল মুছে ফেলা হয়েছে।');
+                render();
+            } catch (e) { showToast('মুছে ফেলা যায়নি।', true); }
+        }
+
+        async function copyPreviousTvSchedule(dateKey) {
+            if (!state.currentUser?.isEditor) return;
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d - 1));
+            const prevKey = `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+            const prevList = (state.tvSchedulesByDate || {})[prevKey];
+            if (!Array.isArray(prevList) || !prevList.length) {
+                showToast(`${prevKey} তারিখে কোনো শিডিউল পাওয়া যায়নি।`, true);
+                return;
+            }
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            byDate[dateKey] = prevList.map((it, i) => ({ ...it, id: 'tv_' + Date.now() + '_' + i, dateKey }));
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                showToast(`${prevKey} তারিখের শিডিউল কপি হয়েছে!`);
+                render();
+            } catch (e) { showToast('কপি করা যায়নি।', true); }
+        }
+
         function openEditTvVideoModal(dateKey, idx) {
             if (!state.currentUser?.isEditor) return;
             const list = (state.tvSchedulesByDate || {})[dateKey] || [];
@@ -4722,6 +4747,22 @@
             if (u) u.bookmarks = next;
             await saveDataToCloud();
             showToast('বুকমার্ক বাদ দেওয়া হয়েছে।');
+            render();
+        }
+
+        async function deleteSelectedBookmarks() {
+            if (!state.currentUser) return;
+            const ids = Array.from(document.querySelectorAll('.bm-del-cb:checked')).map(el => el.value);
+            if (!ids.length) {
+                showToast('মুছে ফেলার জন্য বুকমার্ক সিলেক্ট করুন।', true);
+                return;
+            }
+            const next = (state.currentUser.bookmarks || []).filter(x => !ids.includes(x.id));
+            state.currentUser.bookmarks = next;
+            const u = state.users.find(x => x.phone === state.currentUser.phone);
+            if (u) u.bookmarks = next;
+            await saveDataToCloud();
+            showToast(`${bnNum(ids.length)}টি বুকমার্ক মুছে ফেলা হয়েছে।`);
             render();
         }
 
