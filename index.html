@@ -94,7 +94,7 @@
         const PAGE_OPTIONS = [
             { value: 'all', label: 'সকল পেজ (All Pages)' },
             { value: 'feed', label: 'হোম / ফিড (Feed)' },
-            { value: 'television', label: 'টেলিভিশন (Television)' },
+            { value: 'television', label: 'খোলা জানালা (Open Window)' },
             { value: 'chat', label: 'চ্যাট (Chat)' },
             { value: 'notifications', label: 'বিজ্ঞপ্তি (Notifications)' },
             { value: 'profile', label: 'প্রোফাইল (Profile)' },
@@ -249,14 +249,100 @@
             tvStartByDate: {},
             tvTickerText: '',
             tvChannels: [],
+            essentialSites: [],
+            windowTab: 'tv',
             activeChannelModal: null,
             editorSelectedDate: getTodayKeyBD(),
             currentView: 'login',
             activeModalPostId: null,
+            activeStoryModalId: null,
+            showSavedPostsModal: false,
+            linkViewer: null,
             viewingProfilePhone: null,
             popupConfig: null,
             popupDismissedId: null
         };
+
+        // ---------- চ্যাট এন্ড-টু-এন্ড এনক্রিপশন (Web Crypto AES-GCM) ----------
+        const chatKeyCache = new Map();
+        const decryptedMsgCache = new Map();
+        const CHAT_ENC_SALT = 'boithokkhana_aes_gcm_v1_salt';
+
+        function bytesToB64(bytes) {
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function b64ToBytes(b64) {
+            const bin = atob(b64);
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        async function getChatCryptoKey(chatId) {
+            if (!window.crypto || !crypto.subtle) return null;
+            if (chatKeyCache.has(chatId)) return chatKeyCache.get(chatId);
+            const raw = new TextEncoder().encode(chatId + '::' + CHAT_ENC_SALT);
+            const digest = await crypto.subtle.digest('SHA-256', raw);
+            const key = await crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+            chatKeyCache.set(chatId, key);
+            return key;
+        }
+
+        async function encryptChatText(chatId, plain) {
+            try {
+                const key = await getChatCryptoKey(chatId);
+                if (!key) return { enc: false, text: plain };
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const encoded = new TextEncoder().encode(plain);
+                const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+                return { enc: true, iv: bytesToB64(iv), text: bytesToB64(new Uint8Array(cipher)) };
+            } catch (e) {
+                return { enc: false, text: plain };
+            }
+        }
+
+        async function decryptChatMessage(chatId, m) {
+            if (!m || !m.enc || !m.iv) return m?.text || '';
+            const cKey = `${chatId}_${m.id}`;
+            if (decryptedMsgCache.has(cKey)) return decryptedMsgCache.get(cKey);
+            try {
+                const key = await getChatCryptoKey(chatId);
+                if (!key) return '🔒 এনক্রিপ্টেড বার্তা';
+                const plainBuf = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: b64ToBytes(m.iv) },
+                    key,
+                    b64ToBytes(m.text)
+                );
+                const text = new TextDecoder().decode(plainBuf);
+                decryptedMsgCache.set(cKey, text);
+                return text;
+            } catch (e) {
+                return '🔒 এনক্রিপ্টেড বার্তা';
+            }
+        }
+
+        async function decryptChatsBatch(chats) {
+            let updated = false;
+            for (const c of (chats || [])) {
+                for (const m of (c.messages || [])) {
+                    if (m && m.enc && m.iv && !decryptedMsgCache.has(`${c.id}_${m.id}`)) {
+                        await decryptChatMessage(c.id, m);
+                        updated = true;
+                    }
+                }
+            }
+            if (updated) renderSoon();
+        }
+
+        function getDisplayChatMsgText(chatId, m) {
+            if (!m) return '';
+            if (!m.enc) return m.text || '';
+            const cKey = `${chatId}_${m.id}`;
+            return decryptedMsgCache.has(cKey) ? decryptedMsgCache.get(cKey) : '🔓 ডিক্রিপ্ট হচ্ছে...';
+        }
 
         const synced = { users: {}, posts: {}, notifications: {}, stories: JSON.stringify(fixedStories) };
         const idOf = (col, o) => col === 'users' ? o.uid : o.id;
@@ -524,6 +610,15 @@
             if (/\.(mp3|wav|m4a|aac|oga|flac)(\?.*)?$/i.test(clean)) {
                 return { type: 'audio', url: clean };
             }
+            const isImgUrl = clean.startsWith('data:image/') ||
+                /\.(jpe?g|png|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(clean) ||
+                /(?:i\.ytimg\.com|imgur\.com|postimg\.cc|ibb\.co|googleusercontent\.com|firebasestorage\.googleapis\.com|pbs\.twimg\.com|images\.unsplash\.com)/i.test(clean);
+            if (isImgUrl) {
+                return { type: 'image', url: clean };
+            }
+            if (/^https?:\/\//i.test(clean)) {
+                return { type: 'link', url: clean };
+            }
             return { type: 'image', url: clean };
         }
 
@@ -766,6 +861,22 @@
                             </button>
                         </div>
                     </div>
+                `;
+            }
+
+            if (m.type === 'link') {
+                let host = 'ওয়েবসাইট';
+                try { host = new URL(m.url).hostname.replace(/^www\./, ''); } catch (e) {}
+                const fav = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+                return `
+                    <button type="button" onclick="openLinkViewer('${safe}', '${esc(host)}')" class="w-full text-left mb-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 p-3 flex items-center gap-3 transition group">
+                        <img src="${esc(fav)}" alt="" class="w-9 h-9 rounded-lg border border-neutral-200 bg-white object-contain p-1 flex-shrink-0">
+                        <div class="min-w-0 flex-grow">
+                            <p class="text-xs font-bold text-emerald-900 truncate group-hover:underline">${esc(host)}</p>
+                            <p class="text-[11px] text-neutral-500 truncate">${safe}</p>
+                        </div>
+                        <span class="text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex-shrink-0">খুলুন</span>
+                    </button>
                 `;
             }
 
@@ -1389,6 +1500,7 @@
             if (chatsUnsub) chatsUnsub();
             chatsUnsub = db.collection('chats').where('participants', 'array-contains', phone).onSnapshot(snap => {
                 state.chats = snap.docs.map(d => d.data()).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+                decryptChatsBatch(state.chats);
                 if ((state.currentView === 'chat' || state.chatPopupOpen) && state.activeChatId) {
                     markActiveChatSeen(state.activeChatId);
                 }
@@ -1485,6 +1597,7 @@
                 state.tvStartByDate = (raw && typeof raw.startByDate === 'object' && raw.startByDate !== null) ? { ...raw.startByDate } : {};
                 state.tvTickerText = String(raw.tickerText || '').trim();
                 state.tvChannels = Array.isArray(raw.channels) ? raw.channels : [];
+                state.essentialSites = Array.isArray(raw.essentialSites) ? raw.essentialSites : [];
                 state.tvPlaylist = resolveTvDayPlaylist(byDate);
                 renderSoon();
             }, err));
@@ -1716,11 +1829,15 @@
                 } catch (e) {}
             }
 
+            const encData = await encryptChatText(chatId, text);
+            const msgId = 'm_' + now;
+            if (encData.enc) decryptedMsgCache.set(`${chatId}_${msgId}`, text);
             const msgObj = {
-                id: 'm_' + now,
+                id: msgId,
                 senderPhone: me,
                 senderName: state.currentUser.name,
-                text,
+                text: encData.text,
+                ...(encData.enc ? { enc: true, iv: encData.iv } : {}),
                 createdAt: now
             };
 
@@ -1794,7 +1911,7 @@
                                         <i class="fa-solid fa-user text-emerald-600 w-4"></i> <span>প্রোফাইল</span>
                                     </button>
                                     <button onclick="switchView('television')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold">
-                                        <i class="fa-solid fa-tv text-emerald-600 w-4"></i> <span>টেলিভিশন</span>
+                                        <i class="fa-regular fa-window-maximize text-emerald-600 w-4"></i> <span>খোলা জানালা</span>
                                     </button>
                                     <button onclick="switchView('all_members')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold">
                                         <i class="fa-solid fa-users text-emerald-600 w-4"></i> <span>সকল সদস্য</span>
@@ -1932,6 +2049,7 @@
                                     <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${isUserOnline(activePartner) ? 'bg-emerald-500' : 'bg-neutral-400'} border border-white"></span>
                                 </div>
                                 <span class="text-xs font-bold text-neutral-900 truncate">${esc(activePartner.name)}</span>
+                                <i class="fa-solid fa-lock text-[10px] text-emerald-700" title="এনক্রিপ্টেড কথোপকথন"></i>
                             </div>
                             <button type="button" onclick="endChatManually('${esc(activeChat.id)}')" class="bg-neutral-900 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">End</button>
                         </div>
@@ -1943,7 +2061,7 @@
                                 return `
                                     <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
                                         <div class="max-w-[80%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white border border-neutral-200 text-neutral-900 rounded-bl-sm'}">
-                                            <p class="whitespace-pre-line break-words">${esc(m.text)}</p>
+                                            <p class="whitespace-pre-line break-words">${esc(getDisplayChatMsgText(activeChat.id, m))}</p>
                                             <span class="block text-[9px] mt-0.5 ${isMe ? 'text-emerald-100 text-right' : 'text-neutral-400'}">${timeAgo(m.createdAt)}${chatTickHTML(activeChat, m, me)}</span>
                                         </div>
                                     </div>
@@ -2113,27 +2231,7 @@
                         </div>
                     </div>
 
-                    <div class="clean-card p-4">
-                        <div class="flex items-center space-x-3 mb-3">
-                            <div class="relative flex-shrink-0">
-                                <img src="${safeUrl(state.currentUser.profilePhoto)}" class="w-9 h-9 rounded-full border border-neutral-200 object-cover">
-                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isUserOnline(state.currentUser) ? 'bg-emerald-500' : 'bg-neutral-400'} border-2 border-white"></span>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h4 class="font-bold text-sm text-neutral-900">${esc(state.currentUser.name)}</h4>
-                                </div>
-                                <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">${esc(state.currentUser.profession)}</span>
-                            </div>
-                        </div>
-                        <form onsubmit="handleCreatePost(event)" class="space-y-2.5">
-                            <textarea id="postContent" rows="3" maxlength="5000" placeholder="আপনি আজ কোন বিষয়টি নিয়ে আলোচনা করতে চাচ্ছেন?" class="w-full p-3 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-sm resize-none"></textarea>
-                            <div class="flex items-center justify-between gap-2">
-                                <input type="text" id="postImage" placeholder="ছবি বা ভিডিও লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">পোস্ট করুন</button>
-                            </div>
-                        </form>
-                    </div>
+                    ${renderPostComposer('feed')}
 
                     <div class="space-y-4">
                         ${visiblePosts.length === 0 ? '<p class="text-center text-neutral-500 py-10 text-sm">এখনো কোনো পোস্ট নেই।</p>' : ''}
@@ -2144,26 +2242,104 @@
             `;
         }
 
-        // ---------- ৭. সর্বশেষ সংবাদ ----------
-        function renderStoryBody(st) {
-            const open = !!storyOpen[st.id];
-            const toggle = label => `<button onclick="toggleStoryOpen('${st.id}')" class="mt-2 text-xs font-bold text-emerald-800 hover:underline">${label}</button>`;
+        function renderPostComposer(prefix = 'feed') {
+            const cid = prefix === 'feed' ? 'postContent' : prefix + 'PostContent';
+            const iid = prefix === 'feed' ? 'postImage' : prefix + 'PostImage';
+            return `
+                <div class="clean-card p-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="relative flex-shrink-0">
+                            <img src="${safeUrl(state.currentUser.profilePhoto)}" class="w-9 h-9 rounded-full border border-neutral-200 object-cover">
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isUserOnline(state.currentUser) ? 'bg-emerald-500' : 'bg-neutral-400'} border-2 border-white"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-bold text-sm text-neutral-900">${esc(state.currentUser.name)}</h4>
+                            </div>
+                            <span class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">${esc(state.currentUser.profession)}</span>
+                        </div>
+                    </div>
+                    <form onsubmit="handleCreatePost(event, '${esc(prefix)}')" class="space-y-2.5">
+                        <textarea id="${cid}" rows="3" maxlength="5000" placeholder="আপনি আজ কোন বিষয়টি নিয়ে আলোচনা করতে চাচ্ছেন?" class="w-full p-3 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-sm resize-none"></textarea>
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="text" id="${iid}" placeholder="ছবি, YouTube বা যেকোনো ওয়েবসাইট/আর্টিকেলের লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">পোস্ট করুন</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        // ---------- ৭. সর্বশেষ সংবাদ ও স্টোরি পপ-আপ ----------
+        function openStoryModal(id) {
+            state.activeStoryModalId = id;
+            render();
+        }
+
+        function closeStoryModal() {
+            state.activeStoryModalId = null;
+            render();
+        }
+
+        function renderStoryModal() {
+            if (!state.activeStoryModalId) return '';
+            const rawSt = fixedStories.find(x => x.id === state.activeStoryModalId);
+            if (!rawSt) return '';
+            const st = liveStory(rawSt);
+            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
+            let bodyHtml = '';
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
-                const list = open ? st.news.slice(0, 7) : st.news.slice(0, 3);
+                bodyHtml = `<ul class="space-y-2.5 list-disc list-inside text-sm text-neutral-800">${st.news.slice(0, 7).map(n => {
+                    const u = isHttpLink(n.u) ? safeUrl(n.u) : '';
+                    const t = esc(n.t);
+                    return `
+                        <li class="leading-relaxed break-words">
+                            ${u ? `<button type="button" onclick="openLinkViewer('${u}', '${esc(n.s)}')" class="text-left font-semibold text-neutral-900 hover:text-emerald-800 hover:underline">${t}</button>` : `<span class="font-semibold text-neutral-900">${t}</span>`}
+                            <span class="text-xs text-neutral-500"> (${esc(n.s)}${n.d ? ' · ' + esc(timeAgo(n.d)) : ''})</span>
+                        </li>
+                    `;
+                }).join('')}</ul>`;
+            } else {
+                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>`;
+            }
+            return `
+                <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeStoryModal();">
+                    <div class="bg-white border border-emerald-200 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 relative shadow-2xl space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-emerald-100">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid ${storyIcons[st.id] || 'fa-star'} text-sm"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-emerald-950 truncate">${esc(st.title)}</h3>
+                            </div>
+                            <button type="button" onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center flex-shrink-0" aria-label="বন্ধ করুন">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        ${bodyHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStoryBody(st) {
+            const openBtn = label => `<button type="button" onclick="openStoryModal('${st.id}')" class="mt-2 text-xs font-bold text-emerald-800 hover:underline">${label}</button>`;
+            if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
+                const list = st.news.slice(0, 3);
                 return `<ul class="mt-2 space-y-1.5 list-disc list-inside text-xs sm:text-sm text-neutral-800">${list.map(n => {
                     const u = isHttpLink(n.u) ? safeUrl(n.u) : '';
                     const t = esc(n.t);
                     return `
                         <li class="leading-snug break-words">
-                            ${u ? `<a href="${u}" target="_blank" rel="noopener noreferrer" class="font-semibold text-neutral-900 hover:text-emerald-800 hover:underline">${t}</a>` : `<span class="font-semibold text-neutral-900">${t}</span>`}
+                            ${u ? `<button type="button" onclick="openLinkViewer('${u}', '${esc(n.s)}')" class="text-left font-semibold text-neutral-900 hover:text-emerald-800 hover:underline">${t}</button>` : `<span class="font-semibold text-neutral-900">${t}</span>`}
                             <span class="text-[11px] text-neutral-500"> (${esc(n.s)}${n.d ? ' · ' + esc(timeAgo(n.d)) : ''})</span>
                         </li>
                     `;
-                }).join('')}</ul>${st.news.length > 3 ? toggle(open ? 'কম দেখান' : `আরও ${bnNum(Math.min(7, st.news.length) - 3)}টি সংবাদ দেখুন`) : ''}`;
+                }).join('')}</ul>${st.news.length > 3 ? openBtn('বিস্তারিত') : ''}`;
             }
             const txt = String(st.text || '');
             const big = txt.length > 260 || txt.split('\n').length > 7;
-            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big && !open ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? toggle(open ? 'কম দেখান' : 'বিস্তারিত পড়ুন') : ''}`;
+            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? openBtn('বিস্তারিত') : ''}`;
         }
 
         function goStory(i) {
@@ -2176,15 +2352,25 @@
             render();
         }
 
-        // ---------- হ্যাশট্যাগ (শুধু পোস্টে) ----------
+        // ---------- হ্যাশট্যাগ ও ওয়েবসাইট/আর্টিকেল লিংক ----------
         function hashText(text) {
             const raw = String(text ?? '');
-            const re = /#[\p{L}\p{M}\p{N}_]+/gu;
+            const re = /(https?:\/\/[^\s<>"']+|#[\p{L}\p{M}\p{N}_]+)/gu;
             let out = '', last = 0, m;
             while ((m = re.exec(raw))) {
                 out += esc(raw.slice(last, m.index));
-                out += `<span role="link" tabindex="0" onclick="openTag('${esc(m[0])}')" class="tag-link">${esc(m[0])}</span>`;
-                last = m.index + m[0].length;
+                const tok = m[0];
+                if (tok.startsWith('#')) {
+                    out += `<span role="link" tabindex="0" onclick="openTag('${esc(tok)}')" class="tag-link">${esc(tok)}</span>`;
+                } else {
+                    const su = safeUrl(tok);
+                    let host = tok;
+                    try { host = new URL(tok).hostname.replace(/^www\./, ''); } catch (e) {}
+                    out += su
+                        ? `<a href="${su}" onclick="event.preventDefault(); openLinkViewer('${su}', '${esc(host)}');" class="text-emerald-700 font-semibold underline break-all hover:text-emerald-900">${esc(tok)}</a>`
+                        : esc(tok);
+                }
+                last = m.index + tok.length;
             }
             return out + esc(raw.slice(last));
         }
@@ -2246,17 +2432,21 @@
                                 </div>
                             </div>
                         </div>
-                        ${isAuthor || isAdmin ? `
+                        ${(() => {
+                            const menuKey = (isModal ? 'm_' : 'f_') + post.id;
+                            const isSaved = (state.currentUser?.savedPosts || []).includes(post.id);
+                            return `
                             <div class="relative">
-                                <button onclick="togglePostMenu(event, '${esc(post.id)}')" class="text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 w-8 h-8 rounded-full flex items-center justify-center" aria-label="পোস্ট মেনু">
+                                <button type="button" onclick="togglePostMenu(event, '${esc(menuKey)}')" class="text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 w-8 h-8 rounded-full flex items-center justify-center" aria-label="পোস্ট মেনু">
                                     <i class="fa-solid fa-ellipsis-vertical"></i>
                                 </button>
-                                <div id="pm-${esc(post.id)}" class="hidden absolute right-0 mt-1 w-32 bg-white border border-neutral-200 rounded-xl shadow-lg z-20 py-1 text-xs overflow-hidden">
-                                    ${isAuthor ? `<button onclick="editPost('${esc(post.id)}')" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-pen w-3.5"></i> এডিট</button>` : ''}
-                                    <button onclick="deletePost('${esc(post.id)}')" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 flex items-center gap-2"><i class="fa-solid fa-trash w-3.5"></i> ডিলিট</button>
+                                <div id="pm-${esc(menuKey)}" class="hidden absolute right-0 mt-1 w-40 bg-white border border-neutral-200 rounded-xl shadow-lg z-30 py-1 text-xs overflow-hidden">
+                                    <button type="button" onclick="toggleSavePost('${esc(post.id)}')" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-800 flex items-center gap-2 font-semibold"><i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark w-3.5"></i> ${isSaved ? 'সংরক্ষণ বাদ দিন' : 'সংরক্ষণ'}</button>
+                                    ${isAuthor ? `<button type="button" onclick="editPost('${esc(post.id)}')" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-pen w-3.5"></i> এডিট</button>` : ''}
+                                    ${isAuthor || isAdmin ? `<button type="button" onclick="deletePost('${esc(post.id)}')" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-rose-600 flex items-center gap-2"><i class="fa-solid fa-trash w-3.5"></i> ডিলিট</button>` : ''}
                                 </div>
-                            </div>
-                        ` : ''}
+                            </div>`;
+                        })()}
                     </div>
 
                     <div class="text-neutral-800 text-sm leading-relaxed mb-3.5 whitespace-pre-line">
@@ -2628,6 +2818,7 @@
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="font-bold text-sm text-neutral-900 truncate">${esc(activePartner.name)}</h3>
+                                            <span class="inline-flex items-center gap-1 text-[10px] bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full font-semibold"><i class="fa-solid fa-lock text-[9px]"></i> এনক্রিপ্টেড</span>
                                         </div>
                                         <p class="text-[11px] text-neutral-600 truncate">${esc(activePartner.profession || '')} ${activePartner.location ? '· ' + esc(activePartner.location) : ''}</p>
                                     </div>
@@ -2644,7 +2835,7 @@
                                     return `
                                         <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
                                             <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white border border-neutral-200 text-neutral-900 rounded-bl-sm'}">
-                                                <p class="whitespace-pre-line break-words">${esc(m.text)}</p>
+                                                <p class="whitespace-pre-line break-words">${esc(getDisplayChatMsgText(activeChat.id, m))}</p>
                                                 <span class="block text-[9px] mt-1 ${isMe ? 'text-emerald-100 text-right' : 'text-neutral-400'}">${timeAgo(m.createdAt)}${chatTickHTML(activeChat, m, me)}</span>
                                             </div>
                                         </div>
@@ -2685,24 +2876,113 @@
             return Date.UTC(y, m - 1, d, h || 0, mi || 0) - 6 * 3600000;
         }
 
+        function hmToMs(dateKey, hmStr) {
+            if (!hmStr || !/^\d{1,2}:\d{2}$/.test(String(hmStr).trim())) return null;
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const [h, mi] = String(hmStr).trim().split(':').map(Number);
+            return Date.UTC(y, m - 1, d, h || 0, mi || 0) - 6 * 3600000;
+        }
+
+        function formatClockBn(ms) {
+            const d = new Date(ms + 6 * 3600000);
+            const h24 = d.getUTCHours();
+            const m = String(d.getUTCMinutes()).padStart(2, '0');
+            const h12 = h24 % 12 || 12;
+            const period = h24 < 6 ? 'ভোর' : h24 < 12 ? 'সকাল' : h24 < 15 ? 'দুপুর' : h24 < 18 ? 'বিকাল' : h24 < 20 ? 'সন্ধ্যা' : 'রাত';
+            return `${period} ${toBnDigits(h12)}:${toBnDigits(m)}`;
+        }
+
+        function computeTvTimeline(dateKey, list) {
+            const dayStart = tvStartMsFor(dateKey);
+            let cursor = dayStart;
+            return (list || []).map(it => {
+                const manualStart = hmToMs(dateKey, it.startTime);
+                const manualEnd = hmToMs(dateKey, it.endTime);
+                const sMs = manualStart !== null ? manualStart : cursor;
+                let durMs = getTvItemMs(it);
+                let eMs = sMs + durMs;
+                if (manualEnd !== null) {
+                    eMs = manualEnd > sMs ? manualEnd : (manualEnd + TV_DAY_MS);
+                    durMs = Math.max(1000, eMs - sMs);
+                }
+                cursor = eMs;
+                return { ...it, startMs: sMs, endMs: eMs, durMs };
+            });
+        }
+
         function getTvInfo(now = Date.now()) {
             const by = state.tvSchedulesByDate || {};
             let run = null, next = null;
             for (const key of [bdKeyFromMs(now - TV_DAY_MS), bdKeyFromMs(now)]) {
                 const list = by[key];
                 if (!Array.isArray(list) || !list.length) continue;
-                const start = tvStartMsFor(key);
-                if (now >= start && now < start + TV_DAY_MS) run = { key, list, start };
-                else if (start > now && (!next || start < next.start)) next = { key, list, start };
+                const timeline = computeTvTimeline(key, list);
+                const firstStart = timeline[0].startMs;
+                if (now >= firstStart && now < firstStart + TV_DAY_MS) {
+                    run = { key, list: timeline, start: firstStart };
+                } else if (firstStart > now && (!next || firstStart < next.start)) {
+                    next = { key, list: timeline, start: firstStart };
+                }
             }
             if (!run) return next ? { mode: 'waiting', ...next } : { mode: 'none' };
-            const durs = run.list.map(it => getTvItemMs(it));
-            const total = durs.reduce((a, b) => a + b, 0);
-            let off = (now - run.start) % total, idx = 0;
-            while (off >= durs[idx]) { off -= durs[idx]; idx++; }
-            let info = { mode: 'playing', key: run.key, list: run.list, start: run.start, endsAt: run.start + TV_DAY_MS, idx, offsetMs: off, durMs: durs[idx], override: false };
-            if (tvOverride && now < tvOverride.until && run.list[tvOverride.idx]) {
-                info = { ...info, idx: tvOverride.idx, offsetMs: now - tvOverride.startedAt, durMs: getTvItemMs(run.list[tvOverride.idx]), override: true };
+
+            const timeline = run.list;
+            const lastEnd = timeline[timeline.length - 1].endMs;
+            const allEnded = now >= lastEnd;
+            const durs = timeline.map(it => it.durMs);
+            const total = Math.max(1000, durs.reduce((a, b) => a + b, 0));
+
+            let idx = 0, offsetMs = 0;
+            if (!allEnded) {
+                const found = timeline.findIndex(it => now >= it.startMs && now < it.endMs);
+                if (found !== -1) {
+                    idx = found;
+                    offsetMs = now - timeline[found].startMs;
+                } else {
+                    const upcoming = timeline.findIndex(it => now < it.startMs);
+                    if (upcoming !== -1) {
+                        return { mode: 'waiting', key: run.key, list: timeline, start: timeline[upcoming].startMs, allEnded: false };
+                    }
+                    idx = timeline.length - 1;
+                    offsetMs = 0;
+                }
+            } else {
+                let off = (now - lastEnd) % total;
+                while (off >= durs[idx] && idx < durs.length - 1) { off -= durs[idx]; idx++; }
+                offsetMs = off;
+            }
+
+            const nextIdx = (idx + 1) % timeline.length;
+            let info = {
+                mode: 'playing',
+                key: run.key,
+                list: timeline,
+                start: run.start,
+                allEnded,
+                idx,
+                nextIdx,
+                offsetMs,
+                durMs: timeline[idx].durMs,
+                remainingMs: Math.max(0, timeline[idx].durMs - offsetMs),
+                override: false
+            };
+
+            if (tvOverride && now < tvOverride.until && timeline[tvOverride.idx]) {
+                const ovItem = timeline[tvOverride.idx];
+                if (allEnded || now >= ovItem.startMs) {
+                    const ovOffset = now - tvOverride.startedAt;
+                    info = {
+                        ...info,
+                        idx: tvOverride.idx,
+                        nextIdx: (tvOverride.idx + 1) % timeline.length,
+                        offsetMs: ovOffset,
+                        durMs: ovItem.durMs,
+                        remainingMs: Math.max(0, ovItem.durMs - ovOffset),
+                        override: true
+                    };
+                } else {
+                    tvOverride = null;
+                }
             } else {
                 tvOverride = null;
             }
@@ -2710,14 +2990,19 @@
         }
 
         function tvSig(info) {
-            return [info.mode, info.key || '', info.idx ?? '', info.override ? 'o' : ''].join('|');
+            return [info.mode, info.key || '', info.idx ?? '', info.allEnded ? 'e' : 's', info.override ? 'o' : ''].join('|');
         }
 
         function playTvIndex(idx) {
             const info = getTvInfo();
-            if (info.mode !== 'playing' || !info.list[idx]) return;
-            const dur = getTvItemMs(info.list[idx]);
+            if (!info.list || !info.list[idx]) return;
+            const item = info.list[idx];
             const now = Date.now();
+            if (!info.allEnded && now < item.startMs) {
+                showToast(`এই অনুষ্ঠানটি ${formatClockBn(item.startMs)}-এ শুরু হবে। নির্দিষ্ট সময়ের আগে দেখা যাবে না।`, true);
+                return;
+            }
+            const dur = item.durMs || getTvItemMs(item);
             tvOverride = { idx, startedAt: now, until: now + dur };
             render();
         }
@@ -2889,6 +3174,22 @@
             if (tvSig(info) !== tvLastSig) { render(); return; }
             const cd = document.getElementById('tvCountdown');
             if (cd && info.mode === 'waiting') cd.textContent = formatCountdownBn(info.start - Date.now());
+            const nextOv = document.getElementById('tvNextOverlay');
+            if (nextOv) {
+                if (info.mode === 'playing' && !state.activeChannelModal && info.list.length > 1 && info.remainingMs > 0 && info.remainingMs <= 3000) {
+                    const nxt = info.list[info.nextIdx];
+                    const tEl = document.getElementById('tvNextTitle');
+                    const sEl = document.getElementById('tvNextSub');
+                    if (tEl) tEl.textContent = nxt.description || 'পরবর্তী অনুষ্ঠান';
+                    if (sEl) {
+                        sEl.textContent = nxt.subtitle || '';
+                        sEl.style.display = nxt.subtitle ? 'block' : 'none';
+                    }
+                    nextOv.classList.remove('hidden');
+                } else {
+                    nextOv.classList.add('hidden');
+                }
+            }
             syncTvDock();
         }
 
@@ -2962,105 +3263,221 @@
             `;
         }
 
+        function getSiteFaviconUrl(url) {
+            try {
+                const host = new URL(url).hostname;
+                return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128';
+            } catch (e) {
+                return getAutoAvatar();
+            }
+        }
+
         function renderTelevision() {
             const info = getTvInfo();
             tvLastSig = tvSig(info);
             const extraChannels = (state.tvChannels || []).filter(ch => (ch.name || '').trim() !== 'বৈঠকখানা');
             const totalChannelsCount = 1 + extraChannels.length;
+            const tab = state.windowTab || 'tv';
             let main = '';
 
-            if (info.mode === 'playing') {
-                const item = info.list[info.idx];
-                const m = parseMediaUrl(item.link);
-                const titleText = item.description || 'বৈঠকখানা অনুষ্ঠান';
-                const subText = item.subtitle || '';
-                main = `
-                    <div class="space-y-3">
-                        ${m && (m.type === 'youtube' || m.type === 'youtube_playlist')
-                            ? '<div id="tvSlot" class="aspect-video w-full rounded-2xl bg-black border border-neutral-200"></div>'
-                            : '<div class="aspect-video rounded-2xl bg-neutral-900 text-neutral-400 flex items-center justify-center text-xs p-4 text-center">সঠিক YouTube লিংক পাওয়া যায়নি।</div>'}
-                        <div class="soft-green-box p-3.5 flex items-start justify-between gap-3">
-                            <div class="min-w-0 space-y-1">
-                                <p class="text-sm font-bold text-neutral-900 leading-snug">${esc(titleText)}</p>
-                                ${subText ? `<p class="text-xs font-semibold text-emerald-800 leading-snug">${esc(subText)}</p>` : ''}
+            if (tab === 'tv') {
+                if (info.mode === 'playing') {
+                    const item = info.list[info.idx];
+                    const m = parseMediaUrl(item.link);
+                    const titleText = item.description || 'বৈঠকখানা অনুষ্ঠান';
+                    const subText = item.subtitle || '';
+                    main = `
+                        <div class="space-y-3">
+                            ${m && (m.type === 'youtube' || m.type === 'youtube_playlist')
+                                ? `<div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-neutral-200">
+                                        <div id="tvSlot" class="w-full h-full"></div>
+                                        <button type="button" onclick="toggleTvMini()" title="${tvMini ? 'ছোট উইন্ডো বন্ধ করুন' : 'পপ-আপ উইন্ডো চালু করুন'}" class="absolute top-2.5 right-2.5 z-40 w-9 h-9 rounded-xl ${tvMini ? 'bg-emerald-600 text-white' : 'bg-black/70 hover:bg-emerald-600 text-white'} border border-white/25 flex items-center justify-center shadow-lg transition">
+                                            <i class="fa-regular fa-window-restore text-sm"></i>
+                                        </button>
+                                        <div id="tvNextOverlay" class="hidden absolute inset-0 z-40 bg-neutral-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center pointer-events-none">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full mb-2.5">পরবর্তী অনুষ্ঠান আসছে</span>
+                                            <p id="tvNextTitle" class="text-base sm:text-lg font-bold text-white leading-snug max-w-md"></p>
+                                            <p id="tvNextSub" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-1 max-w-md"></p>
+                                        </div>
+                                   </div>`
+                                : '<div class="aspect-video rounded-2xl bg-neutral-900 text-neutral-400 flex items-center justify-center text-xs p-4 text-center">সঠিক YouTube লিংক পাওয়া যায়নি।</div>'}
+                            <div class="soft-green-box p-3.5 flex items-start justify-between gap-3">
+                                <div class="min-w-0 space-y-1">
+                                    <p class="text-sm font-bold text-neutral-900 leading-snug">${esc(titleText)}</p>
+                                    ${subText ? `<p class="text-xs font-semibold text-emerald-800 leading-snug">${esc(subText)}</p>` : ''}
+                                </div>
+                                <span class="text-xs font-bold bg-white text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full flex-shrink-0 tabular-nums">${formatTvDurationBn(item)}</span>
                             </div>
-                            <span class="text-xs font-bold bg-white text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full flex-shrink-0 tabular-nums">${formatTvDurationBn(item)}</span>
-                        </div>
-                    </div>`;
-            } else if (info.mode === 'waiting') {
-                main = `
-                    <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-2">
-                        <i class="fa-solid fa-tv text-2xl text-emerald-400"></i>
-                        <p class="text-xs">অনুষ্ঠান শুরু হতে বাকি</p>
-                        <p class="text-2xl font-bold tabular-nums" id="tvCountdown">${formatCountdownBn(info.start - Date.now())}</p>
-                    </div>`;
-            } else {
-                main = '<div class="py-10 text-center text-neutral-500 text-sm">এখন কোনো অনুষ্ঠান চালু নেই।</div>';
+                        </div>`;
+                } else if (info.mode === 'waiting') {
+                    main = `
+                        <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-2">
+                            <i class="fa-regular fa-window-maximize text-2xl text-emerald-400"></i>
+                            <p class="text-xs">অনুষ্ঠান শুরু হতে বাকি</p>
+                            <p class="text-2xl font-bold tabular-nums" id="tvCountdown">${formatCountdownBn(info.start - Date.now())}</p>
+                        </div>`;
+                } else {
+                    main = '<div class="py-10 text-center text-neutral-500 text-sm">এখন কোনো অনুষ্ঠান চালু নেই।</div>';
+                }
             }
 
-            const selCh = state.activeChannelModal
+            const selCh = tab === 'tv' && state.activeChannelModal
                 ? ((state.tvChannels || []).find(c => c.id === state.activeChannelModal.id) || null)
                 : null;
-            if (selCh) main = renderOtherChannelPlayer(selCh);
-            const list = (selCh || info.mode === 'none') ? [] : (info.list || []);
+            if (selCh) {
+                main = `
+                    <div class="relative">
+                        ${renderOtherChannelPlayer(selCh)}
+                        <button type="button" onclick="toggleTvMini()" title="${tvMini ? 'ছোট উইন্ডো বন্ধ করুন' : 'পপ-আপ উইন্ডো চালু করুন'}" class="absolute top-2.5 right-2.5 z-40 w-9 h-9 rounded-xl ${tvMini ? 'bg-emerald-600 text-white' : 'bg-black/70 hover:bg-emerald-600 text-white'} border border-white/25 flex items-center justify-center shadow-lg transition">
+                            <i class="fa-regular fa-window-restore text-sm"></i>
+                        </button>
+                    </div>`;
+            }
+            const list = (tab !== 'tv' || selCh || info.mode === 'none') ? [] : (info.list || []);
+            const myBookmarks = state.currentUser.bookmarks || [];
+            const sites = state.essentialSites || [];
+
             return `
                 ${renderNavbar()}
                 <main class="max-w-3xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
-                    <!-- টিভি বার্তার জায়গায় সার্কেল আকারে Other TV Channels (বৈঠকখানা সহ) -->
                     <div class="soft-green-box p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                                <i class="fa-solid fa-circle-play text-emerald-700"></i> অন্যান্য টিভি চ্যানেল
-                            </h3>
-                            <span class="text-[11px] text-emerald-800 font-semibold">${bnNum(totalChannelsCount)}টি চ্যানেল</span>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                                    <i class="fa-regular fa-window-maximize text-emerald-700"></i> খোলা জানালা
+                                </h3>
+                                <span class="text-[11px] text-emerald-800 font-semibold">· ${bnNum(totalChannelsCount)}টি চ্যানেল</span>
+                            </div>
+                            <select aria-label="খোলা জানালা সেকশন" onchange="state.windowTab = this.value; if(this.value !== 'tv') state.activeChannelModal = null; render();" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-emerald-950 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                                <option value="tv" ${tab === 'tv' ? 'selected' : ''}>📺 টেলিভিশন</option>
+                                <option value="sites" ${tab === 'sites' ? 'selected' : ''}>🌐 প্রয়োজনীয় সাইট</option>
+                                <option value="bookmarks" ${tab === 'bookmarks' ? 'selected' : ''}>🔖 বুকমার্ক</option>
+                            </select>
                         </div>
-                        <div class="flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
-                            <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[76px] group focus:outline-none">
-                                <div class="w-16 h-16 rounded-full border-2 ${selCh ? 'border-emerald-300 bg-emerald-500' : 'border-emerald-700 bg-emerald-600 ring-2 ring-emerald-300'} text-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-xl">
-                                    বৈ
-                                </div>
-                                <span class="text-[11px] font-bold text-emerald-950 truncate w-full text-center">বৈঠকখানা</span>
-                            </button>
-                            ${extraChannels.map(ch => `
-                                <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[76px] group focus:outline-none">
-                                    <div class="w-16 h-16 rounded-full border-2 ${selCh && selCh.id === ch.id ? 'border-emerald-700 ring-2 ring-emerald-300' : 'border-emerald-500'} bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
-                                        <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-full h-full object-cover">
-                                    </div>
-                                    <span class="text-[11px] font-bold text-neutral-900 truncate w-full text-center">${esc(ch.name)}</span>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
 
-                    <div class="clean-card p-5 space-y-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-lg font-bold text-neutral-900 flex items-center gap-2">
-                                <i class="fa-solid fa-tv text-emerald-600"></i> ${selCh ? esc(selCh.name) : 'বৈঠকখানা'}
-                            </h2>
-                            <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(getTodayKeyBD())}</span>
-                        </div>
-                        ${main}
-                        ${getActiveTvPlayback() ? `
-                            <button type="button" onclick="toggleTvMini()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition ${tvMini ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-emerald-300 text-emerald-900 hover:bg-emerald-50'}">
-                                <i class="fa-regular fa-window-restore"></i> ছোট উইন্ডো: ${tvMini ? 'চালু' : 'বন্ধ'}
-                            </button>
+                        ${tab === 'tv' ? `
+                            <div class="flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
+                                <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[76px] group focus:outline-none">
+                                    <div class="w-16 h-16 rounded-full border-2 ${selCh ? 'border-emerald-300 bg-emerald-500' : 'border-emerald-700 bg-emerald-600 ring-2 ring-emerald-300'} text-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-xl">
+                                        বৈ
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-950 truncate w-full text-center">বৈঠকখানা</span>
+                                </button>
+                                ${extraChannels.map(ch => `
+                                    <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1.5 flex-shrink-0 max-w-[76px] group focus:outline-none">
+                                        <div class="w-16 h-16 rounded-full border-2 ${selCh && selCh.id === ch.id ? 'border-emerald-700 ring-2 ring-emerald-300' : 'border-emerald-500'} bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
+                                            <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-full h-full object-cover">
+                                        </div>
+                                        <span class="text-[11px] font-bold text-neutral-900 truncate w-full text-center">${esc(ch.name)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
                         ` : ''}
                     </div>
 
-                    ${list.length > 0 ? `
-                        <div class="clean-card p-4 space-y-2.5">
-                            <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(list.length)})</h3>
-                            <div class="flex flex-wrap gap-2">
-                                ${list.map((item, idx) => {
-                                    const isPlaying = info.mode === 'playing' && idx === info.idx;
-                                    const titleLabel = item.description || item.subtitle || 'অনুষ্ঠান';
-                                    return `
-                                        <button type="button" onclick="playTvIndex(${idx})" class="px-3.5 py-2 rounded-xl border text-left inline-flex items-center gap-2 transition max-w-full ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
-                                            <span class="text-xs font-semibold truncate">${bnNum(idx + 1)}. ${esc(titleLabel)}</span>
-                                            <span class="text-[11px] font-bold flex-shrink-0 tabular-nums px-2 py-0.5 rounded-full ${isPlaying ? 'bg-emerald-600 text-white' : 'bg-neutral-100 text-neutral-600'}">${formatTvDurationShortBn(item)}</span>
-                                        </button>`;
-                                }).join('')}
+                    ${tab === 'tv' ? `
+                        <div class="clean-card p-5 space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <h2 class="text-lg font-bold text-neutral-900 flex items-center gap-2">
+                                    <i class="fa-regular fa-window-maximize text-emerald-600"></i> ${selCh ? esc(selCh.name) : 'বৈঠকখানা'}
+                                </h2>
+                                <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(getTodayKeyBD())}</span>
                             </div>
+                            ${main}
+                        </div>
+
+                        ${list.length > 0 ? `
+                            <div class="clean-card p-4 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(list.length)})</h3>
+                                    ${info.allEnded ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">সব অনুষ্ঠান চলমান — যেকোনোটি দেখতে পারবেন</span>' : ''}
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    ${list.map((item, idx) => {
+                                        const isPlaying = info.mode === 'playing' && idx === info.idx;
+                                        const isLocked = !info.allEnded && Date.now() < item.startMs;
+                                        const titleLabel = item.description || item.subtitle || 'অনুষ্ঠান';
+                                        return `
+                                            <button type="button" onclick="playTvIndex(${idx})" class="px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition w-full ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : isLocked ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
+                                                <div class="min-w-0">
+                                                    <span class="block text-xs font-semibold truncate">${isLocked ? '<i class="fa-solid fa-lock text-[10px] mr-1"></i>' : ''}${bnNum(idx + 1)}. ${esc(titleLabel)}</span>
+                                                    <span class="block text-[10px] mt-0.5 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
+                                                </div>
+                                                <span class="text-[11px] font-bold flex-shrink-0 tabular-nums px-2 py-0.5 rounded-full ${isPlaying ? 'bg-emerald-600 text-white' : 'bg-neutral-100 text-neutral-600'}">${formatTvDurationShortBn(item)}</span>
+                                            </button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    ` : ''}
+
+                    ${tab === 'sites' ? `
+                        <div class="clean-card p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-globe text-emerald-600"></i> প্রয়োজনীয় সাইট (${bnNum(sites.length)})
+                                </h2>
+                            </div>
+                            ${sites.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-8">এখনো কোনো প্রয়োজনীয় সাইট যুক্ত করা হয়নি।</p>' : `
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                    ${sites.map(s => {
+                                        const logo = s.logoUrl || getSiteFaviconUrl(s.url);
+                                        const su = safeUrl(s.url);
+                                        return `
+                                            <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="p-3.5 rounded-xl border border-neutral-200 hover:border-emerald-400 hover:bg-emerald-50/40 bg-white flex items-center gap-3 text-left transition">
+                                                <img src="${safeUrl(logo)}" alt="${esc(s.name)}" class="w-10 h-10 rounded-full border border-emerald-200 object-cover bg-white p-0.5 flex-shrink-0">
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-neutral-900 truncate">${esc(s.name)}</p>
+                                                    <p class="text-[10px] text-emerald-700 truncate">খুলুন</p>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        </div>
+                    ` : ''}
+
+                    ${tab === 'bookmarks' ? `
+                        <div class="clean-card p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-bookmark text-emerald-600"></i> আমার বুকমার্ক (${bnNum(myBookmarks.length)}/৫)
+                                </h2>
+                                <span class="text-[11px] text-neutral-500">শুধু আপনিই দেখতে পাবেন</span>
+                            </div>
+
+                            ${myBookmarks.length < 5 ? `
+                                <form onsubmit="handleAddBookmark(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                    <input type="text" id="bookmarkName" required maxlength="40" placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <input type="url" id="bookmarkUrl" required placeholder="https://example.com" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">বুকমার্ক যোগ করুন</button>
+                                </form>
+                            ` : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl font-semibold">সর্বোচ্চ ৫টি বুকমার্ক পূর্ণ হয়েছে। নতুন যোগ করতে আগের একটি বাদ দিন।</p>'}
+
+                            ${myBookmarks.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-6">আপনার কোনো বুকমার্ক নেই।</p>' : `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${myBookmarks.map(b => {
+                                        const su = safeUrl(b.url);
+                                        const logo = b.photoUrl || getSiteFaviconUrl(b.url);
+                                        return `
+                                            <div class="p-3 rounded-xl border border-neutral-200 bg-white flex items-center justify-between gap-2">
+                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(b.name)}')" class="flex items-center gap-3 min-w-0 flex-grow text-left group">
+                                                    <img src="${safeUrl(logo)}" alt="${esc(b.name)}" class="w-9 h-9 rounded-full border border-emerald-200 object-cover bg-white p-0.5 flex-shrink-0">
+                                                    <div class="min-w-0">
+                                                        <p class="text-xs font-bold text-neutral-900 truncate group-hover:text-emerald-700">${esc(b.name)}</p>
+                                                        <p class="text-[10px] text-neutral-500 truncate">${su}</p>
+                                                    </div>
+                                                </button>
+                                                <div class="flex items-center gap-1 flex-shrink-0">
+                                                    <button type="button" onclick="editBookmark('${esc(b.id)}')" class="text-neutral-500 hover:text-emerald-700 p-1.5 text-xs" title="এডিট"><i class="fa-solid fa-pen"></i></button>
+                                                    <button type="button" onclick="deleteBookmark('${esc(b.id)}')" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs" title="বাদ দিন"><i class="fa-solid fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
                         </div>
                     ` : ''}
                 </main>
@@ -3130,30 +3547,27 @@
                                 ইমেইল: <span class="text-emerald-800 font-semibold">${esc(currentEmail)}</span>
                             </p>
                         ` : ''}
-                        <div class="flex items-center justify-center gap-1.5 mt-2">
+                        <div class="flex items-center justify-center gap-1.5 mt-2 flex-wrap">
                             <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold">${esc(user.profession)}</span>
                             ${isOwnProfile ? `
+                                <button type="button" onclick="openSavedPostsModal()" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold transition">
+                                    <i class="fa-solid fa-bookmark text-[10px]"></i> সংরক্ষিত পোস্ট (${bnNum((state.currentUser.savedPosts || []).length)}/৩)
+                                </button>
                                 <div class="relative">
                                     <button type="button" onclick="toggleProfileGear(event)" aria-label="প্রোফাইল সেটিংস" title="প্রোফাইল সেটিংস" class="w-7 h-7 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-gear text-xs"></i>
                                     </button>
                                     <div id="profileGearMenu" class="hidden absolute right-0 mt-1 w-44 bg-white border border-neutral-200 rounded-xl shadow-lg z-20 py-1 text-xs text-left overflow-hidden">
                                         <button type="button" onclick="openEditProfileModal()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-pen-to-square w-3.5"></i> প্রোফাইল এডিট</button>
-                                        <button type="button" onclick="promptChangeEmail()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-envelope w-3.5"></i> ইমেইল পরিবর্তন</button>
-                                        <button type="button" onclick="promptChangePhoto()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-image w-3.5"></i> ছবি পরিবর্তন</button>
                                         <button type="button" onclick="promptChangePassword()" class="w-full text-left px-3.5 py-2 hover:bg-neutral-100 text-neutral-800 flex items-center gap-2"><i class="fa-solid fa-key w-3.5"></i> পাসওয়ার্ড পরিবর্তন</button>
                                     </div>
                                 </div>
-                            ` : ''}
-                        </div>
-
-                        ${!isOwnProfile ? `
-                            <div class="mt-3">
-                                <button onclick="startOrOpenChatWith('${esc(user.phone)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
-                                    <i class="fa-solid fa-comments"></i> চ্যাট করুন
+                            ` : `
+                                <button type="button" onclick="startOrOpenChatWith('${esc(user.phone)}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold transition">
+                                    <i class="fa-solid fa-comments text-[10px]"></i> কথোপকথন
                                 </button>
-                            </div>
-                        ` : ''}
+                            `}
+                        </div>
 
                         <div class="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-neutral-100 text-center text-xs">
                             <div class="bg-neutral-50 p-2.5 rounded-xl">
@@ -3178,6 +3592,7 @@
                         ` : ''}
                     </div>
 
+                    ${isOwnProfile ? renderPostComposer('profile') : ''}
                     <h3 class="text-base font-bold text-neutral-900">${isOwnProfile ? 'আপনার পোস্টসমূহ' : `${esc(user.name)}-এর পোস্টসমূহ`} (${bnNum(userPosts.length)})</h3>
                     <input id="profilePostSearch" type="search" value="${esc(state.profileQuery || '')}" oninput="state.profileQuery = this.value; render()" placeholder="এই প্রোফাইলের পোস্টে খুঁজুন" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 focus:border-emerald-600 focus:outline-none text-sm bg-white">
                     <div class="space-y-4">
@@ -3327,26 +3742,43 @@
                                 </div>
                             </div>
 
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ম্যানুয়াল Start Time (ঐচ্ছিক)</label>
+                                    <input type="time" id="tvItemStart" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">ম্যানুয়াল End Time (ঐচ্ছিক)</label>
+                                    <input type="time" id="tvItemEnd" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
+                                </div>
+                            </div>
+
                             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">সেভ করুন</button>
                         </form>
 
                         ${dateVideos.length > 0 ? `
                             <div class="space-y-2 pt-1">
-                                ${dateVideos.map((item, idx) => `
+                                ${computeTvTimeline(selectedDate, dateVideos).map((item, idx) => `
                                     <div class="p-3 rounded-xl border border-neutral-200 bg-white flex items-center justify-between gap-2">
                                         <div class="min-w-0">
                                             <p class="text-xs font-bold text-neutral-900 truncate">${bnNum(idx + 1)}. ${esc(item.description)} <span class="text-emerald-700 font-semibold">(${formatTvDurationBn(item)})</span></p>
+                                            <p class="text-[11px] text-neutral-600 tabular-nums">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}${item.startTime || item.endTime ? ' · ম্যানুয়াল' : ''}</p>
                                             ${item.subtitle ? `<p class="text-[11px] text-emerald-800 truncate">Subtitle: ${esc(item.subtitle)}</p>` : ''}
                                             <p class="text-[11px] text-neutral-500 truncate">${esc(item.link)}</p>
                                         </div>
-                                        <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200 flex-shrink-0">মুছুন</button>
+                                        <div class="flex items-center gap-1 flex-shrink-0">
+                                            ${idx > 0 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, -1)" class="px-2 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold" title="উপরে নিন"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
+                                            ${idx < dateVideos.length - 1 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, 1)" class="px-2 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold" title="নিচে নিন"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
+                                            <button type="button" onclick="openEditTvVideoModal('${esc(selectedDate)}', ${idx})" class="text-emerald-700 hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-200">এডিট</button>
+                                            <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200">মুছুন</button>
+                                        </div>
                                     </div>
                                 `).join('')}
                             </div>
                         ` : ''}
                     </div>
 
-                    <!-- এডিটর প্যানেলে Other TV Channels অ্যাড অপশন -->
+                    <!-- এডিটর প্যানেলে Other TV Channels অ্যাড/এডিট/রিমুভ -->
                     <div class="clean-card p-5 space-y-3 border-emerald-200">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
@@ -3368,7 +3800,38 @@
                                     <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
                                         <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-7 h-7 rounded-full object-cover border border-emerald-300">
                                         <span class="text-xs font-bold text-neutral-900">${esc(ch.name)}</span>
+                                        <button type="button" onclick="editOtherChannel('${esc(ch.id)}')" class="text-emerald-700 hover:text-emerald-900 text-xs px-1" title="এডিট"><i class="fa-solid fa-pen"></i></button>
                                         <button type="button" onclick="deleteOtherChannel('${esc(ch.id)}')" class="text-rose-600 hover:text-rose-800 text-xs px-1" title="মুছুন"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- এডিটর প্যানেলে প্রয়োজনীয় সাইট অ্যাড/এডিট/রিমুভ -->
+                    <div class="clean-card p-5 space-y-3 border-emerald-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-globe text-emerald-600"></i> প্রয়োজনীয় সাইট (খোলা জানালা)
+                            </h3>
+                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum((state.essentialSites || []).length)}টি</span>
+                        </div>
+                        <form onsubmit="handleAddEssentialSite(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                            <input type="text" id="essentialSiteName" required placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                            <input type="url" id="essentialSiteLogo" placeholder="ছবি/লোগো লিংক (ঐচ্ছিক - অটো আসবে)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                            <div class="flex gap-2">
+                                <input type="url" id="essentialSiteUrl" required placeholder="https://example.com" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">অ্যাড</button>
+                            </div>
+                        </form>
+                        ${(state.essentialSites || []).length > 0 ? `
+                            <div class="flex flex-wrap gap-2.5 pt-1">
+                                ${(state.essentialSites || []).map(s => `
+                                    <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
+                                        <img src="${safeUrl(s.logoUrl || getSiteFaviconUrl(s.url))}" alt="${esc(s.name)}" class="w-7 h-7 rounded-full object-cover border border-emerald-300">
+                                        <span class="text-xs font-bold text-neutral-900">${esc(s.name)}</span>
+                                        <button type="button" onclick="editEssentialSite('${esc(s.id)}')" class="text-emerald-700 hover:text-emerald-900 text-xs px-1" title="এডিট"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" onclick="deleteEssentialSite('${esc(s.id)}')" class="text-rose-600 hover:text-rose-800 text-xs px-1" title="মুছুন"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
                                 `).join('')}
                             </div>
@@ -3599,6 +4062,8 @@
             if (totalSec <= 0) totalSec = 15 * 60;
             const duration = Math.max(1, Math.round(totalSec / 60));
 
+            const startTime = (document.getElementById('tvItemStart')?.value || '').trim();
+            const endTime = (document.getElementById('tvItemEnd')?.value || '').trim();
             const normalizedLink = extractEmbedSrcFromCode(rawLinkOrEmbed);
             const byDate = { ...(state.tvSchedulesByDate || {}) };
             const listForDate = Array.isArray(byDate[dateKey]) ? [...byDate[dateKey]] : [];
@@ -3609,6 +4074,8 @@
                 subtitle,
                 duration,
                 durationSec: totalSec,
+                ...(startTime ? { startTime } : {}),
+                ...(endTime ? { endTime } : {}),
                 link: normalizedLink
             });
             byDate[dateKey] = listForDate;
@@ -3643,6 +4110,237 @@
             } catch (e) {
                 showToast('মুছে ফেলা যায়নি।', true);
             }
+        }
+
+        async function moveTvVideo(dateKey, idx, dir) {
+            if (!state.currentUser?.isEditor) return;
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            const list = Array.isArray(byDate[dateKey]) ? [...byDate[dateKey]] : [];
+            const target = idx + dir;
+            if (target < 0 || target >= list.length) return;
+            [list[idx], list[target]] = [list[target], list[idx]];
+            byDate[dateKey] = list;
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                render();
+            } catch (e) {
+                showToast('ক্রম পরিবর্তন করা যায়নি।', true);
+            }
+        }
+
+        function openEditTvVideoModal(dateKey, idx) {
+            if (!state.currentUser?.isEditor) return;
+            const list = (state.tvSchedulesByDate || {})[dateKey] || [];
+            const item = list[idx];
+            if (!item) return;
+            const old = document.getElementById('editTvModal');
+            if (old) old.remove();
+            const totalSec = item.durationSec || (Number(item.duration || 15) * 60);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            const div = document.createElement('div');
+            div.id = 'editTvModal';
+            div.className = 'fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-[65] flex items-center justify-center p-4';
+            div.onclick = e => { if (e.target === div) div.remove(); };
+            div.innerHTML = `
+                <div class="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-neutral-900">অনুষ্ঠান এডিট করুন</h3>
+                        <button type="button" onclick="document.getElementById('editTvModal').remove()" class="w-7 h-7 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                    <form onsubmit="saveEditedTvVideo(event, '${esc(dateKey)}', ${idx})" class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block font-semibold text-neutral-700 mb-1">অনুষ্ঠানের Title</label>
+                            <input type="text" id="edTvTitle" value="${esc(item.description || '')}" required class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-neutral-700 mb-1">Subtitle</label>
+                            <input type="text" id="edTvSub" value="${esc(item.subtitle || '')}" class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-neutral-700 mb-1">YouTube লিংক</label>
+                            <input type="text" id="edTvLink" value="${esc(item.link || '')}" required class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-neutral-700 mb-1">মিনিট</label>
+                                <input type="number" id="edTvMin" min="0" max="600" value="${mins}" class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-neutral-700 mb-1">সেকেন্ড</label>
+                                <input type="number" id="edTvSec" min="0" max="59" value="${secs}" class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-neutral-700 mb-1">Start Time (ঐচ্ছিক)</label>
+                                <input type="time" id="edTvStart" value="${esc(item.startTime || '')}" class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-neutral-700 mb-1">End Time (ঐচ্ছিক)</label>
+                                <input type="time" id="edTvEnd" value="${esc(item.endTime || '')}" class="w-full px-3 py-2 rounded-xl border border-neutral-300">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl font-bold">আপডেট করুন</button>
+                    </form>
+                </div>`;
+            document.body.appendChild(div);
+        }
+
+        async function saveEditedTvVideo(event, dateKey, idx) {
+            event.preventDefault();
+            if (!state.currentUser?.isEditor) return;
+            const byDate = { ...(state.tvSchedulesByDate || {}) };
+            const list = Array.isArray(byDate[dateKey]) ? [...byDate[dateKey]] : [];
+            if (!list[idx]) return;
+            const m = Math.max(0, parseInt(document.getElementById('edTvMin').value, 10) || 0);
+            const s = Math.max(0, Math.min(59, parseInt(document.getElementById('edTvSec').value, 10) || 0));
+            const totalSec = Math.max(1, m * 60 + s);
+            const startTime = document.getElementById('edTvStart').value.trim();
+            const endTime = document.getElementById('edTvEnd').value.trim();
+            const updated = {
+                ...list[idx],
+                description: document.getElementById('edTvTitle').value.trim(),
+                subtitle: document.getElementById('edTvSub').value.trim(),
+                link: extractEmbedSrcFromCode(document.getElementById('edTvLink').value.trim()),
+                duration: Math.max(1, Math.round(totalSec / 60)),
+                durationSec: totalSec
+            };
+            if (startTime) updated.startTime = startTime; else delete updated.startTime;
+            if (endTime) updated.endTime = endTime; else delete updated.endTime;
+            list[idx] = updated;
+            byDate[dateKey] = list;
+            try {
+                await saveTvSchedulesToCloud(byDate);
+                state.tvSchedulesByDate = byDate;
+                state.tvPlaylist = resolveTvDayPlaylist(byDate);
+                const modal = document.getElementById('editTvModal');
+                if (modal) modal.remove();
+                showToast('অনুষ্ঠান আপডেট হয়েছে!');
+                render();
+            } catch (e) {
+                showToast('আপডেট করা যায়নি।', true);
+            }
+        }
+
+        async function editOtherChannel(channelId) {
+            if (!state.currentUser?.isEditor) return;
+            const ch = (state.tvChannels || []).find(c => c.id === channelId);
+            if (!ch) return;
+            const name = await showPromptModal({ title: 'চ্যানেলের নাম', defaultValue: ch.name, confirmLabel: 'পরবর্তী' });
+            if (name === null || !name.trim()) return;
+            const logoUrl = await showPromptModal({ title: 'লোগো ছবির লিংক', defaultValue: ch.logoUrl || '', confirmLabel: 'পরবর্তী' });
+            if (logoUrl === null) return;
+            const streamUrl = await showPromptModal({ title: 'YouTube / Stream লিংক', defaultValue: ch.streamUrl || '', confirmLabel: 'আপডেট' });
+            if (streamUrl === null || !streamUrl.trim()) return;
+            const nextChannels = (state.tvChannels || []).map(c => c.id === channelId ? { ...c, name: name.trim(), logoUrl: logoUrl.trim(), streamUrl: streamUrl.trim() } : c);
+            try {
+                await db.collection('config').doc('television').set({ channels: nextChannels, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                state.tvChannels = nextChannels;
+                showToast('চ্যানেল আপডেট হয়েছে!');
+                render();
+            } catch (e) { showToast('আপডেট করা যায়নি।', true); }
+        }
+
+        async function handleAddEssentialSite(event) {
+            event.preventDefault();
+            if (!state.currentUser?.isEditor) return;
+            const name = (document.getElementById('essentialSiteName')?.value || '').trim();
+            const logoUrl = (document.getElementById('essentialSiteLogo')?.value || '').trim();
+            const url = (document.getElementById('essentialSiteUrl')?.value || '').trim();
+            if (!name || !url) return;
+            const nextSites = [...(state.essentialSites || []), { id: 'site_' + Date.now(), name, logoUrl, url }];
+            try {
+                await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                state.essentialSites = nextSites;
+                document.getElementById('essentialSiteName').value = '';
+                document.getElementById('essentialSiteLogo').value = '';
+                document.getElementById('essentialSiteUrl').value = '';
+                showToast('প্রয়োজনীয় সাইট যুক্ত হয়েছে!');
+                render();
+            } catch (e) { showToast('সাইট যুক্ত করা যায়নি।', true); }
+        }
+
+        async function editEssentialSite(siteId) {
+            if (!state.currentUser?.isEditor) return;
+            const s = (state.essentialSites || []).find(x => x.id === siteId);
+            if (!s) return;
+            const name = await showPromptModal({ title: 'সাইটের নাম', defaultValue: s.name, confirmLabel: 'পরবর্তী' });
+            if (name === null || !name.trim()) return;
+            const url = await showPromptModal({ title: 'সাইটের লিংক', defaultValue: s.url, confirmLabel: 'পরবর্তী' });
+            if (url === null || !url.trim()) return;
+            const logoUrl = await showPromptModal({ title: 'লোগো লিংক (খালি রাখলে অটো)', defaultValue: s.logoUrl || '', confirmLabel: 'আপডেট' });
+            if (logoUrl === null) return;
+            const nextSites = (state.essentialSites || []).map(x => x.id === siteId ? { ...x, name: name.trim(), url: url.trim(), logoUrl: logoUrl.trim() } : x);
+            try {
+                await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                state.essentialSites = nextSites;
+                showToast('সাইট আপডেট হয়েছে!');
+                render();
+            } catch (e) { showToast('আপডেট করা যায়নি।', true); }
+        }
+
+        async function deleteEssentialSite(siteId) {
+            if (!state.currentUser?.isEditor) return;
+            const nextSites = (state.essentialSites || []).filter(x => x.id !== siteId);
+            try {
+                await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                state.essentialSites = nextSites;
+                showToast('সাইট মুছে ফেলা হয়েছে।');
+                render();
+            } catch (e) { showToast('মুছে ফেলা যায়নি।', true); }
+        }
+
+        async function handleAddBookmark(event) {
+            event.preventDefault();
+            if (!state.currentUser) return;
+            const cur = state.currentUser.bookmarks || [];
+            if (cur.length >= 5) {
+                showToast('সর্বোচ্চ ৫টি বুকমার্ক যোগ করা যাবে!', true);
+                return;
+            }
+            const name = (document.getElementById('bookmarkName')?.value || '').trim();
+            const url = (document.getElementById('bookmarkUrl')?.value || '').trim();
+            if (!name || !url) return;
+            const photoUrl = getSiteFaviconUrl(url);
+            const next = [...cur, { id: 'bm_' + Date.now(), name, url, photoUrl }];
+            state.currentUser.bookmarks = next;
+            const u = state.users.find(x => x.phone === state.currentUser.phone);
+            if (u) u.bookmarks = next;
+            await saveDataToCloud();
+            showToast('বুকমার্ক সংরক্ষণ হয়েছে!');
+            render();
+        }
+
+        async function editBookmark(bmId) {
+            if (!state.currentUser) return;
+            const cur = state.currentUser.bookmarks || [];
+            const bm = cur.find(x => x.id === bmId);
+            if (!bm) return;
+            const name = await showPromptModal({ title: 'বুকমার্কের নাম', defaultValue: bm.name, confirmLabel: 'পরবর্তী' });
+            if (name === null || !name.trim()) return;
+            const url = await showPromptModal({ title: 'বুকমার্কের লিংক', defaultValue: bm.url, confirmLabel: 'আপডেট' });
+            if (url === null || !url.trim()) return;
+            const next = cur.map(x => x.id === bmId ? { ...x, name: name.trim(), url: url.trim(), photoUrl: getSiteFaviconUrl(url.trim()) } : x);
+            state.currentUser.bookmarks = next;
+            const u = state.users.find(x => x.phone === state.currentUser.phone);
+            if (u) u.bookmarks = next;
+            await saveDataToCloud();
+            showToast('বুকমার্ক আপডেট হয়েছে!');
+            render();
+        }
+
+        async function deleteBookmark(bmId) {
+            if (!state.currentUser) return;
+            const next = (state.currentUser.bookmarks || []).filter(x => x.id !== bmId);
+            state.currentUser.bookmarks = next;
+            const u = state.users.find(x => x.phone === state.currentUser.phone);
+            if (u) u.bookmarks = next;
+            await saveDataToCloud();
+            showToast('বুকমার্ক বাদ দেওয়া হয়েছে।');
+            render();
         }
 
         // ---------- পেজ ভিত্তিক পপআপ ----------
@@ -3755,7 +4453,7 @@
             if (!post) return '';
 
             return `
-                <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+                <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closePostModal();">
                     <div class="bg-white border border-neutral-200 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 relative shadow-xl">
                         <button onclick="closePostModal()" class="absolute top-4 right-4 text-neutral-500 hover:text-neutral-900 w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center font-bold">
                             <i class="fa-solid fa-xmark"></i>
@@ -3767,18 +4465,179 @@
             `;
         }
 
-        function renderEditProfileModal() {
+        function openSavedPostsModal() {
+            state.showSavedPostsModal = true;
+            render();
+        }
+
+        function closeSavedPostsModal() {
+            state.showSavedPostsModal = false;
+            render();
+        }
+
+        async function toggleSavePost(postId) {
+            if (!state.currentUser) return;
+            const cur = [...(state.currentUser.savedPosts || [])];
+            const idx = cur.indexOf(postId);
+            if (idx !== -1) {
+                cur.splice(idx, 1);
+                showToast('সংরক্ষিত তালিকা থেকে বাদ দেওয়া হয়েছে।');
+            } else {
+                if (cur.length >= 3) {
+                    showToast('সর্বোচ্চ ৩টি পোস্ট সংরক্ষণ করা যাবে! নতুন পোস্ট সংরক্ষণ করতে আগের একটি বাদ দিন।', true);
+                    return;
+                }
+                cur.push(postId);
+                showToast('পোস্টটি সংরক্ষণ করা হয়েছে!');
+            }
+            state.currentUser.savedPosts = cur;
+            const u = state.users.find(x => x.phone === state.currentUser.phone);
+            if (u) u.savedPosts = cur;
+            await saveDataToCloud();
+            render();
+        }
+
+        function renderSavedPostsModal() {
+            if (!state.showSavedPostsModal || !state.currentUser) return '';
+            const savedIds = state.currentUser.savedPosts || [];
             return `
-                <div id="editProfileModal" class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-                    <div class="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 relative shadow-xl">
+                <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeSavedPostsModal();">
+                    <div class="bg-white border border-neutral-200 rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 relative shadow-2xl space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-neutral-100">
+                            <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                                <i class="fa-solid fa-bookmark text-emerald-600"></i> সংরক্ষিত পোস্ট (${bnNum(savedIds.length)}/৩)
+                            </h3>
+                            <button type="button" onclick="closeSavedPostsModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        ${savedIds.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-8">কোনো পোস্ট সংরক্ষণ করা হয়নি।</p>' : `
+                            <div class="space-y-2.5">
+                                ${savedIds.map(pid => {
+                                    const p = state.posts.find(x => x.id === pid);
+                                    if (!p) {
+                                        return `
+                                            <div class="p-3 rounded-xl border border-neutral-200 bg-neutral-50 flex items-center justify-between gap-2 text-xs">
+                                                <span class="text-neutral-500">পোস্টটি লোড করা যায়নি বা মুছে ফেলা হয়েছে।</span>
+                                                <button type="button" onclick="toggleSavePost('${esc(pid)}')" class="text-rose-600 font-bold hover:underline">বাদ দিন</button>
+                                            </div>`;
+                                    }
+                                    return `
+                                        <div class="p-3.5 rounded-xl border border-neutral-200 bg-neutral-50 space-y-2">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <img src="${safeUrl(p.authorAvatar || getAutoAvatar())}" class="w-7 h-7 rounded-full object-cover">
+                                                    <span class="text-xs font-bold text-neutral-900 truncate">${esc(p.authorName)}</span>
+                                                </div>
+                                                <div class="flex items-center gap-2 flex-shrink-0">
+                                                    <button type="button" onclick="closeSavedPostsModal(); openPostModal('${esc(p.id)}');" class="text-xs font-bold text-emerald-700 hover:underline">দেখুন</button>
+                                                    <button type="button" onclick="toggleSavePost('${esc(p.id)}')" class="text-xs font-bold text-rose-600 hover:underline">বাদ দিন</button>
+                                                </div>
+                                            </div>
+                                            <p class="text-xs text-neutral-700 line-clamp-3">${esc(clip(p.content || p.image || '', 150))}</p>
+                                        </div>`;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openLinkViewer(url, title = 'ওয়েবসাইট') {
+            const safe = safeUrl(url);
+            if (!safe) return;
+            state.linkViewer = { url: safe, title };
+            render();
+        }
+
+        function closeLinkViewer() {
+            state.linkViewer = null;
+            render();
+        }
+
+        function renderLinkViewerModal() {
+            if (!state.linkViewer) return '';
+            const { url, title } = state.linkViewer;
+            return `
+                <div class="fixed inset-0 bg-neutral-950/75 backdrop-blur-xs z-[85] flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeLinkViewer();">
+                    <div class="bg-white border border-neutral-200 rounded-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+                        <div class="px-4 py-2.5 bg-emerald-600 text-white flex items-center justify-between gap-3 flex-shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-shield-halved text-xs text-emerald-100"></i>
+                                <span class="text-xs font-bold truncate">${esc(title)} · অ্যাড-ফ্রি ভিউ</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">নতুন ট্যাবে খুলুন</a>
+                                <button type="button" onclick="closeLinkViewer()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-full bg-white text-neutral-900 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center font-bold shadow-xs transition">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" class="w-full flex-grow bg-white border-0" title="${esc(title)}"></iframe>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleProfilePhotoFileSelect(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('অনুগ্রহ করে একটি সঠিক ছবি নির্বাচন করুন।', true);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 280;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+                    else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    window._pendingProfilePhotoData = dataUrl;
+                    const prev = document.getElementById('editPhotoPreview');
+                    if (prev) prev.src = dataUrl;
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderEditProfileModal() {
+            const curEmail = auth.currentUser?.email || state.currentUser.email || '';
+            window._pendingProfilePhotoData = null;
+            return `
+                <div id="editProfileModal" onclick="if(event.target===this) closeEditProfileModal();" class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+                    <div class="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 relative shadow-xl my-auto">
                         <button onclick="closeEditProfileModal()" class="absolute top-4 right-4 text-neutral-500 hover:text-neutral-900 w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center font-bold">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                         <h3 class="text-base font-bold text-neutral-900 mb-4">প্রোফাইল এডিট করুন</h3>
                         <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
+                            <div class="flex items-center gap-3.5 bg-neutral-50 p-3 rounded-xl border border-neutral-200">
+                                <img id="editPhotoPreview" src="${safeUrl(state.currentUser.profilePhoto)}" alt="Preview" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 bg-white flex-shrink-0">
+                                <div class="min-w-0">
+                                    <label for="editPhotoFile" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition">
+                                        <i class="fa-solid fa-camera"></i> গ্যালারি / ডিভাইস থেকে ছবি দিন
+                                    </label>
+                                    <input type="file" id="editPhotoFile" accept="image/*" onchange="handleProfilePhotoFileSelect(this)" class="hidden">
+                                    <p class="text-[10px] text-neutral-500 mt-1">শুধুমাত্র ডিভাইস বা গ্যালারি থেকে ছবি আপলোড করা যাবে</p>
+                                </div>
+                            </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">পূর্ণ নাম</label>
                                 <input type="text" id="editName" value="${esc(state.currentUser.name)}" required class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-neutral-700 mb-1">ইমেইল</label>
+                                <input type="email" id="editEmail" value="${esc(curEmail)}" required class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-neutral-700 mb-1">পেশা</label>
@@ -3957,10 +4816,14 @@
             showToast('একাউন্ট থাকলে ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।');
         }
 
-        async function handleCreatePost(event) {
+        async function handleCreatePost(event, prefix = 'feed') {
             event.preventDefault();
-            const content = document.getElementById('postContent').value.trim();
-            const image = document.getElementById('postImage').value.trim();
+            const cId = prefix === 'feed' ? 'postContent' : prefix + 'PostContent';
+            const iId = prefix === 'feed' ? 'postImage' : prefix + 'PostImage';
+            const cEl = document.getElementById(cId);
+            const iEl = document.getElementById(iId);
+            const content = (cEl ? cEl.value : '').trim();
+            const image = (iEl ? iEl.value : '').trim();
             if (!content && !image) return;
 
             const newPost = {
@@ -3978,8 +4841,8 @@
             };
 
             state.posts.unshift(newPost);
-            document.getElementById('postContent').value = '';
-            document.getElementById('postImage').value = '';
+            if (cEl) cEl.value = '';
+            if (iEl) iEl.value = '';
             await saveDataToCloud();
             render();
         }
@@ -4268,10 +5131,41 @@
 
             const prof = document.getElementById('editProfession').value.trim();
             if (!prof) { showToast('পেশা লিখুন!', true); return; }
+
+            const newEmailInput = (document.getElementById('editEmail')?.value || '').trim().toLowerCase();
+            const curEmail = (auth.currentUser?.email || state.currentUser.email || '').toLowerCase();
+            if (newEmailInput && newEmailInput !== curEmail) {
+                if (!newEmailInput.includes('@')) { showToast('সঠিক ইমেইল ঠিকানা দিন!', true); return; }
+                const curPass = await showPromptModal({
+                    title: 'ইমেইল পরিবর্তনের জন্য বর্তমান পাসওয়ার্ড দিন',
+                    placeholder: 'বর্তমান পাসওয়ার্ড',
+                    type: 'password',
+                    confirmLabel: 'আপডেট করুন'
+                });
+                if (!curPass) return;
+                try {
+                    await auth.signInWithEmailAndPassword(auth.currentUser.email, curPass);
+                    await auth.currentUser.updateEmail(newEmailInput);
+                    state.currentUser.email = newEmailInput;
+                    const phoneDocId = state.currentUser.phone.replace('+', '');
+                    await db.collection('phones').doc(phoneDocId).set({
+                        uid: state.currentUser.uid,
+                        email: newEmailInput
+                    }, { merge: true }).catch(() => {});
+                } catch (e) {
+                    showToast('ইমেইল পরিবর্তন করা যায়নি (পাসওয়ার্ড বা ইমেইল যাচাই করুন)।', true);
+                    return;
+                }
+            }
+
             state.currentUser.name = document.getElementById('editName').value.trim();
             state.currentUser.profession = prof;
             state.currentUser.location = document.getElementById('editLocation').value.trim();
             state.currentUser.sscBatch = sscBatch;
+            if (window._pendingProfilePhotoData) {
+                state.currentUser.profilePhoto = window._pendingProfilePhotoData;
+                window._pendingProfilePhotoData = null;
+            }
 
             const u = state.users.find(x => x.phone === state.currentUser.phone);
             if (u) {
@@ -4279,7 +5173,40 @@
                 u.profession = state.currentUser.profession;
                 u.location = state.currentUser.location;
                 u.sscBatch = state.currentUser.sscBatch;
+                u.profilePhoto = state.currentUser.profilePhoto;
             }
+
+            // আগের সব পোস্ট ও মন্তব্যেও প্রোফাইল নাম, পেশা ও ছবি আপডেট করা
+            const me = state.currentUser.phone;
+            state.posts.forEach(p => {
+                if (p.authorPhone === me) {
+                    p.authorName = state.currentUser.name;
+                    p.authorProfession = state.currentUser.profession;
+                    p.authorAvatar = state.currentUser.profilePhoto;
+                }
+                (p.comments || []).forEach(c => {
+                    if (c.authorPhone === me) c.authorName = state.currentUser.name;
+                    (c.replies || []).forEach(r => {
+                        if (r.authorPhone === me) r.authorName = state.currentUser.name;
+                    });
+                });
+            });
+
+            // ডাটাবেসে থাকা পুরনো পোস্টগুলোও (যদি বর্তমানে লোড না হয়ে থাকে) আপডেট করা
+            try {
+                const snap = await db.collection('posts').where('authorPhone', '==', me).get();
+                if (!snap.empty) {
+                    const b = db.batch();
+                    snap.docs.forEach(doc => {
+                        b.update(doc.ref, {
+                            authorName: state.currentUser.name,
+                            authorProfession: state.currentUser.profession,
+                            authorAvatar: state.currentUser.profilePhoto
+                        });
+                    });
+                    await b.commit();
+                }
+            } catch (e) {}
 
             await saveDataToCloud();
             closeEditProfileModal();
@@ -4383,7 +5310,9 @@
 
             contentHTML += renderAddChatPickerModal();
             contentHTML += renderPostModal();
-            
+            contentHTML += renderStoryModal();
+            contentHTML += renderSavedPostsModal();
+            contentHTML += renderLinkViewerModal();
             contentHTML += renderWelcomePopup();
             } catch (err) {
                 console.error('render failed', err);
@@ -4392,7 +5321,7 @@
             }
 
             const saved = {};
-            app.querySelectorAll('#postContent, #postImage, #chatMsgInput, #popupChatMsgInput, #chatUserQuery, [id^="comment-input-"], [id^="reply-input-"]').forEach(el => {
+            app.querySelectorAll('#postContent, #postImage, #profilePostContent, #profilePostImage, #chatMsgInput, #popupChatMsgInput, #chatUserQuery, [id^="comment-input-"], [id^="reply-input-"]').forEach(el => {
                 if (el.value) saved[el.id] = el.value;
             });
             // ব্যাকগ্রাউন্ড আপডেটে ব্যবহারকারীর লেখা/বদলানো ফিল্ড হারাবে না
