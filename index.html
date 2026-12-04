@@ -89,7 +89,7 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const CACHE_KEY = "boithokkhana_live_cards_v18";
+        const CACHE_KEY = "boithokkhana_live_cards_v19";
         const MAX_ACTIVE_CHATS = 3;
 
         const PAGE_OPTIONS = [
@@ -156,11 +156,11 @@
             ? !!item.text
             : hasBengaliScript(item.title) && (idx === 0 || idx === 3 || hasBengaliScript(item.text)));
 
-        const DEFAULT_SAHITTO_LIST = [
+        const DEFAULT_KOBITA_LIST = [
             {
-                title: 'ইসলামিক কবিতা: ত্রিভুবনের প্রিয় মুহাম্মদ',
+                title: 'ত্রিভুবনের প্রিয় মুহাম্মদ',
                 author: 'কাজী নজরুল ইসলাম',
-                excerpt: `ত্রিভুবনের প্রিয় মুহাম্মদ এল রে দুনিয়ায়।
+                poem: `ত্রিভুবনের প্রিয় মুহাম্মদ এল রে দুনিয়ায়।
 আয় রে সাগর আকাশ বাতাস দেখবি যদি আয়॥
 
 ধূলির ধরা বেহেশত আজ, জয় করিল দিল রে লাজ,
@@ -176,29 +176,9 @@
 জীন ও পরী ফেরেশতা সালাম জানায় নবির পায়॥`
             },
             {
-                title: 'জীবনী: হযরত আবু বকর সিদ্দীক (রা.)',
-                author: 'ইসলামের প্রথম খলিফা',
-                excerpt: `হযরত আবু বকর সিদ্দীক (রা.) ছিলেন রাসূলুল্লাহ (সা.)-এর সবচেয়ে ঘনিষ্ঠ সহচর এবং ইসলামের প্রথম খলিফা। তাঁর প্রকৃত নাম আব্দুল্লাহ বিন উসমান। জাহেলি যুগেও তিনি তাঁর সততা, বিনয় ও দানশীলতার জন্য মক্কায় অত্যন্ত সম্মানিত ছিলেন।
-
-পুরুষদের মধ্যে তিনিই সর্বপ্রথম ইসলাম গ্রহণ করেন। মেরাজের ঘটনা যখন অনেকেই অবিশ্বাস করছিল, তখন তিনি বিনা দ্বিধায় তা সত্য বলে মেনে নেন এবং "সিদ্দীক" (পরম সত্যবাদী) উপাধি লাভ করেন।
-
-হিজরতের কঠিন রাতে তিনি রাসূল (সা.)-এর সাথী হয়ে সাওর গুহায় আশ্রয় নেন। তাবুক যুদ্ধে তিনি তাঁর ঘরের সমস্ত সম্পদ আল্লাহর রাস্তায় দান করে দিয়েছিলেন। রাসূল (সা.)-এর ইন্তেকালের পর চরম সংকটময় মুহূর্তে তিনি মুসলিম উম্মাহকে ঐক্যবদ্ধ রাখেন এবং কুরআন সংকলনের সূচনা করেন। ৬৩ বছর বয়সে ১৩ হিজরিতে তিনি ইন্তেকাল করেন এবং রাসূল (সা.)-এর পাশেই সমাহিত হন।`
-            },
-            {
-                title: 'ছোট গল্প: ক্ষুধার্ত শিশু ও খলিফা উমর (রা.)',
-                author: 'ইসলামিক ছোট গল্প',
-                excerpt: `এক গভীর রাতে আমিরুল মুমিনীন হযরত উমর (রা.) মদিনার অলিগলিতে প্রজাদের অবস্থা পর্যবেক্ষণ করছিলেন। হঠাৎ একটি জীর্ণ কুটির থেকে শিশুদের কান্নার আওয়াজ ভেসে এল।
-
-কাছে গিয়ে তিনি দেখলেন, এক মা চুলার ওপর হাঁড়ি বসিয়ে রেখেছেন আর শিশুরা ক্ষুধায় কাঁদছে। উমর (রা.) কারণ জানতে চাইলে মা বললেন, “হাঁড়িতে শুধু পানি আর পাথর আছে। বাচ্চাদের সান্ত্বনা দিতে রান্নার ভান করছি, যাতে কাঁদতে কাঁদতে ঘুমিয়ে পড়ে।”
-
-এ কথা শুনে উমর (রা.)-এর চোখ অশ্রুসজল হয়ে উঠল। তিনি তৎক্ষণাৎ বায়তুল মালে ছুটে গেলেন এবং নিজেই পিঠে করে আটা, ঘি ও খেজুরের বস্তা বয়ে নিয়ে এলেন। নিজের হাতে আগুন জ্বালিয়ে খাবার রান্না করে শিশুদের মুখে তুলে দিলেন। শিশুরা তৃপ্তি নিয়ে হাসতে হাসতে ঘুমিয়ে পড়ল।
-
-শিক্ষা: প্রকৃত নেতৃত্ব মানে শুধু ক্ষমতা নয়, বরং অসহায় মানুষের কষ্ট নিজের কাঁধে তুলে নেওয়া।`
-            },
-            {
-                title: 'ইসলামিক কবিতা: আল্লাহ আমার প্রভু',
+                title: 'আল্লাহ আমার প্রভু',
                 author: 'কাজী নজরুল ইসলাম',
-                excerpt: `আল্লাহ আমার প্রভু, আমার নাহি নাহি ভয়।
+                poem: `আল্লাহ আমার প্রভু, আমার নাহি নাহি ভয়।
 আমার নবি মুহাম্মদ, যাঁহার তারিফ জগৎময়॥
 
 আমার কিসের শঙ্কা, কোরআন আমার ডঙ্কা,
@@ -211,26 +191,64 @@
 মৃত্যু আমার শাহাদাত, খোদার পথে চির-অক্ষয়॥`
             },
             {
-                title: 'জীবনী: ইমাম বুখারী (রহ.)',
-                author: 'আমিরুল মুমিনীন ফিল হাদিস',
-                excerpt: `ইমাম মুহাম্মদ ইবনে ইসমাইল আল-বুখারী (রহ.) ১৯৪ হিজরিতে উজবেকিস্তানের বুখারা শহরে জন্মগ্রহণ করেন। শৈশবেই তিনি পিতৃহীন হন এবং কিছুদিনের জন্য দৃষ্টিশক্তি হারিয়ে ফেলেন, যা তাঁর মায়ের দোয়ায় আল্লাহ ফিরিয়ে দেন।
+                title: 'খোদার প্রেমে শরাব পিয়ে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `খোদার প্রেমে শরাব পিয়ে বেহুঁশ হয়ে রই পড়ে।
+ছেড়ে মস্‌জিদ আমার মুর্শিদ এল যে এই খান্‌কাতে॥
 
-মাত্র ১০ বছর বয়সে তিনি হাদিস মুখস্থ করতে শুরু করেন। হাদিস সংগ্রহের জন্য তিনি মক্কা, মদিনা, সিরিয়া, মিসর ও বাগদাদসহ বহু দেশ ভ্রমণ করেন। কোনো হাদিস লিপিবদ্ধ করার আগে তিনি ওজু করে দুই রাকাত নফল নামাজ আদায় করতেন এবং রাবির সত্যতা কঠোরভাবে যাচাই করতেন।
+দুনিয়াদারির ফিকির ভুলে, ফকির হয়েছি তারি কুলে,
+তারি নামের তসবি জপি, রাত-দিন মোর অশ্রু ঝরে॥
 
-১৬ বছরের অক্লান্ত পরিশ্রমে তিনি "সহীহ বুখারী" সংকলন করেন, যা কুরআনুল কারীমের পর সবচেয়ে বিশুদ্ধ গ্রন্থ হিসেবে স্বীকৃত। ২৫৬ হিজরিতে ঈদুল ফিতরের রাতে তিনি ইন্তেকাল করেন।`
+চাই না বেহেশত, চাই না হুর, প্রেম-দরিয়ায় ডুবব দূর,
+দিদার যদি মেলে তাঁর, এই দুনিয়া কি আর ধরে॥`
             },
             {
-                title: 'ছোট গল্প: সত্যবাদিতার পুরস্কার',
-                author: 'ইসলামিক ছোট গল্প',
-                excerpt: `বড়পীর হযরত আব্দুল কাদির জিলানী (রহ.) তখন কিশোর। জ্ঞানার্জনের জন্য তিনি বাগদাদের উদ্দেশ্যে কাফেলার সাথে রওনা হলেন। বিদায়ের সময় তাঁর মা জামার আস্তিনের নিচে চল্লিশটি স্বর্ণমুদ্রা সেলাই করে দিয়ে বললেন, “বাবা, সর্বদা সত্য কথা বলবে, কখনো মিথ্যা বলবে না।”
+                title: 'তোরা দেখে যা আমিনা মায়ের কোলে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `তোরা দেখে যা আমিনা মায়ের কোলে।
+মধু পূর্ণিমারই সেথা চাঁদ দোলে॥
 
-পথে একদল ডাকাত কাফেলায় আক্রমণ করল। ডাকাতরা একে একে সবার জিনিসপত্র কেড়ে নিল। একজন ডাকাত কিশোর আব্দুল কাদিরকে জিজ্ঞেস করল, “তোর কাছে কী আছে?” তিনি নির্ভয়ে বললেন, “আমার জামার নিচে চল্লিশটি স্বর্ণমুদ্রা আছে।”
+যেন ঊষার কোলে রাঙা রবি দোলে॥
 
-ডাকাত সর্দার অবাক হয়ে জিজ্ঞেস করল, “তুমি লুকালে না কেন? বললেই তো পারতে কিছুই নেই!” তিনি উত্তর দিলেন, “আমি আমার মায়ের কাছে ওয়াদা করেছি যে কখনো মিথ্যা বলব না।”
+কুল-মখলুকে আজ ধ্বনি ওঠে—কে এল ওই,
+আহমদ এল ওই—খোদার হাবিব এল ওই।
+দোলে তৌহিদেরই বাণী চাঁদের কোলে॥`
+            },
+            {
+                title: 'ইসলামের ঐ সওদা লয়ে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `ইসলামের ঐ সওদা লয়ে এল নবীন সওদাগর।
+বদ-নসীব আয়, আয় গুনাহগার নতুন করে সওদা কর॥
 
-এই উত্তর শুনে ডাকাত সর্দারের হৃদয় কেঁপে উঠল। সে বলল, “এই ছোট শিশু মায়ের ওয়াদা রক্ষার জন্য সত্য বলল, আর আমরা বছরের পর বছর আল্লাহর নাফরমানি করছি!” সেদিনই পুরো ডাকাত দল তওবা করে সৎপথে ফিরে এল।
+জীবন-ভরা লোকসানে তোর ভরে গেছে শূন্য ঘর,
+এই সওদাতে পাবি রে তুই আখিরাতের রত্ন-বর॥
 
-শিক্ষা: সত্যবাদিতা মানুষকে শুধু সম্মানিতই করে না, অন্যের হৃদয়ও পরিবর্তন করে দেয়।`
+দুনিয়া-দারির মিছে মায়ে ভুলে আছিস দিন-রাত,
+ডাকছে তোরে নবির বাণী—হাতে তুলে নে হাতে-হাত॥`
+            },
+            {
+                title: 'হে নামাজী! আমার ঘরে নামাজ পড় আজ',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `হে নামাজী! আমার ঘরে নামাজ পড় আজ।
+দিলাম তোমার চরণ-তলে হৃদয়-জায়নামাজ॥
+
+আমি গুনাহগার বে-খবর, নামাজ পড়ার নাই অবসর,
+তব চরণ-ছোঁয়ায় আমার ঘুচবে মনের লাজ॥
+
+জানি তোমার মন-মসজিদে নিত্য জ্বলে নূর,
+আমার মনের আঁধার ঘরে সেই আলো দাও দূর॥`
+            },
+            {
+                title: 'রমজানের ঐ রোজার শেষে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `ও মন রমজানের ঐ রোজার শেষে এল খুশির ঈদ।
+তুই আপনাকে আজ বিলিয়ে দে, শোন আসমানি তাগিদ॥
+
+তোর সোনা-দানা, বালাখানা সব রাহে লিল্লাহ
+দে যাকাত, মুর্দা মুসলিমের আজ ভাঙাইতে নিদ॥
+
+আজ পড়বি ঈদের নামাজ রে মন সেই সে ঈদগাহে,
+যে ময়দানে সব গাজী মুসলিম হয়েছে শহীদ॥`
             }
         ];
 
@@ -238,7 +256,7 @@
             { id: 'st1', title: 'আজকের তারিখ, সময় ও নামাজ', text: '', syncHours: 1 },
             { id: 'st2', title: 'আজকের কুরআন আয়াত', text: DEFAULT_QURAN_LIST[0], syncHours: 6 },
             { id: 'st3', title: 'আজকের হাদিস', text: DEFAULT_HADITH_LIST[0], syncHours: 6 },
-            { id: 'st4', title: 'সাহিত্য', text: '', syncHours: 6, sahitto: DEFAULT_SAHITTO_LIST },
+            { id: 'st4', title: 'কবিতা', text: '', syncHours: 24 },
             { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] }
         ];
         const storyOpen = {};
@@ -1298,14 +1316,12 @@
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
             if (st.id === 'st4') {
-                const list = (Array.isArray(st.sahitto) && st.sahitto.length) ? st.sahitto : DEFAULT_SAHITTO_LIST;
-                const slot = Math.floor(Date.now() / getCardSyncMs(3));
-                const item = list[slot % list.length];
+                const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
+                const item = DEFAULT_KOBITA_LIST[daySlot % DEFAULT_KOBITA_LIST.length];
                 return {
                     ...st,
-                    title: 'সাহিত্য',
-                    sahittoUrl: item.url || '',
-                    text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}${item.excerpt ? '\n\n' + item.excerpt : ''}`
+                    title: 'কবিতা',
+                    text: `✒️ ${item.title} — ${item.author}\n\n${item.poem}`
                 };
             }
             return st;
@@ -1695,33 +1711,14 @@
                         }
                     })(),
                     skipBooks ? null : (async () => {
-                        let sahittoItems = [];
-                        try {
-                            const wp = await fetchJson('https://www.ebanglalibrary.com/wp-json/wp/v2/posts?per_page=15', 5000);
-                            if (Array.isArray(wp)) {
-                                sahittoItems = wp.map(p => {
-                                    const tEl = document.createElement('div');
-                                    tEl.innerHTML = p.title?.rendered || '';
-                                    const cEl = document.createElement('div');
-                                    cEl.innerHTML = p.content?.rendered || p.excerpt?.rendered || '';
-                                    const bodyText = (cEl.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
-                                    return {
-                                        title: (tEl.textContent || '').replace(/\s+/g, ' ').trim(),
-                                        excerpt: clip(bodyText, 2200),
-                                        url: p.link || 'https://www.ebanglalibrary.com/'
-                                    };
-                                }).filter(x => x.title && hasBengaliScript(x.title));
-                            }
-                        } catch (e) {}
-                        const list = sahittoItems.length ? sahittoItems : DEFAULT_SAHITTO_LIST;
-                        const item = list[slot % list.length];
+                        const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
+                        const item = DEFAULT_KOBITA_LIST[daySlot % DEFAULT_KOBITA_LIST.length];
                         next[3] = {
                             ...next[3],
                             id: 'st4',
-                            title: 'সাহিত্য',
-                            sahitto: list.slice(0, 30),
-                            sahittoUrl: item.url || '',
-                            text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}${item.excerpt ? '\n\n' + item.excerpt : ''}`
+                            title: 'কবিতা',
+                            syncHours: 24,
+                            text: `✒️ ${item.title} — ${item.author}\n\n${item.poem}`
                         };
                         ok++;
                     })()
@@ -2712,7 +2709,7 @@
                     `;
                 }).join('')}</ul>`;
             } else {
-                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>${st.id === 'st4' && st.sahittoUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.sahittoUrl)}', 'সাহিত্য')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">✒️ সম্পূর্ণ পড়ুন</button>` : ''}`;
+                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>`;
             }
             return `
                 <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeStoryModal();">
@@ -3367,40 +3364,35 @@
             const durs = timeline.map(it => it.durMs);
             const total = Math.max(1000, durs.reduce((a, b) => a + b, 0));
 
-            let idx = 0, offsetMs = 0;
+            let baseInfo = null;
             if (!allEnded) {
                 const found = timeline.findIndex(it => now >= it.startMs && now < it.endMs);
                 if (found !== -1) {
-                    idx = found;
-                    offsetMs = now - timeline[found].startMs;
+                    const offsetMs = now - timeline[found].startMs;
+                    baseInfo = {
+                        mode: 'playing',
+                        key: run.key,
+                        list: timeline,
+                        start: run.start,
+                        allEnded: false,
+                        idx: found,
+                        nextIdx: found + 1,
+                        offsetMs,
+                        durMs: timeline[found].durMs,
+                        remainingMs: Math.max(0, timeline[found].durMs - offsetMs),
+                        override: false
+                    };
                 } else {
                     const upcoming = timeline.findIndex(it => now < it.startMs);
-                    if (upcoming !== -1) {
-                        return { mode: 'waiting', key: run.key, list: timeline, start: timeline[upcoming].startMs, allEnded: false };
-                    }
-                    idx = timeline.length - 1;
-                    offsetMs = 0;
+                    baseInfo = upcoming !== -1
+                        ? { mode: 'waiting', key: run.key, list: timeline, start: timeline[upcoming].startMs, allEnded: false }
+                        : { mode: 'ended', key: run.key, list: timeline, allEnded: true };
                 }
             } else {
-                let off = (now - lastEnd) % total;
-                while (off >= durs[idx] && idx < durs.length - 1) { off -= durs[idx]; idx++; }
-                offsetMs = off;
+                baseInfo = next
+                    ? { mode: 'waiting', key: next.key, list: timeline, start: next.start, allEnded: true }
+                    : { mode: 'ended', key: run.key, list: timeline, allEnded: true };
             }
-
-            const nextIdx = (idx + 1) % timeline.length;
-            let info = {
-                mode: 'playing',
-                key: run.key,
-                list: timeline,
-                start: run.start,
-                allEnded,
-                idx,
-                nextIdx,
-                offsetMs,
-                durMs: timeline[idx].durMs,
-                remainingMs: Math.max(0, timeline[idx].durMs - offsetMs),
-                override: false
-            };
 
             if (tvOverride) {
                 while (tvOverride && now >= tvOverride.until) {
@@ -3421,22 +3413,25 @@
                 const ovItem = timeline[tvOverride.idx];
                 if (allEnded || now >= ovItem.startMs) {
                     const ovOffset = now - tvOverride.startedAt;
-                    info = {
-                        ...info,
+                    return {
+                        mode: 'playing',
+                        key: run.key,
+                        list: timeline,
+                        start: run.start,
+                        allEnded,
                         idx: tvOverride.idx,
-                        nextIdx: (tvOverride.idx + 1) % timeline.length,
+                        nextIdx: tvOverride.idx + 1,
                         offsetMs: ovOffset,
                         durMs: ovItem.durMs,
                         remainingMs: Math.max(0, ovItem.durMs - ovOffset),
                         override: true
                     };
-                } else {
-                    tvOverride = null;
                 }
+                tvOverride = null;
             } else {
                 tvOverride = null;
             }
-            return info;
+            return baseInfo;
         }
 
         function tvSig(info) {
@@ -3487,6 +3482,22 @@
             render();
         }
 
+        let tvControlsTimer = null;
+        function wakeTvControls() {
+            const ov = document.getElementById('tvLiveControlsOverlay');
+            if (!ov) return;
+            ov.classList.remove('opacity-0');
+            ov.classList.add('opacity-100');
+            if (tvControlsTimer) clearTimeout(tvControlsTimer);
+            tvControlsTimer = setTimeout(() => {
+                const el = document.getElementById('tvLiveControlsOverlay');
+                if (el && !tvLivePaused) {
+                    el.classList.remove('opacity-100');
+                    el.classList.add('opacity-0');
+                }
+            }, 1500);
+        }
+
         function goLiveTv() {
             tvOverride = null;
             tvLivePaused = false;
@@ -3495,6 +3506,14 @@
             state.tvArchive = null;
             state.tvBrowseDate = '';
             state.activeChannelModal = null;
+            const info = getTvInfo();
+            if (info.mode !== 'playing') {
+                if (info.mode === 'waiting' && info.start) {
+                    showToast(`এখন কোনো লাইভ ভিডিও নেই। পরবর্তী অনুষ্ঠান শুরু হবে ${formatClockBn(info.start)}-এ (${formatCountdownBn(info.start - Date.now())} বাকি)।`);
+                } else {
+                    showToast('এখন কোনো লাইভ ভিডিও চলছে না এবং পরবর্তী কোনো অনুষ্ঠান নির্ধারিত নেই।');
+                }
+            }
             render();
         }
 
@@ -3911,7 +3930,7 @@
                             ${m && (m.type === 'youtube' || m.type === 'youtube_playlist' || m.type === 'hls')
                                 ? `<div id="tvPlayerWrap" class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-neutral-200 select-none">
                                         <div id="tvSlot" class="w-full h-full ${isLiveStream ? 'pointer-events-none' : ''}"></div>
-                                        ${isLiveStream ? `<div class="absolute inset-0 z-35 pointer-events-auto" oncontextmenu="return false;"></div>` : ''}
+                                        ${isLiveStream ? `<div class="absolute inset-0 z-35 pointer-events-auto" onpointerdown="wakeTvControls()" ontouchstart="wakeTvControls()" onclick="wakeTvControls()" oncontextmenu="return false;"></div>` : ''}
                                         ${isLiveStream && tvLivePaused ? `
                                             <div class="absolute inset-0 z-38 bg-neutral-950/75 flex flex-col items-center justify-center gap-2.5 text-white p-4 text-center">
                                                 <button type="button" onclick="toggleTvLivePause()" class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xl transition">
@@ -3921,18 +3940,20 @@
                                             </div>
                                         ` : ''}
                                         ${isLiveStream ? `
-                                            <div class="absolute bottom-2.5 left-2.5 z-40 flex items-center gap-1.5">
-                                                <button type="button" onclick="toggleTvLivePause()" title="${tvLivePaused ? 'চালু করুন' : 'বিরতি দিন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                    <i class="fa-solid ${tvLivePaused ? 'fa-play ml-0.5' : 'fa-pause'} text-sm"></i>
-                                                </button>
-                                            </div>
-                                            <div class="absolute bottom-2.5 right-2.5 z-40 flex items-center gap-1.5">
-                                                <button type="button" onclick="toggleTvMute()" title="${tvMuted ? 'আনমিউট করুন' : 'মিউট করুন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                    <i class="fa-solid ${tvMuted ? 'fa-volume-xmark' : 'fa-volume-high'} text-sm"></i>
-                                                </button>
-                                                <button type="button" onclick="toggleTvFullscreen()" title="ফুলস্ক্রিন" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                    <i class="fa-solid fa-expand text-sm"></i>
-                                                </button>
+                                            <div id="tvLiveControlsOverlay" class="absolute inset-0 z-40 pointer-events-none transition-opacity duration-300 opacity-100">
+                                                <div class="absolute bottom-2.5 left-2.5 pointer-events-auto flex items-center gap-1.5">
+                                                    <button type="button" onclick="event.stopPropagation(); toggleTvLivePause(); wakeTvControls();" title="${tvLivePaused ? 'চালু করুন' : 'বিরতি দিন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                        <i class="fa-solid ${tvLivePaused ? 'fa-play ml-0.5' : 'fa-pause'} text-sm"></i>
+                                                    </button>
+                                                </div>
+                                                <div class="absolute bottom-2.5 right-2.5 pointer-events-auto flex items-center gap-1.5">
+                                                    <button type="button" onclick="event.stopPropagation(); toggleTvMute(); wakeTvControls();" title="${tvMuted ? 'আনমিউট করুন' : 'মিউট করুন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                        <i class="fa-solid ${tvMuted ? 'fa-volume-xmark' : 'fa-volume-high'} text-sm"></i>
+                                                    </button>
+                                                    <button type="button" onclick="event.stopPropagation(); toggleTvFullscreen(); wakeTvControls();" title="ফুলস্ক্রিন" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                        <i class="fa-solid fa-expand text-sm"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         ` : ''}
                                         <div id="tvNextOverlay" class="hidden absolute inset-0 z-40 bg-neutral-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center pointer-events-none">
@@ -3954,8 +3975,15 @@
                     main = `
                         <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-2">
                             <i class="fa-regular fa-window-maximize text-2xl text-emerald-400"></i>
-                            <p class="text-xs">অনুষ্ঠান শুরু হতে বাকি</p>
+                            <p class="text-xs">পরবর্তী অনুষ্ঠান শুরু হতে বাকি</p>
                             <p class="text-2xl font-bold tabular-nums" id="tvCountdown">${formatCountdownBn(info.start - Date.now())}</p>
+                        </div>`;
+                } else if (info.mode === 'ended') {
+                    main = `
+                        <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-2">
+                            <i class="fa-solid fa-tv text-2xl text-neutral-400"></i>
+                            <p class="text-sm font-bold">আজকের অনুষ্ঠান শেষ হয়েছে</p>
+                            <p class="text-xs text-neutral-400">পরবর্তী কোনো অনুষ্ঠান নির্ধারিত নেই। পাশের অনুষ্ঠানমালা থেকে পুরাতন ভিডিও দেখতে পারেন।</p>
                         </div>`;
                 } else {
                     main = '<div class="py-10 text-center text-neutral-500 text-sm">এখন কোনো অনুষ্ঠান চালু নেই।</div>';
@@ -4065,9 +4093,11 @@
                                         ${(() => {
                                             const isCurrentlyLive = !selCh && !state.tvArchive && !info.override && info.mode === 'playing';
                                             return `
-                                                <button type="button" onclick="goLiveTv()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isCurrentlyLive ? 'bg-rose-600 text-white shadow-xs' : 'bg-neutral-200 hover:bg-rose-600 text-neutral-700 hover:text-white'}">
-                                                    <span class="w-1.5 h-1.5 rounded-full ${isCurrentlyLive ? 'bg-white animate-pulse' : 'bg-neutral-500'}"></span> LIVE
-                                                </button>
+                                                ${!selCh ? `
+                                                    <button type="button" onclick="goLiveTv()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isCurrentlyLive ? 'bg-rose-600 text-white shadow-xs' : 'bg-neutral-200 hover:bg-rose-600 text-neutral-700 hover:text-white'}">
+                                                        <span class="w-1.5 h-1.5 rounded-full ${isCurrentlyLive ? 'bg-white animate-pulse' : 'bg-neutral-500'}"></span> LIVE
+                                                    </button>
+                                                ` : ''}
                                                 <button type="button" onclick="toggleTvMini()" title="${tvMini ? 'পপ-আপ বন্ধ করুন' : 'পপ-আপ চালু করুন'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${tvMini ? 'bg-emerald-600 text-white shadow-xs' : 'bg-neutral-200 hover:bg-emerald-600 text-neutral-700 hover:text-white'}">
                                                     <i class="fa-regular fa-window-restore text-[11px]"></i> Pop
                                                 </button>
@@ -4095,12 +4125,10 @@
                                 <div class="clean-card p-4 space-y-2.5 lg:col-span-4">
                                     <div class="flex items-center justify-between gap-2 flex-wrap">
                                         <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(shownList.length)})</h3>
-                                        ${pastDates.length > 0 ? `
-                                            <select aria-label="তারিখ বাছাই" onchange="state.tvBrowseDate = this.value; render();" class="px-2 py-1 rounded-lg border border-neutral-300 bg-white text-[11px] font-bold text-neutral-800 focus:outline-none focus:border-emerald-600">
-                                                <option value="" ${!browseDate ? 'selected' : ''}>আজ (লাইভ)</option>
-                                                ${pastDates.map(d => `<option value="${esc(d)}" ${browseDate === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
-                                            </select>
-                                        ` : (info.allEnded ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">সব চলমান</span>' : '')}
+                                        <select aria-label="তারিখ সাবমেনু" onchange="state.tvBrowseDate = this.value; render();" class="px-2 py-1 rounded-lg border border-neutral-300 bg-white text-[11px] font-bold text-neutral-800 focus:outline-none focus:border-emerald-600">
+                                            <option value="" ${!browseDate ? 'selected' : ''}>আজ (${esc(todayKey)})</option>
+                                            ${pastDates.map(d => `<option value="${esc(d)}" ${browseDate === d ? 'selected' : ''}>গতকাল (${esc(d)})</option>`).join('')}
+                                        </select>
                                     </div>
                                     <div class="flex items-stretch gap-2.5 overflow-x-auto pb-2">
                                         ${shownList.map((item, idx) => {
@@ -6231,6 +6259,7 @@
             schedulePopupAutoDismiss();
             saveUiState();
             syncTvDock();
+            wakeTvControls();
         }
         window.addEventListener('resize', () => syncTvDock());
     </script>
