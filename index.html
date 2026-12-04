@@ -88,7 +88,7 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const CACHE_KEY = "boithokkhana_live_cards_v12";
+        const CACHE_KEY = "boithokkhana_live_cards_v15";
         const MAX_ACTIVE_CHATS = 3;
 
         const PAGE_OPTIONS = [
@@ -155,12 +155,34 @@
             ? !!item.text
             : hasBengaliScript(item.title) && (idx === 0 || idx === 3 || hasBengaliScript(item.text)));
 
+        const DEFAULT_BOOKS = [
+            { title: 'আর-রাহীকুল মাখতূম', author: 'আল্লামা সফিউর রহমান মোবারকপুরী (রহ.)', url: 'https://www.hadithbd.com/books/' },
+            { title: 'রাহে বেলায়াত', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' },
+            { title: 'হিসনুল মুসলিম', author: 'ড. সাঈদ ইব্‌ন আলী ইব্‌ন ওয়াহফ আল-ক্বাহত্বানী', url: 'https://www.hadithbd.com/books/' },
+            { title: 'লা-তাহযান [হতাশ হবেন না]', author: 'ড. আয়িদ আল করনী', url: 'https://www.hadithbd.com/books/' },
+            { title: 'ছালাতুর রাসূল (ছাঃ)', author: 'ডঃ মুহাম্মাদ আসাদুল্লাহ আল-গালিব', url: 'https://www.hadithbd.com/books/' },
+            { title: 'কুরআন-সুন্নাহর আলোকে ইসলামী আকীদা', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' },
+            { title: 'আদর্শ মুসলিম পরিবার', author: 'জাকেরুল্লাহ আবুল খায়ের', url: 'https://www.hadithbd.com/books/' },
+            { title: 'নবীদের কাহিনী', author: 'ডঃ মুহাম্মাদ আসাদুল্লাহ আল-গালিব', url: 'https://www.hadithbd.com/books/' },
+            { title: 'আদর্শ বিবাহ ও দাম্পত্য', author: 'আবদুল হামীদ ফাইযী', url: 'https://www.hadithbd.com/books/' },
+            { title: 'হাদীসের নামে জালিয়াতি', author: 'ড. খোন্দকার আব্দুল্লাহ জাহাঙ্গীর (রহ.)', url: 'https://www.hadithbd.com/books/' }
+        ];
+
+        const DEFAULT_EBANGLA_STORIES = [
+            { title: 'মরুভাস্কর হজরত মোহাম্মদ – মোহাম্মদ ওয়াজেদ আলী', url: 'https://www.ebanglalibrary.com/' },
+            { title: 'হেমন্তর গল্প – হেমন্ত মুখোপাধ্যায়', url: 'https://www.ebanglalibrary.com/' },
+            { title: 'জানালার ওপাশে – সাদাত হোসাইন', url: 'https://www.ebanglalibrary.com/' },
+            { title: 'আনন্দধারা – হেমন্ত মুখোপাধ্যায়', url: 'https://www.ebanglalibrary.com/' },
+            { title: 'ময়নামতীর নথ – হিমাদ্রিকিশোর দাশগুপ্ত', url: 'https://www.ebanglalibrary.com/' }
+        ];
+
         const STORY_DEFAULTS = [
             { id: 'st1', title: 'আজকের তারিখ, সময় ও নামাজ', text: '', syncHours: 1 },
             { id: 'st2', title: 'আজকের কুরআন আয়াত', text: DEFAULT_QURAN_LIST[0], syncHours: 6 },
             { id: 'st3', title: 'আজকের হাদিস', text: DEFAULT_HADITH_LIST[0], syncHours: 6 },
-            { id: 'st4', title: 'বাংলার প্রবাদ', text: '', syncHours: 6 },
-            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] }
+            { id: 'st4', title: 'আজকের বই', text: '', syncHours: 6, books: DEFAULT_BOOKS },
+            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] },
+            { id: 'st6', title: 'আজকের জীবনী ও গল্প', text: '', syncHours: 24, stories: DEFAULT_EBANGLA_STORIES }
         ];
         const storyOpen = {};
 
@@ -194,7 +216,7 @@
 
         try {
             const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-            if (cached && Array.isArray(cached.items) && cached.items.length === 5) {
+            if (cached && Array.isArray(cached.items) && cached.items.length >= 5) {
                 cached.items.forEach((item, idx) => {
                     if (validStory(item, idx)) {
                         fixedStories[idx] = { ...STORY_DEFAULTS[idx], ...item };
@@ -472,7 +494,9 @@
             const t = e.target;
             if (!t || t.tagName !== 'IMG' || t.dataset.fb) return;
             t.dataset.fb = 1;
-            if (t.alt === 'Post image' || t.alt === 'Popup image') {
+            if (t.alt === 'Link preview') {
+                t.style.display = 'none';
+            } else if (t.alt === 'Post image' || t.alt === 'Popup image') {
                 if (t.parentElement) t.parentElement.style.display = 'none';
             } else {
                 t.src = getAutoAvatar();
@@ -607,6 +631,17 @@
                     activeEmbedSrc: buildYouTubeEmbedSrc(ytId, true)
                 };
             }
+            const isFbPlugin = /(?:facebook\.com)\/plugins\/video\.php/i.test(clean);
+            const isFbVideo = isFbPlugin || /(?:(?:www\.|m\.|web\.)?facebook\.com\/(?:watch\/?\?(?:.*&)?v=|[^/]+\/videos\/|reel\/|share\/[vr]\/)|fb\.watch\/)/i.test(clean);
+            if (isFbVideo) {
+                return {
+                    type: 'facebook',
+                    url: clean,
+                    embedSrc: isFbPlugin
+                        ? clean
+                        : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=560`
+                };
+            }
             if (/\.(mp3|wav|m4a|aac|oga|flac)(\?.*)?$/i.test(clean)) {
                 return { type: 'audio', url: clean };
             }
@@ -618,6 +653,9 @@
             }
             if (/^https?:\/\//i.test(clean)) {
                 return { type: 'link', url: clean };
+            }
+            if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(clean)) {
+                return { type: 'link', url: 'https://' + clean };
             }
             return { type: 'image', url: clean };
         }
@@ -821,7 +859,99 @@
             updateCustomMediaProgress(uid);
         }
 
-        function renderPostMediaHTML(mediaUrl, keySuffix = 'feed') {
+        const LINK_PREVIEW_CACHE_KEY = 'boithokkhana_link_previews_v1';
+        const linkPreviewCache = new Map();
+        const linkPreviewPending = new Set();
+        try {
+            const savedLP = JSON.parse(localStorage.getItem(LINK_PREVIEW_CACHE_KEY) || '{}');
+            Object.keys(savedLP).forEach(k => linkPreviewCache.set(k, savedLP[k]));
+        } catch (e) {}
+
+        function saveLinkPreviewCache() {
+            try {
+                const obj = {};
+                let n = 0;
+                for (const [k, v] of linkPreviewCache.entries()) {
+                    if (n++ > 80) break;
+                    obj[k] = v;
+                }
+                localStorage.setItem(LINK_PREVIEW_CACHE_KEY, JSON.stringify(obj));
+            } catch (e) {}
+        }
+
+        async function fetchLinkPreview(url) {
+            if (!url || !/^https?:\/\//i.test(url)) return null;
+            const existing = linkPreviewCache.get(url);
+            if (existing && (existing.title || existing.image)) return existing;
+            let meta = { title: '', image: '', description: '' };
+            try {
+                const ml = await fetchJson('https://api.microlink.io?url=' + encodeURIComponent(url), 3500);
+                if (ml && ml.status === 'success' && ml.data) {
+                    meta.title = (ml.data.title || '').trim();
+                    meta.image = (ml.data.image && ml.data.image.url) || (ml.data.logo && ml.data.logo.url) || '';
+                    meta.description = (ml.data.description || '').trim();
+                }
+            } catch (e) {}
+            if (!meta.title || !meta.image) {
+                try {
+                    const jl = await fetchJson('https://jsonlink.io/api/extract?url=' + encodeURIComponent(url), 3500);
+                    if (jl) {
+                        if (!meta.title && jl.title) meta.title = String(jl.title).trim();
+                        if (!meta.image && Array.isArray(jl.images) && jl.images[0]) meta.image = jl.images[0];
+                        if (!meta.description && jl.description) meta.description = String(jl.description).trim();
+                    }
+                } catch (e) {}
+            }
+            if (!meta.title || !meta.image) {
+                const proxies = [
+                    { u: 'https://api.allorigins.win/get?url=' + encodeURIComponent(url), json: true },
+                    { u: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url), json: false },
+                    { u: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url), json: false }
+                ];
+                for (const p of proxies) {
+                    if (meta.title && meta.image) break;
+                    try {
+                        const c = new AbortController();
+                        const t = setTimeout(() => c.abort(), 3800);
+                        const r = await fetch(p.u, { signal: c.signal });
+                        clearTimeout(t);
+                        if (!r.ok) continue;
+                        const htmlStr = p.json ? ((await r.json()).contents || '') : await r.text();
+                        if (!htmlStr) continue;
+                        const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+                        const getMeta = sel => (doc.querySelector(sel)?.getAttribute('content') || '').trim();
+                        if (!meta.title) {
+                            meta.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.querySelector('h1')?.textContent || '').trim() || (doc.querySelector('title')?.textContent || '').trim();
+                        }
+                        if (!meta.image) {
+                            const rawImg = getMeta('meta[property="og:image"]') || getMeta('meta[property="og:image:secure_url"]') || getMeta('meta[property="og:image:url"]') || getMeta('meta[name="twitter:image"]') || getMeta('meta[name="twitter:image:src"]') || getMeta('meta[itemprop="image"]') || (doc.querySelector('link[rel="image_src"]')?.getAttribute('href') || '').trim() || (doc.querySelector('article img, main img, img[src^="http"]')?.getAttribute('src') || '').trim();
+                            if (rawImg) {
+                                try { meta.image = new URL(rawImg, url).href; } catch (e) {}
+                            }
+                        }
+                        if (!meta.description) {
+                            meta.description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
+                        }
+                    } catch (e) {}
+                }
+            }
+            if (meta.title || meta.image) {
+                linkPreviewCache.set(url, meta);
+                saveLinkPreviewCache();
+            }
+            return meta;
+        }
+
+        function ensureLinkPreview(url) {
+            if (!url || linkPreviewCache.has(url) || linkPreviewPending.has(url)) return;
+            linkPreviewPending.add(url);
+            fetchLinkPreview(url).then(meta => {
+                linkPreviewPending.delete(url);
+                if (meta && (meta.title || meta.image)) renderSoon();
+            }).catch(() => { linkPreviewPending.delete(url); });
+        }
+
+        function renderPostMediaHTML(mediaUrl, keySuffix = 'feed', linkMeta = null) {
             const m = parseMediaUrl(mediaUrl);
             if (!m) return '';
             const safe = safeUrl(m.url);
@@ -832,6 +962,14 @@
                 return `
                     <div class="mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-950 aspect-video">
                         <iframe class="w-full h-full" src="${esc(m.embedSrc)}" title="YouTube video player" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                `;
+            }
+
+            if (m.type === 'facebook') {
+                return `
+                    <div class="mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-950 aspect-video">
+                        <iframe class="w-full h-full" src="${esc(m.embedSrc)}" title="Facebook video player" frameborder="0" scrolling="no" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
                     </div>
                 `;
             }
@@ -868,14 +1006,21 @@
                 let host = 'ওয়েবসাইট';
                 try { host = new URL(m.url).hostname.replace(/^www\./, ''); } catch (e) {}
                 const fav = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+                const cached = (linkMeta && (linkMeta.title || linkMeta.image)) ? linkMeta : (linkPreviewCache.get(m.url) || null);
+                if (!cached || (!cached.title && !cached.image)) ensureLinkPreview(m.url);
+                const headline = (cached && cached.title) ? cached.title : host;
+                const previewImg = (cached && cached.image) ? safeUrl(cached.image) : safeUrl('https://s.wordpress.com/mshots/v1/' + encodeURIComponent(m.url) + '?w=800');
                 return `
-                    <button type="button" onclick="openLinkViewer('${safe}', '${esc(host)}')" class="w-full text-left mb-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 p-3 flex items-center gap-3 transition group">
-                        <img src="${esc(fav)}" alt="" class="w-9 h-9 rounded-lg border border-neutral-200 bg-white object-contain p-1 flex-shrink-0">
-                        <div class="min-w-0 flex-grow">
-                            <p class="text-xs font-bold text-emerald-900 truncate group-hover:underline">${esc(host)}</p>
-                            <p class="text-[11px] text-neutral-500 truncate">${safe}</p>
+                    <button type="button" onclick="openLinkViewer('${safe}', '${esc(headline)}')" class="w-full text-left mb-3.5 rounded-xl overflow-hidden border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 transition group block">
+                        ${previewImg ? `<img src="${previewImg}" alt="Link preview" class="w-full max-h-64 object-cover bg-neutral-100 border-b border-emerald-100">` : ''}
+                        <div class="p-3 flex items-center gap-3">
+                            <img src="${esc(fav)}" alt="" class="w-8 h-8 rounded-lg border border-neutral-200 bg-white object-contain p-1 flex-shrink-0">
+                            <div class="min-w-0 flex-grow">
+                                <p class="text-xs sm:text-sm font-bold text-neutral-900 line-clamp-2 group-hover:text-emerald-800 group-hover:underline">${esc(headline)}</p>
+                                <p class="text-[11px] text-emerald-700 font-medium truncate mt-0.5">${esc(host)}</p>
+                            </div>
+                            <span class="text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex-shrink-0">খুলুন</span>
                         </div>
-                        <span class="text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg flex-shrink-0">খুলুন</span>
                     </button>
                 `;
             }
@@ -975,6 +1120,7 @@
                 {
                     key: 'fajr',
                     name: 'ফজর',
+                    endTime: 'সকাল ০৬:২০',
                     timeRange: 'ভোর ০৫:০২ – সকাল ০৬:২০',
                     startMin: 5 * 60 + 2,
                     endMin: 6 * 60 + 20,
@@ -983,6 +1129,7 @@
                 {
                     key: 'dhuhr',
                     name: isFriday ? 'জুমুআ' : 'যোহর',
+                    endTime: 'বিকাল ০৩:৩৫',
                     timeRange: isFriday ? 'দুপুর ১২:০০ – বিকাল ০৩:৩৫' : 'দুপুর ১২:০৫ – বিকাল ০৩:৩৫',
                     startMin: 12 * 60,
                     endMin: 15 * 60 + 35,
@@ -993,6 +1140,7 @@
                 {
                     key: 'asr',
                     name: 'আসর',
+                    endTime: 'বিকাল ০৫:০৫',
                     timeRange: 'বিকাল ০৩:৩৬ – বিকাল ০৫:০৫',
                     startMin: 15 * 60 + 36,
                     endMin: 17 * 60 + 5,
@@ -1001,6 +1149,7 @@
                 {
                     key: 'maghrib',
                     name: 'মাগরিব',
+                    endTime: 'সন্ধ্যা ০৬:২৫',
                     timeRange: 'সন্ধ্যা ০৫:০৮ – সন্ধ্যা ০৬:২৫',
                     startMin: 17 * 60 + 8,
                     endMin: 18 * 60 + 25,
@@ -1009,6 +1158,7 @@
                 {
                     key: 'isha',
                     name: 'এশা',
+                    endTime: 'ভোর ০৫:০০',
                     timeRange: 'সন্ধ্যা ০৬:২৬ – ভোর ০৫:০০',
                     startMin: 18 * 60 + 26,
                     endMin: 24 * 60,
@@ -1032,7 +1182,8 @@
 
             if (mins < 12 * 60) {
                 return {
-                    name: 'ইশরাক / চাশতের পর যোহরের অপেক্ষা',
+                    name: 'ইশরাক / চাশত',
+                    endTime: 'দুপুর ১২:০৪',
                     timeRange: 'সকাল ০৬:২১ – দুপুর ১২:০৪',
                     statusLabel: 'পরবর্তী ওয়াক্ত: ' + (isFriday ? 'জুমুআ' : 'যোহর'),
                     fozilot: 'সূর্যোদয়ের কিছুক্ষণ পর চাশত/ইশরাকের নামাজ আদায় করা উত্তম। এর পরপরই যোহর/জুমুআর প্রস্তুতি, তিলাওয়াত ও জিকিরের মাধ্যমে সময় কাটানো অত্যন্ত ফজিলতপূর্ণ।'
@@ -1054,16 +1205,13 @@
             const bn = banglaDate(d);
             const ar = hijriDateBD(d);
             const namaj = getCurrentNamajInfo(d);
-
             return [
                 `বার: ${wd}`,
                 `ইংরেজি: ${en}`,
                 `বাংলা: ${bn}`,
                 `আরবি: ${ar}`,
                 ``,
-                `🕌 বর্তমান নামাজ (${namaj.statusLabel}): ${namaj.name}`,
-                `⏰ সময়: ${namaj.timeRange} (বাংলাদেশ সময়)`,
-                `📖 বিস্তারিত ফজিলত: ${namaj.fozilot}`
+                `📖 চলতি নামাজের ফজিলত (${namaj.name}): ${namaj.fozilot}`
             ].join('\n');
         }
 
@@ -1076,17 +1224,39 @@
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
             if (st.id === 'st4') {
+                const books = (Array.isArray(st.books) && st.books.length) ? st.books : DEFAULT_BOOKS;
                 const slot = Math.floor(Date.now() / getCardSyncMs(3));
-                const pr = PROVERBS[slot % PROVERBS.length];
-                return { ...st, text: `“${pr[0]}”\nঅর্থ: ${pr[1]}` };
+                const bk = books[slot % books.length];
+                return {
+                    ...st,
+                    title: 'আজকের বই',
+                    bookUrl: bk.url || 'https://www.hadithbd.com/books/',
+                    text: `📚 ${bk.title}${bk.author ? '\n✍️ লেখক: ' + bk.author : ''}\n— সূত্র: hadithbd.com/books/`
+                };
+            }
+            if (st.id === 'st6') {
+                const list = (Array.isArray(st.stories) && st.stories.length) ? st.stories : DEFAULT_EBANGLA_STORIES;
+                const slot = Math.floor(Date.now() / getCardSyncMs(5));
+                const item = list[slot % list.length];
+                return {
+                    ...st,
+                    title: 'আজকের জীবনী ও গল্প',
+                    storyUrl: item.url || 'https://www.ebanglalibrary.com/',
+                    text: `📖 ${item.title}${item.excerpt ? '\n\n' + item.excerpt : ''}\n— সূত্র: ebanglalibrary.com`
+                };
             }
             return st;
         }
 
         setInterval(() => {
             if (document.visibilityState === 'hidden') return;
-            const clockEl = document.getElementById('liveStandardClock');
-            if (clockEl) clockEl.textContent = getStandardTimeBD();
+            const namajEl = document.getElementById('liveNamajBadge');
+            if (namajEl) {
+                const nm = getCurrentNamajInfo();
+                const txt = `${nm.name} · শেষ ${nm.endTime}`;
+                const span = namajEl.querySelector('[data-namaj-text]');
+                if (span && span.textContent !== txt) span.textContent = txt;
+            }
             tvTick();
         }, 1000);
 
@@ -1102,15 +1272,11 @@
 
         // ---------- ৭. সর্বশেষ সংবাদ ----------
         const NEWS_SOURCES = [
-            { name: 'প্রথম আলো', rss: 'https://www.prothomalo.com/feed/' },
-            { name: 'যুগান্তর', rss: 'https://www.jugantor.com/feed/rss.xml' },
-            { name: 'কালের কণ্ঠ', rss: 'https://www.kalerkantho.com/rss.xml' },
-            { name: 'জাগো নিউজ', rss: 'https://www.jagonews24.com/rss/national.xml' },
-            { name: 'বাংলা নিউজ ২৪', rss: 'https://www.banglanews24.com/rss/national.xml' },
-            { name: 'বিবিসি বাংলা', rss: 'https://feeds.bbci.co.uk/bengali/rss.xml' },
-            { name: 'জাগো নিউজ আন্তর্জাতিক', rss: 'https://www.jagonews24.com/rss/international.xml' },
-            { name: 'জাগো নিউজ খেলা', rss: 'https://www.jagonews24.com/rss/sports.xml' },
-            { name: 'প্রথম আলো খেলা', rss: 'https://www.prothomalo.com/sports/feed' }
+            { name: 'সংবাদ ১', rss: 'https://rss.app/feeds/AzwSkwalP5vGVroJ.xml' },
+            { name: 'সংবাদ ২', rss: 'https://rss.app/feeds/hGJLGYwBWdMNiGh2.xml' },
+            { name: 'সংবাদ ৩', rss: 'https://rss.app/feeds/TiaTp1rI7NI1FRhi.xml' },
+            { name: 'সংবাদ ৪', rss: 'https://rss.app/feeds/d1beWEI7kJQ5bXkQ.xml' },
+            { name: 'সংবাদ ৫', rss: 'https://rss.app/feeds/KP6v8deSrCVkoDeL.xml' }
         ];
 
         // শুধু দেশ-বিদেশ ও খেলাধুলা; বিনোদন/লাইফস্টাইল সংবাদ বাদ
@@ -1130,36 +1296,63 @@
 
         function parseFeedXml(xml, srcName) {
             const doc = new DOMParser().parseFromString(xml, 'text/xml');
+            const chTitle = (doc.querySelector('channel > title')?.textContent || '').trim();
             return Array.from(doc.querySelectorAll('item')).slice(0, 12).map(it => {
                 const g = tag => (it.querySelector(tag)?.textContent || '').trim();
+                const link = g('link');
+                let source = g('source') || chTitle || srcName;
+                if (!source || /^rss/i.test(source)) {
+                    try { source = new URL(link).hostname.replace(/^www\./, ''); } catch (e) { source = srcName; }
+                }
                 return {
                     title: g('title'),
-                    link: g('link'),
+                    link,
                     time: parseFeedTime(g('pubDate')),
-                    source: srcName
+                    source: clip(source, 28)
                 };
             });
         }
 
         async function fetchFeedItems(src) {
             try {
+                const c0 = new AbortController();
+                const t0 = setTimeout(() => c0.abort(), 5500);
+                const r0 = await fetch(src.rss, { signal: c0.signal });
+                clearTimeout(t0);
+                if (r0.ok) {
+                    const items0 = parseFeedXml(await r0.text(), src.name);
+                    if (items0.length) return items0;
+                }
+            } catch (e) {}
+            try {
                 const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 6500);
                 if (f.status && f.status !== 'ok') throw new Error('rss2json');
+                const feedTitle = (f.feed && f.feed.title ? String(f.feed.title).trim() : '') || src.name;
                 const items = (f.items || []).slice(0, 12).map(i => ({
                     title: i.title,
                     link: i.link,
                     time: parseFeedTime(i.pubDate),
-                    source: src.name
+                    source: clip(feedTitle, 28)
                 }));
                 if (items.length) return items;
             } catch (e) {}
-            const c = new AbortController();
-            const t = setTimeout(() => c.abort(), 6500);
-            try {
-                const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(src.rss), { signal: c.signal });
-                if (!r.ok) throw new Error(r.status);
-                return parseFeedXml(await r.text(), src.name);
-            } finally { clearTimeout(t); }
+            const proxies = [
+                'https://api.allorigins.win/raw?url=' + encodeURIComponent(src.rss),
+                'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(src.rss)
+            ];
+            for (const pUrl of proxies) {
+                try {
+                    const c = new AbortController();
+                    const t = setTimeout(() => c.abort(), 6500);
+                    const r = await fetch(pUrl, { signal: c.signal });
+                    clearTimeout(t);
+                    if (r.ok) {
+                        const items = parseFeedXml(await r.text(), src.name);
+                        if (items.length) return items;
+                    }
+                } catch (e) {}
+            }
+            return [];
         }
 
         async function pushStoriesToCloud(extra = {}) {
@@ -1194,26 +1387,51 @@
                         all = all.concat(r.value);
                     }
                 });
+                const getNewsPriority = item => {
+                    const s = (String(item.source || '') + ' ' + String(item.link || '')).toLowerCase();
+                    if (/amardesh|আমার\s*দেশ/.test(s)) return 1;
+                    if (/bbc|বিবিসি/.test(s)) return 2;
+                    if (/prothomalo|প্রথম\s*আলো/.test(s)) return 3;
+                    if (/nayadiganta|নয়া\s*দিগন্ত|নয়া\s*দিগন্ত/.test(s)) return 4;
+                    if (/jugantor|যুগান্তর/.test(s)) return 5;
+                    return 6;
+                };
                 all = all
                     .map(i => ({
                         ...i,
-                        title: clip(i.title, 110)
+                        title: clip(i.title, 110),
+                        prio: getNewsPriority(i)
                     }))
-                    .filter(i => hasBengaliScript(i.title) && isHttpLink(i.link))
+                    .filter(i => i.title && isHttpLink(i.link))
                     .filter(i => !isEntertainmentNews(i))
                     .filter(i => !i.time || now - i.time < 48 * 3600 * 1000);
-                all.sort((a, b) => (b.time || 0) - (a.time || 0));
 
                 const seen = new Set();
-                const picked = [];
+                const uniqueAll = [];
                 const makeKey = title => title.replace(/[\s\u200c\u200d।,.\-–:‘’“”"']/g, '').slice(0, 40);
-
+                all.sort((a, b) => (a.prio - b.prio) || ((b.time || 0) - (a.time || 0)));
                 for (const i of all) {
                     const key = makeKey(i.title);
                     if (seen.has(key)) continue;
                     seen.add(key);
-                    picked.push(i);
-                    if (picked.length >= 7) break;
+                    uniqueAll.push(i);
+                }
+
+                // প্রতি সোর্স থেকে প্রাধান্য অনুযায়ী (আমার দেশ -> বিবিসি -> প্রথম আলো -> নয়া দিগন্ত -> যুগান্তর) মোট ১৫টি সংবাদ
+                const picked = [];
+                for (const p of [1, 2, 3, 4, 5, 6]) {
+                    const tier = uniqueAll.filter(x => x.prio === p).slice(0, p <= 5 ? 3 : 15);
+                    for (const x of tier) {
+                        if (picked.length >= 15) break;
+                        picked.push(x);
+                    }
+                    if (picked.length >= 15) break;
+                }
+                if (picked.length < 15) {
+                    for (const x of uniqueAll) {
+                        if (picked.length >= 15) break;
+                        if (!picked.includes(x)) picked.push(x);
+                    }
                 }
 
                 if (!picked.length) {
@@ -1221,7 +1439,7 @@
                     return false;
                 }
 
-                const news = picked.slice(0, 7).map(i => ({
+                const news = picked.slice(0, 15).map(i => ({
                     t: i.title,
                     u: i.link,
                     s: i.source,
@@ -1255,15 +1473,104 @@
             }
         }
 
-        // ---------- ৬. কুরআন ও হাদিস ----------
+        // ---------- ৬. কুরআন, হাদিস (ihadis.com) ও বই (hadithbd.com/books/) ----------
+        async function fetchHtmlViaProxy(targetUrl) {
+            const tries = [
+                { u: targetUrl, json: false },
+                { u: 'https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl), json: true },
+                { u: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl), json: false },
+                { u: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl), json: false }
+            ];
+            for (const p of tries) {
+                try {
+                    const c = new AbortController();
+                    const t = setTimeout(() => c.abort(), 6000);
+                    const r = await fetch(p.u, { signal: c.signal });
+                    clearTimeout(t);
+                    if (!r.ok) continue;
+                    const txt = p.json ? ((await r.json()).contents || '') : await r.text();
+                    if (txt && txt.length > 200) return txt;
+                } catch (e) {}
+            }
+            return '';
+        }
+
+        function parseIhadisDaily(htmlStr) {
+            if (!htmlStr) return {};
+            const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+            doc.querySelectorAll('script, style, noscript').forEach(el => el.remove());
+            const lines = (doc.body?.textContent || '')
+                .split(/\r?\n/)
+                .map(s => s.replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
+
+            const startIdx = lines.findIndex(l => l.includes('আজকের হাদিস'));
+            const endIdx = lines.findIndex((l, i) => i > startIdx && l.includes('শহরভিত্তিক নামাজের সময়'));
+            if (startIdx === -1) return {};
+            const sec = lines.slice(startIdx, endIdx > startIdx ? endIdx : startIdx + 60);
+
+            const isArabic = s => /[\u0600-\u06FF]/.test(s) && !hasBengaliScript(s);
+            const firstExp = sec.findIndex(l => l === 'ব্যাখ্যা');
+            if (firstExp === -1) return {};
+
+            const hadithSlice = sec.slice(0, firstExp + 2).filter(l => l !== 'আজকের হাদিস' && l !== 'আজকের আয়াত' && !l.startsWith('বিষয়সমূহ:'));
+            const hArabic = hadithSlice.find(isArabic) || '';
+            const hExp = sec[firstExp + 1] || '';
+            const hBangla = hadithSlice.find(l => hasBengaliScript(l) && l !== 'ব্যাখ্যা' && l !== hExp && !l.startsWith('বর্ণনাকারী:') && !l.startsWith('অধ্যায়:')) || '';
+            const hRef = hadithSlice.filter(l => l !== hBangla && l !== hExp && l !== 'ব্যাখ্যা' && !isArabic(l)).join(' · ');
+
+            let hadithText = '';
+            if (hBangla) {
+                hadithText = `${hArabic ? hArabic + '\n\n' : ''}“${hBangla}”${hRef ? '\n— ' + hRef : ''}${hExp ? '\n\n📖 ব্যাখ্যা: ' + hExp : ''}`;
+            }
+
+            const secondExp = sec.findIndex((l, i) => i > firstExp + 1 && l === 'ব্যাখ্যা');
+            let ayahText = '';
+            if (secondExp !== -1) {
+                const ayahSlice = sec.slice(firstExp + 2, secondExp + 2);
+                const aArabic = ayahSlice.find(isArabic) || '';
+                const aExp = sec[secondExp + 1] || '';
+                const aBangla = ayahSlice.find(l => hasBengaliScript(l) && l !== 'ব্যাখ্যা' && l !== aExp && !l.startsWith('সূরা:') && !l.startsWith('জুজ:')) || '';
+                const aRef = ayahSlice.filter(l => l !== aBangla && l !== aExp && l !== 'ব্যাখ্যা' && !isArabic(l)).join(' · ');
+                if (aBangla) {
+                    ayahText = `${aArabic ? aArabic + '\n\n' : ''}“${aBangla}”${aRef ? '\n— ' + aRef : ''}${aExp ? '\n\n📖 ব্যাখ্যা: ' + aExp : ''}`;
+                }
+            }
+
+            return { hadithText, ayahText };
+        }
+
+        function parseHadithbdBooks(htmlStr) {
+            if (!htmlStr) return [];
+            const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+            const seen = new Set();
+            const out = [];
+            doc.querySelectorAll('a[href*="/books/"]').forEach(a => {
+                const href = a.getAttribute('href') || '';
+                if (!href || href === '/books/' || href.endsWith('/books') || href.includes('#')) return;
+                let fullUrl = '';
+                try { fullUrl = new URL(href, 'https://www.hadithbd.com/books/').href; } catch (e) { return; }
+                const title = (a.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!title || title.length < 3 || !hasBengaliScript(title) || seen.has(fullUrl)) return;
+                seen.add(fullUrl);
+                let author = '';
+                const parentTxt = (a.parentElement?.textContent || '').replace(/\s+/g, ' ').trim();
+                if (parentTxt.length > title.length) {
+                    author = parentTxt.replace(title, '').trim();
+                }
+                out.push({ title, author: clip(author, 70), url: fullUrl });
+            });
+            return out;
+        }
+
         async function refreshOtherStoriesEvery6Hours(force = false) {
             if (!auth.currentUser || storyBusy) return false;
-            const skipAyah = isManual(1), skipHadith = isManual(2);
-            if (skipAyah && skipHadith) {
-                if (force) showToast('কুরআন ও হাদিস কার্ড এখন ম্যানুয়াল মোডে আছে।', true);
+            const skipAyah = isManual(1), skipHadith = isManual(2), skipBooks = isManual(3);
+            if (skipAyah && skipHadith && skipBooks) {
+                if (force) showToast('কার্ডগুলো এখন ম্যানুয়াল মোডে আছে।', true);
                 return false;
             }
-            const minSyncMs = Math.min(getCardSyncMs(1), getCardSyncMs(2));
+            const minSyncMs = Math.min(getCardSyncMs(1), getCardSyncMs(2), getCardSyncMs(3));
             if (!force && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
             storyBusy = true;
             try {
@@ -1272,39 +1579,49 @@
                 let ok = 0;
 
                 await Promise.all([
-                    skipAyah ? null : (async () => {
-                        for (let a = 0; a < 4; a++) {
-                            try {
-                                const n = ((slot * 37 + a * 911) % 6236) + 1;
-                                const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
-                                if (!Array.isArray(d)) continue;
-                                const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
-                                const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
-                                if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
-                                const sNum = bn.surah.number;
-                                const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
-                                const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
-                                next[1] = {
-                                    ...next[1],
-                                    id: 'st2',
-                                    title: 'আজকের কুরআন আয়াত',
-                                    text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
-                                };
-                                ok++;
-                                return;
-                            } catch (e) {}
+                    (skipAyah && skipHadith) ? null : (async () => {
+                        const ihHtml = await fetchHtmlViaProxy('https://ihadis.com/');
+                        const parsed = parseIhadisDaily(ihHtml);
+                        if (!skipAyah && parsed.ayahText) {
+                            next[1] = { ...next[1], id: 'st2', title: 'আজকের কুরআন আয়াত', text: parsed.ayahText };
+                            ok++;
                         }
-                    })(),
-                    skipHadith ? null : (async () => {
-                        const editions = [
-                            ['ben-bukhari', 4000, 'সহীহ বুখারী'],
-                            ['ben-muslim', 3000, 'সহীহ মুসলিম'],
-                            ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
-                        ];
-                        for (const [ed, max, name] of editions) {
+                        if (!skipHadith && parsed.hadithText) {
+                            next[2] = { ...next[2], id: 'st3', title: 'আজকের হাদিস', text: parsed.hadithText };
+                            ok++;
+                        }
+                        if (!skipAyah && !parsed.ayahText) {
                             for (let a = 0; a < 3; a++) {
                                 try {
-                                    const n = ((slot * 53 + a * 617) % max) + 1;
+                                    const n = ((slot * 37 + a * 911) % 6236) + 1;
+                                    const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
+                                    if (!Array.isArray(d)) continue;
+                                    const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
+                                    const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
+                                    if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
+                                    const sNum = bn.surah.number;
+                                    const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
+                                    const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
+                                    next[1] = {
+                                        ...next[1],
+                                        id: 'st2',
+                                        title: 'আজকের কুরআন আয়াত',
+                                        text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
+                                    };
+                                    ok++;
+                                    break;
+                                } catch (e) {}
+                            }
+                        }
+                        if (!skipHadith && !parsed.hadithText) {
+                            const editions = [
+                                ['ben-bukhari', 4000, 'সহীহ বুখারী'],
+                                ['ben-muslim', 3000, 'সহীহ মুসলিম'],
+                                ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
+                            ];
+                            for (const [ed, max, name] of editions) {
+                                try {
+                                    const n = ((slot * 53) % max) + 1;
                                     const h = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${ed}/${n}.json`);
                                     const first = h.hadiths && h.hadiths[0];
                                     const t = (h.text || (first && first.text) || '').trim();
@@ -1317,15 +1634,75 @@
                                         text: `“${t}”\n— ${name}, হাদিস নং: ${bnNum(num)}`
                                     };
                                     ok++;
-                                    return;
+                                    break;
                                 } catch (e) {}
                             }
                         }
+                    })(),
+                    skipBooks ? null : (async () => {
+                        const hbHtml = await fetchHtmlViaProxy('https://www.hadithbd.com/books/');
+                        const books = parseHadithbdBooks(hbHtml);
+                        const list = books.length ? books : DEFAULT_BOOKS;
+                        const bk = list[slot % list.length];
+                        next[3] = {
+                            ...next[3],
+                            id: 'st4',
+                            title: 'আজকের বই',
+                            books: list.slice(0, 60),
+                            bookUrl: bk.url || 'https://www.hadithbd.com/books/',
+                            text: `📚 ${bk.title}${bk.author ? '\n✍️ লেখক: ' + bk.author : ''}\n— সূত্র: hadithbd.com/books/`
+                        };
+                        ok++;
+                    })(),
+                    isManual(5) ? null : (async () => {
+                        let stories = [];
+                        try {
+                            const wp = await fetchJson('https://www.ebanglalibrary.com/wp-json/wp/v2/posts?per_page=15', 5500);
+                            if (Array.isArray(wp)) {
+                                stories = wp.map(p => {
+                                    const tmp = document.createElement('div');
+                                    tmp.innerHTML = (p.title?.rendered || '') + '|||' + (p.excerpt?.rendered || '');
+                                    const parts = (tmp.textContent || '').split('|||');
+                                    return {
+                                        title: (parts[0] || '').replace(/\s+/g, ' ').trim(),
+                                        excerpt: clip((parts[1] || '').replace(/\s+/g, ' ').trim(), 160),
+                                        url: p.link || 'https://www.ebanglalibrary.com/'
+                                    };
+                                }).filter(x => x.title);
+                            }
+                        } catch (e) {}
+                        if (!stories.length) {
+                            const ebHtml = await fetchHtmlViaProxy('https://www.ebanglalibrary.com/');
+                            if (ebHtml) {
+                                const doc = new DOMParser().parseFromString(ebHtml, 'text/html');
+                                const seen = new Set();
+                                doc.querySelectorAll('article a, .entry-title a, h2 a, h3 a').forEach(a => {
+                                    const href = a.getAttribute('href') || '';
+                                    const t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+                                    if (!t || t.length < 4 || !hasBengaliScript(t) || !href.startsWith('http') || seen.has(href)) return;
+                                    seen.add(href);
+                                    stories.push({ title: t, url: href });
+                                });
+                            }
+                        }
+                        const list = stories.length ? stories : DEFAULT_EBANGLA_STORIES;
+                        const daySlot = Math.floor(Date.now() / (24 * 3600 * 1000));
+                        const item = list[daySlot % list.length];
+                        next[5] = {
+                            ...next[5],
+                            id: 'st6',
+                            title: 'আজকের জীবনী ও গল্প',
+                            syncHours: 24,
+                            stories: list.slice(0, 30),
+                            storyUrl: item.url || 'https://www.ebanglalibrary.com/',
+                            text: `📖 ${item.title}${item.excerpt ? '\n\n' + item.excerpt : ''}\n— সূত্র: ebanglalibrary.com`
+                        };
+                        ok++;
                     })()
                 ]);
 
                 if (ok === 0) {
-                    if (force) showToast('এই মুহূর্তে কুরআন/হাদিস আনা যায়নি। পরে আবার চেষ্টা করুন।', true);
+                    if (force) showToast('এই মুহূর্তে কুরআন/হাদিস/বই আনা যায়নি। পরে আবার চেষ্টা করুন।', true);
                     return false;
                 }
                 fixedStories = next;
@@ -1339,7 +1716,7 @@
                     }, { merge: true }).catch(() => {});
                 }
                 render();
-                if (force) showToast('কুরআন ও হাদিস আপডেট হয়েছে!');
+                if (force) showToast('কুরআন, হাদিস ও বই আপডেট হয়েছে!');
                 return true;
             } catch (e) {
                 return false;
@@ -1567,7 +1944,7 @@
                 if (d.exists && Array.isArray(d.data().items)) {
                     const cloudItems = d.data().items;
                     cloudItems.forEach((item, idx) => {
-                        if (idx < 5 && validStory(item, idx)) {
+                        if (idx < STORY_DEFAULTS.length && validStory(item, idx)) {
                             fixedStories[idx] = { ...STORY_DEFAULTS[idx], ...item };
                         }
                     });
@@ -2196,14 +2573,14 @@
 
         function renderFeed() {
             const currentStory = liveStory(fixedStories[storyIndex % fixedStories.length]);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
+            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-book', st5: 'fa-newspaper', st6: 'fa-feather-pointed' };
             const visiblePosts = state.posts;
 
             return `
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-5 flex-grow w-full space-y-4">
                     <div class="soft-green-box p-4 sm:p-5">
-                        <div class="flex items-start gap-3.5">
+                        <div class="flex items-start gap-3.5 cursor-pointer" onclick="openStoryModal('${esc(currentStory.id)}')">
                             <div class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
                                 <i class="fa-solid ${storyIcons[currentStory.id] || 'fa-star'} text-base"></i>
                             </div>
@@ -2212,11 +2589,14 @@
                                     <span class="text-xs font-bold text-emerald-900">
                                         ${esc(currentStory.title)}${currentStory.id === 'st5' && currentStory.mode !== 'manual' && newsUpdatedAt ? ' · ' + timeAgo(newsUpdatedAt) : ''}
                                     </span>
-                                    ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? `
-                                        <span id="liveStandardClock" class="text-[11px] font-bold bg-white text-neutral-900 border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">
-                                            ${esc(getStandardTimeBD())}
-                                        </span>
-                                    ` : ''}
+                                    ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? (() => {
+                                        const nm = getCurrentNamajInfo();
+                                        return `
+                                        <span id="liveNamajBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-xs tabular-nums">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                            <span data-namaj-text>${esc(nm.name)} · শেষ ${esc(nm.endTime)}</span>
+                                        </span>`;
+                                    })() : ''}
                                 </div>
                                 ${renderStoryBody(currentStory)}
                             </div>
@@ -2286,10 +2666,10 @@
             const rawSt = fixedStories.find(x => x.id === state.activeStoryModalId);
             if (!rawSt) return '';
             const st = liveStory(rawSt);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
+            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-book', st5: 'fa-newspaper', st6: 'fa-feather-pointed' };
             let bodyHtml = '';
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
-                bodyHtml = `<ul class="space-y-2.5 list-disc list-inside text-sm text-neutral-800">${st.news.slice(0, 7).map(n => {
+                bodyHtml = `<ul class="space-y-2.5 list-disc list-inside text-sm text-neutral-800">${st.news.slice(0, 15).map(n => {
                     const u = isHttpLink(n.u) ? safeUrl(n.u) : '';
                     const t = esc(n.t);
                     return `
@@ -2300,7 +2680,7 @@
                     `;
                 }).join('')}</ul>`;
             } else {
-                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>`;
+                bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>${st.id === 'st4' && st.bookUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.bookUrl)}', 'বই পড়ুন')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">📖 বইটি পড়ুন</button>` : ''}${st.id === 'st6' && st.storyUrl ? `<button type="button" onclick="openLinkViewer('${safeUrl(st.storyUrl)}', 'জীবনী ও গল্প')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold mt-2">📖 সম্পূর্ণ পড়ুন</button>` : ''}`;
             }
             return `
                 <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeStoryModal();">
@@ -2323,7 +2703,6 @@
         }
 
         function renderStoryBody(st) {
-            const openBtn = label => `<button type="button" onclick="openStoryModal('${st.id}')" class="mt-2 text-xs font-bold text-emerald-800 hover:underline">${label}</button>`;
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
                 const list = st.news.slice(0, 3);
                 return `<ul class="mt-2 space-y-1.5 list-disc list-inside text-xs sm:text-sm text-neutral-800">${list.map(n => {
@@ -2331,15 +2710,15 @@
                     const t = esc(n.t);
                     return `
                         <li class="leading-snug break-words">
-                            ${u ? `<button type="button" onclick="openLinkViewer('${u}', '${esc(n.s)}')" class="text-left font-semibold text-neutral-900 hover:text-emerald-800 hover:underline">${t}</button>` : `<span class="font-semibold text-neutral-900">${t}</span>`}
+                            ${u ? `<button type="button" onclick="event.stopPropagation(); openLinkViewer('${u}', '${esc(n.s)}')" class="text-left font-semibold text-neutral-900 hover:text-emerald-800 hover:underline">${t}</button>` : `<span class="font-semibold text-neutral-900">${t}</span>`}
                             <span class="text-[11px] text-neutral-500"> (${esc(n.s)}${n.d ? ' · ' + esc(timeAgo(n.d)) : ''})</span>
                         </li>
                     `;
-                }).join('')}</ul>${st.news.length > 3 ? openBtn('বিস্তারিত') : ''}`;
+                }).join('')}</ul>${st.news.length > 3 ? '<p class="text-xs font-bold text-emerald-800 mt-1 tracking-widest">...</p>' : ''}`;
             }
             const txt = String(st.text || '');
             const big = txt.length > 260 || txt.split('\n').length > 7;
-            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? openBtn('বিস্তারিত') : ''}`;
+            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>`;
         }
 
         function goStory(i) {
@@ -2413,9 +2792,12 @@
             if (!post.comments) post.comments = [];
             const commentsToShow = isModal ? post.comments : post.comments.slice(-2);
 
+            const hasText = !!(post.content || '').trim();
+            const contentUrl = (!post.image && hasText) ? ((String(post.content).match(/https?:\/\/[^\s<>"']+/) || [])[0] || '') : '';
+            const cardMedia = post.image || contentUrl;
             return `
                 <div data-post-card="${esc(post.id)}" class="clean-card p-5 relative">
-                    <div class="flex justify-between items-start mb-3">
+                    <div class="flex justify-between items-start mb-2.5">
                         <div class="flex items-center space-x-3 cursor-pointer" onclick="viewUserProfile('${esc(post.authorPhone)}')">
                             <div class="relative flex-shrink-0">
                                 <img src="${safeUrl(post.authorAvatar || getAutoAvatar())}" class="w-10 h-10 rounded-full border border-emerald-200 object-cover">
@@ -2449,12 +2831,14 @@
                         })()}
                     </div>
 
-                    <div class="text-neutral-800 text-sm leading-relaxed mb-3.5 whitespace-pre-line">
-                        <span>${hashText(isModal ? post.content : displayText)}</span>
-                        ${isLong && !isModal ? `<button onclick="openPostModal('${esc(post.id)}')" class="text-emerald-700 font-bold ml-1 hover:underline focus:outline-none text-xs">বিস্তারিত...</button>` : ''}
-                    </div>
+                    ${hasText ? `
+                        <div class="text-neutral-800 text-sm leading-relaxed mb-2.5 whitespace-pre-line">
+                            <span>${hashText(isModal ? post.content : displayText)}</span>
+                            ${isLong && !isModal ? `<button onclick="openPostModal('${esc(post.id)}')" class="text-emerald-700 font-bold ml-1 hover:underline focus:outline-none text-xs">বিস্তারিত...</button>` : ''}
+                        </div>
+                    ` : ''}
 
-                    ${post.image ? renderPostMediaHTML(post.image, isModal ? 'modal_' + post.id : 'feed_' + post.id) : ''}
+                    ${cardMedia ? renderPostMediaHTML(cardMedia, isModal ? 'modal_' + post.id : 'feed_' + post.id, post.linkMeta || null) : ''}
 
                     <div data-react-summary="${esc(post.id)}" class="flex items-center justify-between text-[11px] text-neutral-500 border-b border-neutral-100 pb-2 mb-2.5 min-h-[26px] tabular-nums">
                         <div>
@@ -3337,22 +3721,23 @@
             const myBookmarks = state.currentUser.bookmarks || [];
             const sites = state.essentialSites || [];
 
+            const subCountLabel = tab === 'tv'
+                ? `${bnNum(totalChannelsCount)}টি চ্যানেল`
+                : tab === 'sites'
+                    ? `${bnNum(sites.length)}টি লিংক`
+                    : `${bnNum(myBookmarks.length)}/৫টি লিংক`;
+
             return `
                 ${renderNavbar()}
-                <main class="max-w-3xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
+                <main class="max-w-5xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
                     <div class="soft-green-box p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                                    <i class="fa-regular fa-window-maximize text-emerald-700"></i> খোলা জানালা
-                                </h3>
-                                <span class="text-[11px] text-emerald-800 font-semibold">· ${bnNum(totalChannelsCount)}টি চ্যানেল</span>
-                            </div>
-                            <select aria-label="খোলা জানালা সেকশন" onchange="state.windowTab = this.value; if(this.value !== 'tv') state.activeChannelModal = null; render();" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-emerald-950 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <select aria-label="খোলা জানালা সাবমেনু" onchange="state.windowTab = this.value; if(this.value !== 'tv') state.activeChannelModal = null; render();" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-emerald-950 text-xs font-bold focus:outline-none focus:border-emerald-600">
                                 <option value="tv" ${tab === 'tv' ? 'selected' : ''}>📺 টেলিভিশন</option>
                                 <option value="sites" ${tab === 'sites' ? 'selected' : ''}>🌐 প্রয়োজনীয় সাইট</option>
                                 <option value="bookmarks" ${tab === 'bookmarks' ? 'selected' : ''}>🔖 বুকমার্ক</option>
                             </select>
+                            <span class="text-xs text-emerald-900 font-bold bg-white/80 border border-emerald-200 px-2.5 py-1 rounded-full">${subCountLabel}</span>
                         </div>
 
                         ${tab === 'tv' ? `
@@ -3373,111 +3758,107 @@
                                 `).join('')}
                             </div>
                         ` : ''}
-                    </div>
 
-                    ${tab === 'tv' ? `
-                        <div class="clean-card p-5 space-y-4">
-                            <div class="flex items-center justify-between gap-2">
-                                <h2 class="text-lg font-bold text-neutral-900 flex items-center gap-2">
-                                    <i class="fa-regular fa-window-maximize text-emerald-600"></i> ${selCh ? esc(selCh.name) : 'বৈঠকখানা'}
-                                </h2>
-                                <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(getTodayKeyBD())}</span>
-                            </div>
-                            ${main}
-                        </div>
-
-                        ${list.length > 0 ? `
-                            <div class="clean-card p-4 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(list.length)})</h3>
-                                    ${info.allEnded ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">সব অনুষ্ঠান চলমান — যেকোনোটি দেখতে পারবেন</span>' : ''}
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    ${list.map((item, idx) => {
-                                        const isPlaying = info.mode === 'playing' && idx === info.idx;
-                                        const isLocked = !info.allEnded && Date.now() < item.startMs;
-                                        const titleLabel = item.description || item.subtitle || 'অনুষ্ঠান';
-                                        return `
-                                            <button type="button" onclick="playTvIndex(${idx})" class="px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition w-full ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : isLocked ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
-                                                <div class="min-w-0">
-                                                    <span class="block text-xs font-semibold truncate">${isLocked ? '<i class="fa-solid fa-lock text-[10px] mr-1"></i>' : ''}${bnNum(idx + 1)}. ${esc(titleLabel)}</span>
-                                                    <span class="block text-[10px] mt-0.5 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
-                                                </div>
-                                                <span class="text-[11px] font-bold flex-shrink-0 tabular-nums px-2 py-0.5 rounded-full ${isPlaying ? 'bg-emerald-600 text-white' : 'bg-neutral-100 text-neutral-600'}">${formatTvDurationShortBn(item)}</span>
-                                            </button>`;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        ` : ''}
-                    ` : ''}
-
-                    ${tab === 'sites' ? `
-                        <div class="clean-card p-5 space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-globe text-emerald-600"></i> প্রয়োজনীয় সাইট (${bnNum(sites.length)})
-                                </h2>
-                            </div>
-                            ${sites.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-8">এখনো কোনো প্রয়োজনীয় সাইট যুক্ত করা হয়নি।</p>' : `
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        ${tab === 'sites' ? `
+                            ${sites.length === 0 ? '<p class="text-center text-xs text-emerald-800 py-3">এখনো কোনো প্রয়োজনীয় সাইট যুক্ত করা হয়নি।</p>' : `
+                                <div class="flex flex-wrap items-start gap-4 py-1">
                                     ${sites.map(s => {
                                         const logo = s.logoUrl || getSiteFaviconUrl(s.url);
                                         const su = safeUrl(s.url);
                                         return `
-                                            <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="p-3.5 rounded-xl border border-neutral-200 hover:border-emerald-400 hover:bg-emerald-50/40 bg-white flex items-center gap-3 text-left transition">
-                                                <img src="${safeUrl(logo)}" alt="${esc(s.name)}" class="w-10 h-10 rounded-full border border-emerald-200 object-cover bg-white p-0.5 flex-shrink-0">
-                                                <div class="min-w-0">
-                                                    <p class="text-xs font-bold text-neutral-900 truncate">${esc(s.name)}</p>
-                                                    <p class="text-[10px] text-emerald-700 truncate">খুলুন</p>
+                                            <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="flex flex-col items-center gap-1.5 w-[76px] group focus:outline-none">
+                                                <div class="w-16 h-16 rounded-full border-2 border-emerald-500 bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center p-1">
+                                                    <img src="${safeUrl(logo)}" alt="${esc(s.name)}" class="w-full h-full object-cover rounded-full">
                                                 </div>
+                                                <span class="text-[11px] font-bold text-neutral-900 truncate w-full text-center">${esc(s.name)}</span>
                                             </button>
                                         `;
                                     }).join('')}
                                 </div>
                             `}
+                        ` : ''}
+
+                        ${tab === 'bookmarks' ? `
+                            ${myBookmarks.length === 0 ? '<p class="text-center text-xs text-emerald-800 py-2">আপনার কোনো বুকমার্ক নেই। নিচে থেকে যোগ করুন।</p>' : `
+                                <div class="flex flex-wrap items-start gap-4 py-1">
+                                    ${myBookmarks.map(b => {
+                                        const su = safeUrl(b.url);
+                                        const logo = b.photoUrl || getSiteFaviconUrl(b.url);
+                                        return `
+                                            <button type="button" onclick="openLinkViewer('${su}', '${esc(b.name)}')" class="flex flex-col items-center gap-1.5 w-[76px] group focus:outline-none">
+                                                <div class="w-16 h-16 rounded-full border-2 border-emerald-500 bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center p-1">
+                                                    <img src="${safeUrl(logo)}" alt="${esc(b.name)}" class="w-full h-full object-cover rounded-full">
+                                                </div>
+                                                <span class="text-[11px] font-bold text-neutral-900 truncate w-full text-center">${esc(b.name)}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        ` : ''}
+                    </div>
+
+                    ${tab === 'tv' ? `
+                        <div class="grid grid-cols-1 ${list.length > 0 ? 'lg:grid-cols-12' : ''} gap-4 items-start">
+                            <div class="clean-card p-5 space-y-4 ${list.length > 0 ? 'lg:col-span-8' : ''}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h2 class="text-lg font-bold text-neutral-900 flex items-center gap-2">
+                                        <i class="fa-regular fa-window-maximize text-emerald-600"></i> ${selCh ? esc(selCh.name) : 'বৈঠকখানা'}
+                                    </h2>
+                                    <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(getTodayKeyBD())}</span>
+                                </div>
+                                ${main}
+                            </div>
+
+                            ${list.length > 0 ? `
+                                <div class="clean-card p-4 space-y-2.5 lg:col-span-4">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(list.length)})</h3>
+                                        ${info.allEnded ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">সব চলমান</span>' : ''}
+                                    </div>
+                                    <div class="flex items-stretch gap-2.5 overflow-x-auto pb-2">
+                                        ${list.map((item, idx) => {
+                                            const isPlaying = info.mode === 'playing' && idx === info.idx;
+                                            const isLocked = !info.allEnded && Date.now() < item.startMs;
+                                            const titleLabel = item.description || item.subtitle || 'অনুষ্ঠান';
+                                            return `
+                                                <button type="button" onclick="playTvIndex(${idx})" class="flex-shrink-0 w-52 px-3 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : isLocked ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
+                                                    <div class="min-w-0">
+                                                        <span class="block text-xs font-semibold truncate">${isLocked ? '<i class="fa-solid fa-lock text-[10px] mr-1"></i>' : ''}${bnNum(idx + 1)}. ${esc(titleLabel)}</span>
+                                                        <span class="block text-[10px] mt-0.5 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
+                                                    </div>
+                                                    <span class="text-[11px] font-bold flex-shrink-0 tabular-nums px-2 py-0.5 rounded-full ${isPlaying ? 'bg-emerald-600 text-white' : 'bg-neutral-100 text-neutral-600'}">${formatTvDurationShortBn(item)}</span>
+                                                </button>`;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
                         </div>
                     ` : ''}
 
                     ${tab === 'bookmarks' ? `
-                        <div class="clean-card p-5 space-y-4">
+                        <div class="clean-card p-4 space-y-3">
                             <div class="flex items-center justify-between">
-                                <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-bookmark text-emerald-600"></i> আমার বুকমার্ক (${bnNum(myBookmarks.length)}/৫)
-                                </h2>
+                                <span class="text-xs font-bold text-neutral-800">নতুন বুকমার্ক যোগ করুন (${bnNum(myBookmarks.length)}/৫)</span>
                                 <span class="text-[11px] text-neutral-500">শুধু আপনিই দেখতে পাবেন</span>
                             </div>
-
                             ${myBookmarks.length < 5 ? `
-                                <form onsubmit="handleAddBookmark(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                <form onsubmit="handleAddBookmark(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                     <input type="text" id="bookmarkName" required maxlength="40" placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                     <input type="url" id="bookmarkUrl" required placeholder="https://example.com" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">বুকমার্ক যোগ করুন</button>
                                 </form>
                             ` : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl font-semibold">সর্বোচ্চ ৫টি বুকমার্ক পূর্ণ হয়েছে। নতুন যোগ করতে আগের একটি বাদ দিন।</p>'}
-
-                            ${myBookmarks.length === 0 ? '<p class="text-center text-xs text-neutral-500 py-6">আপনার কোনো বুকমার্ক নেই।</p>' : `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    ${myBookmarks.map(b => {
-                                        const su = safeUrl(b.url);
-                                        const logo = b.photoUrl || getSiteFaviconUrl(b.url);
-                                        return `
-                                            <div class="p-3 rounded-xl border border-neutral-200 bg-white flex items-center justify-between gap-2">
-                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(b.name)}')" class="flex items-center gap-3 min-w-0 flex-grow text-left group">
-                                                    <img src="${safeUrl(logo)}" alt="${esc(b.name)}" class="w-9 h-9 rounded-full border border-emerald-200 object-cover bg-white p-0.5 flex-shrink-0">
-                                                    <div class="min-w-0">
-                                                        <p class="text-xs font-bold text-neutral-900 truncate group-hover:text-emerald-700">${esc(b.name)}</p>
-                                                        <p class="text-[10px] text-neutral-500 truncate">${su}</p>
-                                                    </div>
-                                                </button>
-                                                <div class="flex items-center gap-1 flex-shrink-0">
-                                                    <button type="button" onclick="editBookmark('${esc(b.id)}')" class="text-neutral-500 hover:text-emerald-700 p-1.5 text-xs" title="এডিট"><i class="fa-solid fa-pen"></i></button>
-                                                    <button type="button" onclick="deleteBookmark('${esc(b.id)}')" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs" title="বাদ দিন"><i class="fa-solid fa-trash"></i></button>
-                                                </div>
-                                            </div>
-                                        `;
-                                    }).join('')}
+                            ${myBookmarks.length > 0 ? `
+                                <div class="flex flex-wrap gap-2 pt-2 border-t border-neutral-100">
+                                    ${myBookmarks.map(b => `
+                                        <span class="inline-flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-800">
+                                            <span class="truncate max-w-[110px]">${esc(b.name)}</span>
+                                            <button type="button" onclick="deleteBookmark('${esc(b.id)}')" class="text-rose-500 hover:text-rose-700 leading-none" title="মুছুন" aria-label="মুছুন"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+                                        </span>
+                                    `).join('')}
                                 </div>
-                            `}
+                            ` : ''}
                         </div>
                     ` : ''}
                 </main>
@@ -3550,8 +3931,8 @@
                         <div class="flex items-center justify-center gap-1.5 mt-2 flex-wrap">
                             <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold">${esc(user.profession)}</span>
                             ${isOwnProfile ? `
-                                <button type="button" onclick="openSavedPostsModal()" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3 py-0.5 rounded-full font-semibold transition">
-                                    <i class="fa-solid fa-bookmark text-[10px]"></i> সংরক্ষিত পোস্ট (${bnNum((state.currentUser.savedPosts || []).length)}/৩)
+                                <button type="button" onclick="openSavedPostsModal()" aria-label="সংরক্ষিত পোস্ট" title="সংরক্ষিত পোস্ট (${bnNum((state.currentUser.savedPosts || []).length)}/৩)" class="w-7 h-7 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-bookmark text-xs"></i>
                                 </button>
                                 <div class="relative">
                                     <button type="button" onclick="toggleProfileGear(event)" aria-label="প্রোফাইল সেটিংস" title="প্রোফাইল সেটিংস" class="w-7 h-7 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition">
@@ -4304,8 +4685,9 @@
             const name = (document.getElementById('bookmarkName')?.value || '').trim();
             const url = (document.getElementById('bookmarkUrl')?.value || '').trim();
             if (!name || !url) return;
-            const photoUrl = getSiteFaviconUrl(url);
-            const next = [...cur, { id: 'bm_' + Date.now(), name, url, photoUrl }];
+            const preview = await fetchLinkPreview(url).catch(() => null);
+            const photoUrl = (preview && preview.image) ? preview.image : getSiteFaviconUrl(url);
+            const next = [...cur, { id: 'bm_' + Date.now(), name: name || (preview && preview.title) || url, url, photoUrl }];
             state.currentUser.bookmarks = next;
             const u = state.users.find(x => x.phone === state.currentUser.phone);
             if (u) u.bookmarks = next;
@@ -4547,7 +4929,7 @@
         function openLinkViewer(url, title = 'ওয়েবসাইট') {
             const safe = safeUrl(url);
             if (!safe) return;
-            state.linkViewer = { url: safe, title };
+            state.linkViewer = { url: safe, title, mode: 'page', readerHtml: '', readerLoading: false };
             render();
         }
 
@@ -4556,25 +4938,88 @@
             render();
         }
 
+        async function toggleLinkViewerMode() {
+            if (!state.linkViewer) return;
+            if (state.linkViewer.mode === 'reader') {
+                state.linkViewer.mode = 'page';
+                render();
+                return;
+            }
+            state.linkViewer.mode = 'reader';
+            if (state.linkViewer.readerHtml || state.linkViewer.readerLoading) {
+                render();
+                return;
+            }
+            state.linkViewer.readerLoading = true;
+            render();
+            try {
+                const rawHtml = await fetchHtmlViaProxy(state.linkViewer.url);
+                if (rawHtml) {
+                    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+                    doc.querySelectorAll('script, style, noscript, nav, footer, header, aside, iframe, form').forEach(el => el.remove());
+                    const h1 = (doc.querySelector('h1')?.textContent || doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || doc.title || state.linkViewer.title).trim();
+                    const ogImg = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+                    const container = doc.querySelector('article, main, .entry-content, .post-content, #content') || doc.body;
+                    const paras = Array.from(container ? container.querySelectorAll('p, h2, h3, li') : [])
+                        .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+                        .filter(t => t.length > 20)
+                        .slice(0, 40);
+                    state.linkViewer.readerHtml = `
+                        <div class="max-w-2xl mx-auto p-5 sm:p-7 space-y-4">
+                            <h1 class="text-lg sm:text-xl font-bold text-neutral-900 leading-snug">${esc(h1)}</h1>
+                            ${ogImg ? `<img src="${safeUrl(ogImg)}" alt="Link preview" class="w-full max-h-72 object-cover rounded-xl border border-neutral-200">` : ''}
+                            ${paras.length
+                                ? paras.map(p => `<p class="text-sm text-neutral-800 leading-relaxed">${esc(p)}</p>`).join('')
+                                : '<p class="text-sm text-neutral-500">এই পেজের মূল লেখা আলাদা করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</p>'}
+                        </div>`;
+                } else {
+                    state.linkViewer.readerHtml = '<div class="p-8 text-center text-sm text-neutral-500">পেজটি লোড করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</div>';
+                }
+            } catch (e) {
+                state.linkViewer.readerHtml = '<div class="p-8 text-center text-sm text-neutral-500">পেজটি লোড করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</div>';
+            }
+            if (state.linkViewer) {
+                state.linkViewer.readerLoading = false;
+                render();
+            }
+        }
+
         function renderLinkViewerModal() {
             if (!state.linkViewer) return '';
-            const { url, title } = state.linkViewer;
+            const { url, title, mode, readerHtml, readerLoading } = state.linkViewer;
+            let host = '';
+            try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
             return `
                 <div class="fixed inset-0 bg-neutral-950/75 backdrop-blur-xs z-[85] flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeLinkViewer();">
                     <div class="bg-white border border-neutral-200 rounded-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-                        <div class="px-4 py-2.5 bg-emerald-600 text-white flex items-center justify-between gap-3 flex-shrink-0">
+                        <div class="px-4 py-2.5 bg-emerald-600 text-white flex items-center justify-between gap-2 flex-shrink-0">
                             <div class="flex items-center gap-2 min-w-0">
-                                <i class="fa-solid fa-shield-halved text-xs text-emerald-100"></i>
-                                <span class="text-xs font-bold truncate">${esc(title)} · অ্যাড-ফ্রি ভিউ</span>
+                                <i class="fa-solid fa-globe text-xs text-emerald-100 flex-shrink-0"></i>
+                                <div class="min-w-0">
+                                    <span class="block text-xs font-bold truncate">${esc(title)}</span>
+                                    ${host ? `<span class="block text-[10px] text-emerald-100 truncate">${esc(host)}</span>` : ''}
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2 flex-shrink-0">
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <button type="button" onclick="toggleLinkViewerMode()" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">
+                                    ${mode === 'reader' ? 'সরাসরি পেজ' : 'পাঠযোগ্য ভিউ'}
+                                </button>
                                 <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">নতুন ট্যাবে খুলুন</a>
                                 <button type="button" onclick="closeLinkViewer()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-full bg-white text-neutral-900 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center font-bold shadow-xs transition">
                                     <i class="fa-solid fa-xmark text-sm"></i>
                                 </button>
                             </div>
                         </div>
-                        <iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" class="w-full flex-grow bg-white border-0" title="${esc(title)}"></iframe>
+                        ${mode === 'reader' ? `
+                            <div class="w-full flex-grow bg-white overflow-y-auto">
+                                ${readerLoading ? '<div class="p-10 text-center text-xs text-neutral-500">লোড হচ্ছে...</div>' : readerHtml}
+                            </div>
+                        ` : `
+                            <div class="px-3 py-1 bg-neutral-100 border-b border-neutral-200 text-[11px] text-neutral-600 flex items-center justify-between gap-2 flex-shrink-0">
+                                <span>পেজটি এখানে না দেখালে <strong>পাঠযোগ্য ভিউ</strong> বা <strong>নতুন ট্যাবে খুলুন</strong> চাপুন।</span>
+                            </div>
+                            <iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" class="w-full flex-grow bg-white border-0" title="${esc(title)}"></iframe>
+                        `}
                     </div>
                 </div>
             `;
@@ -4602,17 +5047,38 @@
                     ctx.drawImage(img, 0, 0, w, h);
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
                     window._pendingProfilePhotoData = dataUrl;
+                    window._pendingProfilePhotoDelete = false;
                     const prev = document.getElementById('editPhotoPreview');
                     if (prev) prev.src = dataUrl;
+                    const delBtn = document.getElementById('deleteProfilePhotoBtn');
+                    if (delBtn) delBtn.classList.remove('hidden');
                 };
                 img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
 
+        function markDeleteProfilePhoto() {
+            window._pendingProfilePhotoData = null;
+            window._pendingProfilePhotoDelete = true;
+            const prev = document.getElementById('editPhotoPreview');
+            if (prev) prev.src = getAutoAvatar();
+            const delBtn = document.getElementById('deleteProfilePhotoBtn');
+            if (delBtn) delBtn.classList.add('hidden');
+            const inp = document.getElementById('editPhotoFile');
+            if (inp) inp.value = '';
+        }
+
+        function hasCustomProfilePhoto(u) {
+            const p = String((u && u.profilePhoto) || '');
+            return !!p && p !== getAutoAvatar() && !p.startsWith('data:image/svg+xml');
+        }
+
         function renderEditProfileModal() {
             const curEmail = auth.currentUser?.email || state.currentUser.email || '';
             window._pendingProfilePhotoData = null;
+            window._pendingProfilePhotoDelete = false;
+            const canDeletePhoto = hasCustomProfilePhoto(state.currentUser);
             return `
                 <div id="editProfileModal" onclick="if(event.target===this) closeEditProfileModal();" class="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
                     <div class="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 relative shadow-xl my-auto">
@@ -4624,11 +5090,16 @@
                             <div class="flex items-center gap-3.5 bg-neutral-50 p-3 rounded-xl border border-neutral-200">
                                 <img id="editPhotoPreview" src="${safeUrl(state.currentUser.profilePhoto)}" alt="Preview" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 bg-white flex-shrink-0">
                                 <div class="min-w-0">
-                                    <label for="editPhotoFile" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition">
-                                        <i class="fa-solid fa-camera"></i> গ্যালারি / ডিভাইস থেকে ছবি দিন
-                                    </label>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <label for="editPhotoFile" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition">
+                                            <i class="fa-solid fa-camera"></i> ${canDeletePhoto ? 'পরিবর্তন করুন' : 'ছবি দিন'}
+                                        </label>
+                                        <button type="button" id="deleteProfilePhotoBtn" onclick="markDeleteProfilePhoto()" class="${canDeletePhoto ? '' : 'hidden '}inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                                            <i class="fa-solid fa-trash text-[11px]"></i> মুছুন
+                                        </button>
+                                    </div>
                                     <input type="file" id="editPhotoFile" accept="image/*" onchange="handleProfilePhotoFileSelect(this)" class="hidden">
-                                    <p class="text-[10px] text-neutral-500 mt-1">শুধুমাত্র ডিভাইস বা গ্যালারি থেকে ছবি আপলোড করা যাবে</p>
+                                    <p class="text-[10px] text-neutral-500 mt-1">ডিভাইস বা গ্যালারি থেকে ছবি পরিবর্তন বা মুছতে পারবেন</p>
                                 </div>
                             </div>
                             <div>
@@ -4826,6 +5297,12 @@
             const image = (iEl ? iEl.value : '').trim();
             if (!content && !image) return;
 
+            let linkMeta = null;
+            const mediaTarget = image || ((content.match(/https?:\/\/[^\s<>"']+/) || [])[0] || '');
+            if (mediaTarget && parseMediaUrl(mediaTarget)?.type === 'link') {
+                linkMeta = await fetchLinkPreview(mediaTarget).catch(() => null);
+            }
+
             const newPost = {
                 id: 'p_' + Date.now(),
                 authorPhone: state.currentUser.phone,
@@ -4834,6 +5311,7 @@
                 authorAvatar: state.currentUser.profilePhoto,
                 content,
                 image,
+                ...(linkMeta && (linkMeta.title || linkMeta.image) ? { linkMeta } : {}),
                 date: 'এইমাত্র',
                 createdAt: Date.now(),
                 reactions: { 'Masaallah': [], 'Dua Roilo': [], 'Innalillah': [] },
@@ -4891,6 +5369,13 @@
             if (!content && !image) { showToast('পোস্ট ফাঁকা রাখা যাবে না!', true); return; }
             post.content = content;
             post.image = image;
+            if (image && parseMediaUrl(image)?.type === 'link') {
+                const lm = await fetchLinkPreview(image).catch(() => null);
+                if (lm && (lm.title || lm.image)) post.linkMeta = lm;
+                else delete post.linkMeta;
+            } else {
+                delete post.linkMeta;
+            }
             post.editedAt = Date.now();
             closeEditPost();
             await saveDataToCloud();
@@ -5162,7 +5647,11 @@
             state.currentUser.profession = prof;
             state.currentUser.location = document.getElementById('editLocation').value.trim();
             state.currentUser.sscBatch = sscBatch;
-            if (window._pendingProfilePhotoData) {
+            if (window._pendingProfilePhotoDelete) {
+                state.currentUser.profilePhoto = getAutoAvatar();
+                window._pendingProfilePhotoDelete = false;
+                window._pendingProfilePhotoData = null;
+            } else if (window._pendingProfilePhotoData) {
                 state.currentUser.profilePhoto = window._pendingProfilePhotoData;
                 window._pendingProfilePhotoData = null;
             }
