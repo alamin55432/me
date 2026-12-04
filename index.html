@@ -89,7 +89,7 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const CACHE_KEY = "boithokkhana_live_cards_v19";
+        const CACHE_KEY = "boithokkhana_live_cards_v23";
         const MAX_ACTIVE_CHATS = 3;
 
         const PAGE_OPTIONS = [
@@ -158,6 +158,90 @@
 
         const DEFAULT_KOBITA_LIST = [
             {
+                title: 'পাঞ্জেরী',
+                author: 'ফররুখ আহমদ',
+                poem: `রাত পোহাবার কত দেরি পাঞ্জেরী?
+এখনো তোমার আসমান ভরা মেঘে?
+সেতারা, হেলাল এখনো ওঠেনি জেগে?
+তুমি মাস্তুলে, আমি দাঁড় টানি ভুলে;
+অসীম কুয়াশা জাগে শূন্যতা ঘেরি।
+
+রাত পোহাবার কত দেরি পাঞ্জেরী?
+দীর্ঘ রাত্রি, এখনও হয়নি শেষ,
+শোনা যায় ওই নীল দরিয়ায় দিক-হারা ক্রন্দন;
+তবু জাগে আশা—ভোরের সূর্য আনবে নতুন দেশ॥`
+            },
+            {
+                title: 'প্রার্থনা',
+                author: 'কবি গোলাম মোস্তফা',
+                poem: `অনন্ত অসীম প্রেমময় তুমি
+বিচার দিনের স্বামী,
+যত গুণগান হে চিরমহান
+তোমারি অন্তর্যামী।
+
+দ্যুলোক ভূলোক সবারে ছাড়িয়া
+তোমারি চরণে পড়িয়া লুটিয়া
+তোমারি সকাশে মাগিছে শরণ
+তোমারি করুণাকামী॥
+
+সরল সঠিক পুণ্য পন্থা
+মোদেরে দাও গো বলি’
+চালাও সে-পথে যে-পথে তোমার
+প্রিয়জন গেছে চলি’॥`
+            },
+            {
+                title: 'খেয়া-পারের তরণী',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `যাত্রীরা রাত্রে হতেছে জড়ো,
+হবে নাকি আজ মহা ঝড়ো!
+তরণী পুরানো, মাঝি নয় জানা,
+ভয়াতুর প্রাণ কাঁপে ঘন ঘন,
+কাঁদে অসহায়—“আল্লাহ! বাঁচাও!”
+
+মাঝি হেসে কয়—“ভয় কী রে ভাই!
+আবু বকর, উমর, উসমান, আলী যে নাইয়া;
+কর্‌বে এ পার ভব-পারাবার,
+মোহাম্মদেরই নাম লয়ে আয়!”`
+            },
+            {
+                title: 'বাজিছে দামামা, বাঁধ রে আমামা',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `বাজিছে দামামা, বাঁধ রে আমামা
+শির উঁচু করি মুসলমান!
+দাওয়াত এসেছে নয়া জমানার,
+ভাঙা কেল্লায় ওড়ে নিশান!
+
+মুখেতে কালেমা, হাতে তলোয়ার,
+বুকে ইসলামী জোশ দুর্বার,
+হৃদয়ে লইয়া এশ্‌কে আল্লা,
+চল্‌ আগে চল্‌ বাজায়ে শান্‌॥`
+            },
+            {
+                title: 'তোমার সৃষ্টি যদি হয় এত সুন্দর',
+                author: 'মতিউর রহমান মল্লিক',
+                poem: `তোমার সৃষ্টি যদি হয় এত সুন্দর
+না জানি তবে তুমি কত সুন্দর!
+হে প্রভু দয়াময়, হে পরোয়ারদেগার,
+তুমি যে মহান, তুমি যে সুন্দর॥
+
+পাহাড় নদী আর সাগর-বেলা,
+পাখির কূজনে সকাল-বেলা,
+তোমারই মহিমা গায় নিরন্তর,
+তুমি যে মহান, তুমি যে সুন্দর॥`
+            },
+            {
+                title: 'ইসলামের ঐ সওদা লয়ে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `ইসলামের ঐ সওদা লয়ে এল নবীন সওদাগর।
+বদ-নসীব আয়, আয় গুনাহগার নতুন করে সওদা কর॥
+
+জীবন-ভরা লোকসানে তোর ভরে গেছে শূন্য ঘর,
+এই সওদাতে পাবি রে তুই আখিরাতের রত্ন-বর॥
+
+দুনিয়া-দারির মিছে মায়ায় ভুলে আছিস দিন-রাত,
+ডাকছে তোরে নবির বাণী—হাতে তুলে নে হাতে-হাত॥`
+            },
+            {
                 title: 'ত্রিভুবনের প্রিয় মুহাম্মদ',
                 author: 'কাজী নজরুল ইসলাম',
                 poem: `ত্রিভুবনের প্রিয় মুহাম্মদ এল রে দুনিয়ায়।
@@ -167,40 +251,26 @@
 আজকে খুশির ঢল নেমেছে ধূসর সাহারায়॥
 
 দেখ আমিনা মায়ের কোলে, দোলে শিশু ইসলাম দোলে,
-কচি মুখে শাহাদাতের বাণী সে শোনায়॥
-
-আজকে যত পাপী ও তাপী, সব গুনাহের পেল মাফি,
-দুনিয়া হতে বে-ইনসাফি জুলুম নিল বিদায়॥
-
-নিখিল দরুদ পড়ে লয়ে নাম, সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম,
-জীন ও পরী ফেরেশতা সালাম জানায় নবির পায়॥`
+কচি মুখে শাহাদাতের বাণী সে শোনায়॥`
             },
             {
-                title: 'আল্লাহ আমার প্রভু',
-                author: 'কাজী নজরুল ইসলাম',
-                poem: `আল্লাহ আমার প্রভু, আমার নাহি নাহি ভয়।
-আমার নবি মুহাম্মদ, যাঁহার তারিফ জগৎময়॥
-
-আমার কিসের শঙ্কা, কোরআন আমার ডঙ্কা,
-ইসলাম আমার ধর্ম, মুসলিম আমার পরিচয়॥
-
-কালেমা আমার তাবিজ, তৌহিদ আমার মুর্শিদ,
-ঈমান আমার বর্ম, হেলাল আমার খুশির জ্যোতির্ময়॥
-
-আল্লাহু আকবর ধ্বনি, আমার জীবন-সঞ্জীবনী,
-মৃত্যু আমার শাহাদাত, খোদার পথে চির-অক্ষয়॥`
+                title: 'সাত সাগরের মাঝি',
+                author: 'ফররুখ আহমদ',
+                poem: `কেটেছে রঙিন মখমল দিন, নতুন সফর আজ,
+শুনছি আবার নোনা দরিয়ার ডাকছে গম্ভীর সাজ।
+হে মাঝি! এবার তোলো পাল, ছাড়ো জীর্ণ তটরেখা,
+আঁধার রাত্রি পেরিয়ে সামনে আলোর মিনার দেখা॥`
             },
             {
-                title: 'খোদার প্রেমে শরাব পিয়ে',
-                author: 'কাজী নজরুল ইসলাম',
-                poem: `খোদার প্রেমে শরাব পিয়ে বেহুঁশ হয়ে রই পড়ে।
-ছেড়ে মস্‌জিদ আমার মুর্শিদ এল যে এই খান্‌কাতে॥
+                title: 'শিশুর প্রার্থনা (লব পে আতি হ্যায় দুয়া)',
+                author: 'আল্লামা ইকবাল (অনুবাদ)',
+                poem: `মোদের ওষ্ঠে আসে দুয়া, হয়ে মনের আশা;
+জীবন মোর হোক প্রদীপ সম, ছড়ায় আলোর ভাষা।
+আমার দ্বারা দূর হোক যেন দুনিয়ার অন্ধকার,
+আলোয় আলোয় ভরে উঠুক প্রতিটি প্রান্তর॥
 
-দুনিয়াদারির ফিকির ভুলে, ফকির হয়েছি তারি কুলে,
-তারি নামের তসবি জপি, রাত-দিন মোর অশ্রু ঝরে॥
-
-চাই না বেহেশত, চাই না হুর, প্রেম-দরিয়ায় ডুবব দূর,
-দিদার যদি মেলে তাঁর, এই দুনিয়া কি আর ধরে॥`
+হে প্রভু, গরিব-দুঃখীর প্রতি দাও ভালোবাসা,
+সত্য ও ন্যায়ের পথেই থাকুক চির-প্রত্যাশা॥`
             },
             {
                 title: 'তোরা দেখে যা আমিনা মায়ের কোলে',
@@ -213,42 +283,6 @@
 কুল-মখলুকে আজ ধ্বনি ওঠে—কে এল ওই,
 আহমদ এল ওই—খোদার হাবিব এল ওই।
 দোলে তৌহিদেরই বাণী চাঁদের কোলে॥`
-            },
-            {
-                title: 'ইসলামের ঐ সওদা লয়ে',
-                author: 'কাজী নজরুল ইসলাম',
-                poem: `ইসলামের ঐ সওদা লয়ে এল নবীন সওদাগর।
-বদ-নসীব আয়, আয় গুনাহগার নতুন করে সওদা কর॥
-
-জীবন-ভরা লোকসানে তোর ভরে গেছে শূন্য ঘর,
-এই সওদাতে পাবি রে তুই আখিরাতের রত্ন-বর॥
-
-দুনিয়া-দারির মিছে মায়ে ভুলে আছিস দিন-রাত,
-ডাকছে তোরে নবির বাণী—হাতে তুলে নে হাতে-হাত॥`
-            },
-            {
-                title: 'হে নামাজী! আমার ঘরে নামাজ পড় আজ',
-                author: 'কাজী নজরুল ইসলাম',
-                poem: `হে নামাজী! আমার ঘরে নামাজ পড় আজ।
-দিলাম তোমার চরণ-তলে হৃদয়-জায়নামাজ॥
-
-আমি গুনাহগার বে-খবর, নামাজ পড়ার নাই অবসর,
-তব চরণ-ছোঁয়ায় আমার ঘুচবে মনের লাজ॥
-
-জানি তোমার মন-মসজিদে নিত্য জ্বলে নূর,
-আমার মনের আঁধার ঘরে সেই আলো দাও দূর॥`
-            },
-            {
-                title: 'রমজানের ঐ রোজার শেষে',
-                author: 'কাজী নজরুল ইসলাম',
-                poem: `ও মন রমজানের ঐ রোজার শেষে এল খুশির ঈদ।
-তুই আপনাকে আজ বিলিয়ে দে, শোন আসমানি তাগিদ॥
-
-তোর সোনা-দানা, বালাখানা সব রাহে লিল্লাহ
-দে যাকাত, মুর্দা মুসলিমের আজ ভাঙাইতে নিদ॥
-
-আজ পড়বি ঈদের নামাজ রে মন সেই সে ঈদগাহে,
-যে ময়দানে সব গাজী মুসলিম হয়েছে শহীদ॥`
             }
         ];
 
@@ -570,7 +604,7 @@
             if (!t || t.tagName !== 'IMG' || t.dataset.fb) return;
             t.dataset.fb = 1;
             if (t.alt === 'Link preview') {
-                t.style.display = 'none';
+                return;
             } else if (t.alt === 'Post image' || t.alt === 'Popup image') {
                 if (t.parentElement) t.parentElement.style.display = 'none';
             } else {
@@ -957,63 +991,54 @@
             } catch (e) {}
         }
 
+        function parseHtmlMeta(htmlStr, url) {
+            const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+            const getMeta = sel => (doc.querySelector(sel)?.getAttribute('content') || '').trim();
+            const docTitle = (doc.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
+            const title = docTitle || getMeta('meta[property="og:title"]') || getMeta('meta[name="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.querySelector('h1')?.textContent || '').trim();
+            const rawImg = getMeta('meta[property="og:image"]') || getMeta('meta[name="og:image"]') || getMeta('meta[property="og:image:secure_url"]') || getMeta('meta[property="og:image:url"]') || getMeta('meta[name="twitter:image"]') || getMeta('meta[name="twitter:image:src"]') || getMeta('meta[itemprop="image"]') || (doc.querySelector('link[rel="image_src"]')?.getAttribute('href') || '').trim() || (doc.querySelector('article img[src^="http"], main img[src^="http"], img[src^="http"]')?.getAttribute('src') || '').trim();
+            let image = '';
+            if (rawImg) { try { image = new URL(rawImg, url).href; } catch (e) {} }
+            const description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
+            return { title, image, description };
+        }
+
         async function fetchLinkPreview(url) {
             if (!url || !/^https?:\/\//i.test(url)) return null;
             const existing = linkPreviewCache.get(url);
             if (existing && (existing.title || existing.image)) return existing;
+            const fastTries = [
+                fetchJson('https://api.microlink.io?url=' + encodeURIComponent(url), 2800).then(ml => {
+                    if (!ml || ml.status !== 'success' || !ml.data) throw new Error('ml');
+                    const m = {
+                        title: (ml.data.title || '').trim(),
+                        image: (ml.data.image && ml.data.image.url) || (ml.data.logo && ml.data.logo.url) || '',
+                        description: (ml.data.description || '').trim()
+                    };
+                    if (!m.title && !m.image) throw new Error('empty');
+                    return m;
+                }),
+                fetchJson('https://jsonlink.io/api/extract?url=' + encodeURIComponent(url), 2800).then(jl => {
+                    if (!jl) throw new Error('jl');
+                    const m = {
+                        title: String(jl.title || '').trim(),
+                        image: (Array.isArray(jl.images) && jl.images[0]) || '',
+                        description: String(jl.description || '').trim()
+                    };
+                    if (!m.title && !m.image) throw new Error('empty');
+                    return m;
+                }),
+                fetchJson('https://api.allorigins.win/get?url=' + encodeURIComponent(url), 3000).then(ao => {
+                    if (!ao || !ao.contents) throw new Error('ao');
+                    const m = parseHtmlMeta(ao.contents, url);
+                    if (!m.title && !m.image) throw new Error('empty');
+                    return m;
+                })
+            ];
             let meta = { title: '', image: '', description: '' };
             try {
-                const ml = await fetchJson('https://api.microlink.io?url=' + encodeURIComponent(url), 3500);
-                if (ml && ml.status === 'success' && ml.data) {
-                    meta.title = (ml.data.title || '').trim();
-                    meta.image = (ml.data.image && ml.data.image.url) || (ml.data.logo && ml.data.logo.url) || '';
-                    meta.description = (ml.data.description || '').trim();
-                }
+                meta = await Promise.any(fastTries);
             } catch (e) {}
-            if (!meta.title || !meta.image) {
-                try {
-                    const jl = await fetchJson('https://jsonlink.io/api/extract?url=' + encodeURIComponent(url), 3500);
-                    if (jl) {
-                        if (!meta.title && jl.title) meta.title = String(jl.title).trim();
-                        if (!meta.image && Array.isArray(jl.images) && jl.images[0]) meta.image = jl.images[0];
-                        if (!meta.description && jl.description) meta.description = String(jl.description).trim();
-                    }
-                } catch (e) {}
-            }
-            if (!meta.title || !meta.image) {
-                const proxies = [
-                    { u: 'https://api.allorigins.win/get?url=' + encodeURIComponent(url), json: true },
-                    { u: 'https://corsproxy.io/?' + encodeURIComponent(url), json: false },
-                    { u: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url), json: false },
-                    { u: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url), json: false }
-                ];
-                for (const p of proxies) {
-                    if (meta.title && meta.image) break;
-                    try {
-                        const c = new AbortController();
-                        const t = setTimeout(() => c.abort(), 3800);
-                        const r = await fetch(p.u, { signal: c.signal });
-                        clearTimeout(t);
-                        if (!r.ok) continue;
-                        const htmlStr = p.json ? ((await r.json()).contents || '') : await r.text();
-                        if (!htmlStr) continue;
-                        const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
-                        const getMeta = sel => (doc.querySelector(sel)?.getAttribute('content') || '').trim();
-                        if (!meta.title) {
-                            meta.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.querySelector('h1')?.textContent || '').trim() || (doc.querySelector('title')?.textContent || '').trim();
-                        }
-                        if (!meta.image) {
-                            const rawImg = getMeta('meta[property="og:image"]') || getMeta('meta[name="og:image"]') || getMeta('meta[property="og:image:secure_url"]') || getMeta('meta[property="og:image:url"]') || getMeta('meta[name="twitter:image"]') || getMeta('meta[name="twitter:image:src"]') || getMeta('meta[itemprop="image"]') || (doc.querySelector('link[rel="image_src"]')?.getAttribute('href') || '').trim() || (doc.querySelector('article img[src^="http"], main img[src^="http"], img[src^="http"]')?.getAttribute('src') || '').trim();
-                            if (rawImg) {
-                                try { meta.image = new URL(rawImg, url).href; } catch (e) {}
-                            }
-                        }
-                        if (!meta.description) {
-                            meta.description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
-                        }
-                    } catch (e) {}
-                }
-            }
             if (meta.title || meta.image) {
                 linkPreviewCache.set(url, meta);
                 saveLinkPreviewCache();
@@ -1084,36 +1109,27 @@
             if (m.type === 'link') {
                 let host = 'ওয়েবসাইট';
                 try { host = new URL(m.url).hostname.replace(/^www\./, ''); } catch (e) {}
-                const fav = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+                const fav = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128';
                 const cached = (linkMeta && (linkMeta.title || linkMeta.image)) ? linkMeta : (linkPreviewCache.get(m.url) || null);
                 if (!cached || (!cached.title && !cached.image)) ensureLinkPreview(m.url);
                 const headline = (cached && cached.title) ? cached.title : host;
                 const previewImg = (cached && cached.image) ? safeUrl(cached.image) : '';
                 return `
-                    <button type="button" onclick="openLinkViewer('${safe}', '${esc(headline)}')" class="w-full text-left mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-white hover:bg-neutral-50 transition group block shadow-xs">
+                    <a href="${safe}" target="_blank" rel="noopener noreferrer" class="w-full text-left mb-3.5 rounded-xl overflow-hidden border border-neutral-200 bg-white transition group block">
                         ${previewImg ? `
-                            <div class="w-full aspect-video max-h-72 bg-neutral-100 overflow-hidden">
-                                <img src="${previewImg}" alt="Link preview" class="w-full h-full object-cover group-hover:scale-[1.01] transition duration-300">
-                            </div>
-                            <div class="px-4 py-3 bg-neutral-100/90 border-t border-neutral-200">
-                                <div class="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-neutral-500 font-semibold">
-                                    <img src="${esc(fav)}" alt="" class="w-3.5 h-3.5 rounded-xs object-contain flex-shrink-0">
-                                    <span class="truncate">${esc(host)}</span>
-                                </div>
-                                <p class="text-[15px] font-bold text-neutral-900 leading-snug line-clamp-2 mt-1 group-hover:underline">${esc(headline)}</p>
-                                ${cached && cached.description ? `<p class="text-xs text-neutral-600 line-clamp-1 mt-1">${esc(clip(cached.description, 120))}</p>` : ''}
+                            <div class="w-full aspect-video max-h-60 bg-neutral-100 overflow-hidden">
+                                <img src="${previewImg}" alt="Link preview" onerror="swapBrokenSocialImg(this, '${esc(fav)}')" class="w-full h-full object-cover">
                             </div>
                         ` : `
-                            <div class="p-3.5 flex items-center gap-3 bg-neutral-100/90">
-                                <img src="${esc(fav)}" alt="" class="w-11 h-11 rounded-xl border border-neutral-200 bg-white object-contain p-1.5 flex-shrink-0">
-                                <div class="min-w-0 flex-grow">
-                                    <p class="text-[11px] uppercase tracking-wide text-neutral-500 font-semibold truncate">${esc(host)}</p>
-                                    <p class="text-sm font-bold text-neutral-900 line-clamp-2 mt-0.5 group-hover:underline">${esc(headline)}</p>
-                                    ${cached && cached.description ? `<p class="text-xs text-neutral-600 truncate mt-0.5">${esc(clip(cached.description, 100))}</p>` : ''}
-                                </div>
+                            <div class="w-full h-24 bg-[#f0f2f5] flex items-center justify-center">
+                                <img src="${esc(fav)}" alt="" class="w-12 h-12 rounded-xl border border-neutral-200 bg-white object-contain p-2">
                             </div>
                         `}
-                    </button>
+                        <div class="px-3.5 py-2.5 bg-[#f0f2f5] border-t border-neutral-200">
+                            <p class="text-[11px] uppercase tracking-wide text-neutral-500 font-medium truncate">${esc(host)}</p>
+                            <p class="text-sm font-bold text-neutral-900 leading-snug line-clamp-2 mt-0.5 group-hover:underline">${esc(headline)}</p>
+                        </div>
+                    </a>
                 `;
             }
 
@@ -1316,6 +1332,7 @@
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
             if (st.id === 'st4') {
+                if (st.text && st.text.trim()) return st;
                 const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
                 const item = DEFAULT_KOBITA_LIST[daySlot % DEFAULT_KOBITA_LIST.length];
                 return {
@@ -1394,18 +1411,19 @@
         }
 
         async function fetchFeedItems(src) {
-            try {
+            const directTry = (async () => {
                 const c0 = new AbortController();
-                const t0 = setTimeout(() => c0.abort(), 5500);
-                const r0 = await fetch(src.rss, { signal: c0.signal });
-                clearTimeout(t0);
-                if (r0.ok) {
+                const t0 = setTimeout(() => c0.abort(), 3500);
+                try {
+                    const r0 = await fetch(src.rss, { signal: c0.signal });
+                    if (!r0.ok) throw new Error(r0.status);
                     const items0 = parseFeedXml(await r0.text(), src.name);
-                    if (items0.length) return items0;
-                }
-            } catch (e) {}
-            try {
-                const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 6500);
+                    if (!items0.length) throw new Error('empty');
+                    return items0;
+                } finally { clearTimeout(t0); }
+            })();
+            const rss2jTry = (async () => {
+                const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 3800);
                 if (f.status && f.status !== 'ok') throw new Error('rss2json');
                 const feedTitle = (f.feed && f.feed.title ? String(f.feed.title).trim() : '') || src.name;
                 const items = (f.items || []).slice(0, 12).map(i => ({
@@ -1414,24 +1432,19 @@
                     time: parseFeedTime(i.pubDate),
                     source: clip(feedTitle, 28)
                 }));
-                if (items.length) return items;
+                if (!items.length) throw new Error('empty');
+                return items;
+            })();
+            try {
+                return await Promise.any([directTry, rss2jTry]);
             } catch (e) {}
-            const proxies = [
-                'https://api.allorigins.win/raw?url=' + encodeURIComponent(src.rss),
-                'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(src.rss)
-            ];
-            for (const pUrl of proxies) {
-                try {
-                    const c = new AbortController();
-                    const t = setTimeout(() => c.abort(), 6500);
-                    const r = await fetch(pUrl, { signal: c.signal });
-                    clearTimeout(t);
-                    if (r.ok) {
-                        const items = parseFeedXml(await r.text(), src.name);
-                        if (items.length) return items;
-                    }
-                } catch (e) {}
-            }
+            try {
+                const ao = await fetchJson('https://api.allorigins.win/get?url=' + encodeURIComponent(src.rss), 3800);
+                if (ao && ao.contents) {
+                    const items = parseFeedXml(ao.contents, src.name);
+                    if (items.length) return items;
+                }
+            } catch (e) {}
             return [];
         }
 
@@ -1644,6 +1657,52 @@
             return out;
         }
 
+        const KOBITA_RSS_URL = 'https://rss.app/feeds/gX9ZTeId8xDLGC0F.xml';
+        const KOBITA_FILTER_RE = /নজরুল|ফররুখ|গোলাম মোস্তফা|আল মাহমুদ|মতিউর রহমান মল্লিক|আসাদ বিন হাফিজ|ইকবাল|ইসলাম|আল্লাহ|নবি|নবী|মুহাম্মদ|রসুল|রাসূল|খোদা|নামাজ|কোরআন|কুরআন|রমজান|ঈদ|দেশ|বাংলা|স্বদেশ|মাতৃভূমি|স্বাধীনতা|শহীদ|বিজয়|পতাকা|জন্মভূমি|বঙ্গ/;
+
+        function stripPoemHtml(htmlStr) {
+            const d = document.createElement('div');
+            d.innerHTML = String(htmlStr || '')
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<\/p>/gi, '\n\n')
+                .replace(/<\/div>/gi, '\n');
+            return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        async function fetchKobitaFromRss() {
+            let rawItems = [];
+            try {
+                const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(KOBITA_RSS_URL), 4000);
+                if (f && (!f.status || f.status === 'ok') && Array.isArray(f.items)) {
+                    rawItems = f.items.map(i => ({
+                        title: clip(stripPoemHtml(i.title || ''), 120),
+                        author: clip(stripPoemHtml(i.author || ''), 60),
+                        poem: clip(stripPoemHtml(i.content || i.description || ''), 2400)
+                    }));
+                }
+            } catch (e) {}
+            if (!rawItems.length) {
+                try {
+                    const ao = await fetchJson('https://api.allorigins.win/get?url=' + encodeURIComponent(KOBITA_RSS_URL), 4000);
+                    if (ao && ao.contents) {
+                        const doc = new DOMParser().parseFromString(ao.contents, 'text/xml');
+                        rawItems = Array.from(doc.querySelectorAll('item, entry')).map(it => {
+                            const g = tag => (it.querySelector(tag)?.textContent || '').trim();
+                            return {
+                                title: clip(stripPoemHtml(g('title')), 120),
+                                author: clip(stripPoemHtml(g('creator') || g('author')), 60),
+                                poem: clip(stripPoemHtml(g('encoded') || g('description') || g('content')), 2400)
+                            };
+                        });
+                    }
+                } catch (e) {}
+            }
+            const valid = rawItems.filter(x => x.title && x.poem);
+            const matched = valid.filter(x => KOBITA_FILTER_RE.test(x.title + ' ' + x.poem));
+            const picked = matched.length ? matched : valid;
+            return picked.length ? picked : DEFAULT_KOBITA_LIST;
+        }
+
         async function refreshOtherStoriesEvery6Hours(force = false) {
             if (!auth.currentUser || storyBusy) return false;
             const skipAyah = isManual(1), skipHadith = isManual(2), skipBooks = isManual(3);
@@ -1711,14 +1770,16 @@
                         }
                     })(),
                     skipBooks ? null : (async () => {
+                        const list = await fetchKobitaFromRss();
                         const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
-                        const item = DEFAULT_KOBITA_LIST[daySlot % DEFAULT_KOBITA_LIST.length];
+                        const item = list[daySlot % list.length];
                         next[3] = {
                             ...next[3],
                             id: 'st4',
                             title: 'কবিতা',
                             syncHours: 24,
-                            text: `✒️ ${item.title} — ${item.author}\n\n${item.poem}`
+                            kobitas: list.slice(0, 25),
+                            text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}\n\n${item.poem}`
                         };
                         ok++;
                     })()
@@ -1746,6 +1807,29 @@
             } finally {
                 storyBusy = false;
             }
+        }
+
+        async function refreshKobitaFromEditor() {
+            if (!state.currentUser?.isEditor) return;
+            showToast('কবিতা আপডেট হচ্ছে...');
+            const list = await fetchKobitaFromRss();
+            const curTitle = fixedStories[3]?.text || '';
+            const curIdx = list.findIndex(k => curTitle.includes(k.title));
+            const nextIdx = (curIdx + 1) % list.length;
+            const item = list[nextIdx];
+            fixedStories[3] = {
+                ...fixedStories[3],
+                id: 'st4',
+                title: 'কবিতা',
+                syncHours: Number(fixedStories[3]?.syncHours) || 24,
+                kobitas: list.slice(0, 25),
+                text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}\n\n${item.poem}`
+            };
+            delete fixedStories[3].mode;
+            saveLocalStoriesCache();
+            await pushStoriesToCloud();
+            showToast(`নতুন কবিতা আপডেট হয়েছে: ${item.title}`);
+            render();
         }
 
         async function saveStoryCard(i) {
@@ -2651,6 +2735,47 @@
             `;
         }
 
+        const composerLinkTimers = {};
+        function onComposerLinkInput(prefix = 'feed') {
+            clearTimeout(composerLinkTimers[prefix]);
+            composerLinkTimers[prefix] = setTimeout(async () => {
+                const cid = prefix === 'feed' ? 'postContent' : prefix + 'PostContent';
+                const iid = prefix === 'feed' ? 'postImage' : prefix + 'PostImage';
+                const box = document.getElementById(prefix + 'LinkPreviewBox');
+                if (!box) return;
+                const rawLink = (document.getElementById(iid)?.value || '').trim();
+                const rawText = (document.getElementById(cid)?.value || '').trim();
+                const targetUrl = rawLink || ((rawText.match(/https?:\/\/[^\s<>"']+/) || [])[0] || '');
+                if (!targetUrl) {
+                    box.innerHTML = '';
+                    box.classList.add('hidden');
+                    return;
+                }
+                const m = parseMediaUrl(targetUrl);
+                if (!m) {
+                    box.innerHTML = '';
+                    box.classList.add('hidden');
+                    return;
+                }
+                box.classList.remove('hidden');
+                if (m.type === 'link') {
+                    const cached = linkPreviewCache.get(m.url) || null;
+                    box.innerHTML = renderPostMediaHTML(targetUrl, 'prev_' + prefix, cached);
+                    if (!cached) {
+                        const meta = await fetchLinkPreview(m.url).catch(() => null);
+                        if (meta && (meta.title || meta.image)) {
+                            const stillBox = document.getElementById(prefix + 'LinkPreviewBox');
+                            if (stillBox && !stillBox.classList.contains('hidden')) {
+                                stillBox.innerHTML = renderPostMediaHTML(targetUrl, 'prev_' + prefix, meta);
+                            }
+                        }
+                    }
+                } else {
+                    box.innerHTML = renderPostMediaHTML(targetUrl, 'prev_' + prefix, null);
+                }
+            }, 300);
+        }
+
         function renderPostComposer(prefix = 'feed') {
             const cid = prefix === 'feed' ? 'postContent' : prefix + 'PostContent';
             const iid = prefix === 'feed' ? 'postImage' : prefix + 'PostImage';
@@ -2669,11 +2794,12 @@
                         </div>
                     </div>
                     <form onsubmit="handleCreatePost(event, '${esc(prefix)}')" class="space-y-2.5">
-                        <textarea id="${cid}" rows="3" maxlength="5000" placeholder="আপনি আজ কোন বিষয়টি নিয়ে আলোচনা করতে চাচ্ছেন?" class="w-full p-3 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-sm resize-none"></textarea>
+                        <textarea id="${cid}" rows="3" maxlength="5000" oninput="onComposerLinkInput('${esc(prefix)}')" placeholder="আপনি আজ কোন বিষয়টি নিয়ে আলোচনা করতে চাচ্ছেন?" class="w-full p-3 rounded-xl border border-neutral-200 focus:border-emerald-600 focus:outline-none text-sm resize-none"></textarea>
                         <div class="flex items-center justify-between gap-2">
-                            <input type="text" id="${iid}" placeholder="ছবি, YouTube বা যেকোনো ওয়েবসাইট/আর্টিকেলের লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
+                            <input type="text" id="${iid}" oninput="onComposerLinkInput('${esc(prefix)}')" placeholder="ছবি, YouTube বা যেকোনো ওয়েবসাইট/আর্টিকেলের লিংক (ঐচ্ছিক)" class="w-2/3 px-3 py-2 rounded-xl border border-neutral-200 text-xs focus:border-emerald-600 focus:outline-none">
                             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">পোস্ট করুন</button>
                         </div>
+                        <div id="${esc(prefix)}LinkPreviewBox" class="hidden pt-1"></div>
                     </form>
                 </div>
             `;
@@ -4103,7 +4229,7 @@
                                                 </button>
                                             `;
                                         })()}
-                                        <span class="text-xs font-semibold text-neutral-500">${selCh ? '' : esc(state.tvArchive ? state.tvArchive.dateKey : getTodayKeyBD())}</span>
+
                                     </div>
                                 </div>
                                 ${main}
@@ -4168,18 +4294,24 @@
                                 </form>
                             ` : '<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl font-semibold">সর্বোচ্চ ৫টি বুকমার্ক পূর্ণ হয়েছে। নতুন যোগ করতে আগের একটি বাদ দিন।</p>'}
                             ${myBookmarks.length > 0 ? `
-                                <div class="pt-2.5 border-t border-neutral-100 space-y-2">
+                                <div class="pt-3 border-t border-neutral-100 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <span class="text-[11px] font-semibold text-neutral-500">বাদ দিতে চাইলে বুকমার্ক সিলেক্ট করুন</span>
+                                        <button type="button" onclick="deleteSelectedBookmarks()" class="inline-flex items-center gap-1.5 bg-neutral-200 hover:bg-neutral-300 text-neutral-800 px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                                            <i class="fa-solid fa-trash-can text-[10px]"></i> মুছুন
+                                        </button>
+                                    </div>
                                     <div class="flex flex-wrap gap-2">
                                         ${myBookmarks.map(b => `
-                                            <label class="inline-flex items-center gap-1.5 bg-neutral-50 hover:bg-rose-50/60 border border-neutral-200 px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-800 cursor-pointer select-none">
-                                                <input type="checkbox" class="bm-del-cb w-3.5 h-3.5 accent-rose-600 rounded" value="${esc(b.id)}">
-                                                <span class="truncate max-w-[120px]">${esc(b.name)}</span>
+                                            <label class="cursor-pointer select-none">
+                                                <input type="checkbox" class="bm-del-cb peer sr-only" value="${esc(b.id)}">
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-700 text-xs font-semibold transition peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-700 hover:border-neutral-300">
+                                                    <i class="fa-regular fa-circle-xmark text-[11px] opacity-60"></i>
+                                                    <span class="truncate max-w-[130px]">${esc(b.name)}</span>
+                                                </span>
                                             </label>
                                         `).join('')}
                                     </div>
-                                    <button type="button" onclick="deleteSelectedBookmarks()" class="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1 rounded-lg text-[11px] font-bold transition">
-                                        <i class="fa-solid fa-trash text-[10px]"></i> নির্বাচিত বুকমার্ক মুছুন
-                                    </button>
                                 </div>
                             ` : ''}
                         </div>
@@ -4648,6 +4780,7 @@
                             <div class="flex gap-2 flex-wrap">
                                 <button onclick="refreshNewsEveryHour(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">সংবাদ রিফ্রেশ</button>
                                 <button onclick="refreshOtherStoriesEvery6Hours(true)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">কুরআন ও হাদিস রিফ্রেশ</button>
+                                <button onclick="refreshKobitaFromEditor()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">কবিতা অটো আপডেট</button>
                             </div>
                         </div>
                         <p class="text-xs text-neutral-500">
@@ -5336,103 +5469,17 @@
             `;
         }
 
-        function openLinkViewer(url, title = 'ওয়েবসাইট') {
+        function swapBrokenSocialImg(imgEl, favUrl) {
+            const box = imgEl && imgEl.parentElement;
+            if (!box) return;
+            box.className = 'w-full h-24 bg-[#f0f2f5] flex items-center justify-center';
+            box.innerHTML = `<img src="${favUrl}" alt="" class="w-12 h-12 rounded-2xl border border-emerald-200 bg-white object-contain p-2 shadow-xs">`;
+        }
+
+        function openLinkViewer(url) {
             const safe = safeUrl(url);
             if (!safe) return;
-            state.linkViewer = { url: safe, title, mode: 'page', readerHtml: '', readerLoading: false };
-            render();
-        }
-
-        function closeLinkViewer() {
-            state.linkViewer = null;
-            render();
-        }
-
-        async function toggleLinkViewerMode() {
-            if (!state.linkViewer) return;
-            if (state.linkViewer.mode === 'reader') {
-                state.linkViewer.mode = 'page';
-                render();
-                return;
-            }
-            state.linkViewer.mode = 'reader';
-            if (state.linkViewer.readerHtml || state.linkViewer.readerLoading) {
-                render();
-                return;
-            }
-            state.linkViewer.readerLoading = true;
-            render();
-            try {
-                const rawHtml = await fetchHtmlViaProxy(state.linkViewer.url);
-                if (rawHtml) {
-                    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-                    doc.querySelectorAll('script, style, noscript, nav, footer, header, aside, iframe, form').forEach(el => el.remove());
-                    const h1 = (doc.querySelector('h1')?.textContent || doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || doc.title || state.linkViewer.title).trim();
-                    const ogImg = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
-                    const container = doc.querySelector('article, main, .entry-content, .post-content, #content') || doc.body;
-                    const paras = Array.from(container ? container.querySelectorAll('p, h2, h3, li') : [])
-                        .map(el => el.textContent.replace(/\s+/g, ' ').trim())
-                        .filter(t => t.length > 20)
-                        .slice(0, 40);
-                    state.linkViewer.readerHtml = `
-                        <div class="max-w-2xl mx-auto p-5 sm:p-7 space-y-4">
-                            <h1 class="text-lg sm:text-xl font-bold text-neutral-900 leading-snug">${esc(h1)}</h1>
-                            ${ogImg ? `<img src="${safeUrl(ogImg)}" alt="Link preview" class="w-full max-h-72 object-cover rounded-xl border border-neutral-200">` : ''}
-                            ${paras.length
-                                ? paras.map(p => `<p class="text-sm text-neutral-800 leading-relaxed">${esc(p)}</p>`).join('')
-                                : '<p class="text-sm text-neutral-500">এই পেজের মূল লেখা আলাদা করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</p>'}
-                        </div>`;
-                } else {
-                    state.linkViewer.readerHtml = '<div class="p-8 text-center text-sm text-neutral-500">পেজটি লোড করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</div>';
-                }
-            } catch (e) {
-                state.linkViewer.readerHtml = '<div class="p-8 text-center text-sm text-neutral-500">পেজটি লোড করা যায়নি। উপরের <strong>নতুন ট্যাবে খুলুন</strong> বাটনে চাপুন।</div>';
-            }
-            if (state.linkViewer) {
-                state.linkViewer.readerLoading = false;
-                render();
-            }
-        }
-
-        function renderLinkViewerModal() {
-            if (!state.linkViewer) return '';
-            const { url, title, mode, readerHtml, readerLoading } = state.linkViewer;
-            let host = '';
-            try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
-            return `
-                <div class="fixed inset-0 bg-neutral-950/75 backdrop-blur-xs z-[85] flex items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeLinkViewer();">
-                    <div class="bg-white border border-neutral-200 rounded-2xl w-full max-w-4xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-                        <div class="px-4 py-2.5 bg-emerald-600 text-white flex items-center justify-between gap-2 flex-shrink-0">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <i class="fa-solid fa-globe text-xs text-emerald-100 flex-shrink-0"></i>
-                                <div class="min-w-0">
-                                    <span class="block text-xs font-bold truncate">${esc(title)}</span>
-                                    ${host ? `<span class="block text-[10px] text-emerald-100 truncate">${esc(host)}</span>` : ''}
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 flex-shrink-0">
-                                <button type="button" onclick="toggleLinkViewerMode()" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">
-                                    ${mode === 'reader' ? 'সরাসরি পেজ' : 'পাঠযোগ্য ভিউ'}
-                                </button>
-                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">নতুন ট্যাবে খুলুন</a>
-                                <button type="button" onclick="closeLinkViewer()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-full bg-white text-neutral-900 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center font-bold shadow-xs transition">
-                                    <i class="fa-solid fa-xmark text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                        ${mode === 'reader' ? `
-                            <div class="w-full flex-grow bg-white overflow-y-auto">
-                                ${readerLoading ? '<div class="p-10 text-center text-xs text-neutral-500">লোড হচ্ছে...</div>' : readerHtml}
-                            </div>
-                        ` : `
-                            <div class="px-3 py-1 bg-neutral-100 border-b border-neutral-200 text-[11px] text-neutral-600 flex items-center justify-between gap-2 flex-shrink-0">
-                                <span>পেজটি এখানে না দেখালে <strong>পাঠযোগ্য ভিউ</strong> বা <strong>নতুন ট্যাবে খুলুন</strong> চাপুন।</span>
-                            </div>
-                            <iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" class="w-full flex-grow bg-white border-0" title="${esc(title)}"></iframe>
-                        `}
-                    </div>
-                </div>
-            `;
+            window.open(safe, '_blank', 'noopener,noreferrer');
         }
 
         function handleProfilePhotoFileSelect(input) {
@@ -5731,6 +5778,8 @@
             state.posts.unshift(newPost);
             if (cEl) cEl.value = '';
             if (iEl) iEl.value = '';
+            const prevBox = document.getElementById(prefix + 'LinkPreviewBox');
+            if (prevBox) { prevBox.innerHTML = ''; prevBox.classList.add('hidden'); }
             await saveDataToCloud();
             render();
         }
@@ -6211,7 +6260,6 @@
             contentHTML += renderPostModal();
             contentHTML += renderStoryModal();
             contentHTML += renderSavedPostsModal();
-            contentHTML += renderLinkViewerModal();
             contentHTML += renderWelcomePopup();
             } catch (err) {
                 console.error('render failed', err);
