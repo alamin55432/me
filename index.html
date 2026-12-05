@@ -22,11 +22,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        html {
+            scrollbar-gutter: stable;
+            overflow-x: hidden;
+        }
         body {
             font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
             line-height: 1.65;
             background-color: #fafafa;
             color: #171717;
+            overflow-x: hidden;
         }
         .clean-card {
             background: #ffffff;
@@ -91,7 +96,7 @@
         const auth = firebase.auth();
 
         const EDITOR_EMAIL = "alamin55432@gmail.com";
-        const CACHE_KEY = "boithokkhana_live_cards_v25";
+        const CACHE_KEY = "boithokkhana_live_cards_v27";
         const MAX_ACTIVE_CHATS = 3;
 
         const PAGE_OPTIONS = [
@@ -160,6 +165,38 @@
 
         const DEFAULT_KOBITA_LIST = [
             {
+                title: 'আযান',
+                author: 'কায়কোবাদ',
+                poem: `কে ওই শোনাল মোরে আযানের ধ্বনি।
+মর্মে মর্মে সেই সুর বাজিল কি সুমধুর
+আকুল হইল প্রাণ, নাচিল ধমনী।
+কি মধুর আযানের ধ্বনি!
+
+আমি তো পাগল হয়ে সে মধুর তানে,
+কি যে এক আকর্ষণে ছুটে যাই মুগ্ধমনে
+কি নিশীথে, কি দিবসে মসজিদের পানে।
+হৃদয়ের তারে তারে, প্রাণের শোণিত-ধারে,
+কি যে এক ঢেউ উঠে ভক্তির তুফানে—
+কত সুধা আছে সেই মধুর আযানে।
+
+নদী ও পাখির গানে তারই প্রতিধ্বনি।
+ভ্রমরের গুঞ্জনে সেই সুর আসে কানে
+কি এক আবেশে মুগ্ধ নিখিল ধরণী।
+ভূধরে, সাগরে জলে নির্ঝরণী কলকলে,
+আমি যেন শুনি সেই আযানের ধ্বনি।
+
+আহা যবে সেই সুর সুমধুর স্বরে,
+ভাসে দূরে সায়াহ্নের নিথর অম্বরে,
+প্রাণ করে আনচান, কি মধুর সে আযান,
+তারি প্রতিধ্বনি শুনি আত্মার ভিতরে।
+নীরব নিঝুম ধরা, বিশ্বে যেন সবই মরা,
+এতটুকু শব্দ যবে নাহি কোন স্থানে,
+মুয়াযযিন উচ্চৈঃস্বরে দাঁড়ায়ে মিনার ’পরে
+কি সুধা ছড়িয়ে দেয় উষার আযানে!
+জাগাইতে মোহমুগ্ধ মানব সন্তানে।
+আহা কি মধুর ওই আযানের ধ্বনি।`
+            },
+            {
                 title: 'পাঞ্জেরী',
                 author: 'ফররুখ আহমদ',
                 poem: `রাত পোহাবার কত দেরি পাঞ্জেরী?
@@ -171,8 +208,8 @@
 
 দীঘল রাতের শ্রান্ত সফর শেষে
 কোন দরিয়ার কালো দিগন্তে আমরা পড়েছি এসে?
-এ কী ঘন-সিয়া জিন্দেগানীর বা'ব
-তোলে মর্সিয়া ব্যথিত দিলের তুফান-শ্রান্ত খা'ব,
+এ কী ঘন-সিয়া জিন্দেগানীর বা’ব
+তোলে মর্সিয়া ব্যথিত দিলের তুফান-শ্রান্ত খা’ব,
 অস্ফুট হয়ে ক্রমে ডুবে যায় জীবনের জয়ভেরী।
 তুমি মাস্তুলে, আমি দাঁড় টানি ভুলে;
 সম্মুখে শুধু অসীম কুয়াশা হেরি।
@@ -208,7 +245,7 @@
             },
             {
                 title: 'প্রার্থনা',
-                author: 'কবি গোলাম মোস্তফা',
+                author: 'গোলাম মোস্তফা',
                 poem: `অনন্ত অসীম প্রেমময় তুমি
 বিচার দিনের স্বামী,
 যত গুণগান হে চিরমহান
@@ -240,7 +277,7 @@
 মৃত্যুর মহানিশা রুদ্র উলঙ্গ!
 নিঃশেষে নিশাচর গ্রাসে মহাবিশ্বে,
 ত্রাসে কাঁপে তরণীর পাপী যত নিঃস্বে।
-তমসাবৃতা ঘোরা 'কিয়ামত' রাত্রি,
+তমসাবৃতা ঘোরা ‘কিয়ামত’ রাত্রি,
 খেয়া-পারে আশা নাই ডুবিল রে যাত্রী!
 
 দমকি দমকি দেয়া হাঁকে কাঁপে দামিনী,
@@ -258,8 +295,8 @@
 দাঁড়ি যে এ তরণীর, নাই ওরে নাই ডর!
 কাণ্ডারী এ তরীর পাকা মাঝি মাল্লা,
 দাঁড়ি-মুখে সারি-গান—লা-শরিক আল্লাহ!
-'শাফায়ত'-পাল-বাঁধা তরণীর মাস্তুল,
-'জান্নাত্' হতে ফেলে হুরি রাশ্ রাশ্ ফুল।
+‘শাফায়ত’-পাল-বাঁধা তরণীর মাস্তুল,
+‘জান্নাত্’ হতে ফেলে হুরি রাশ্ রাশ্ ফুল।
 শিরে নত স্নেহ-আঁখি মঙ্গল দাত্রী,
 গাও জোরে সারি-গান ও-পারের যাত্রী।
 বৃথা ত্রাসে প্রলয়ের সিন্ধু ও দেয়া-ভার,
@@ -284,7 +321,7 @@
 শাহাদত ছিল কাম্য মোদের,
 ভিখারির সাজে খলিফা যাদের—
 শাসন করিল আধা জাহান।
-তা'রা আজ প'ড়ে ঘুমায় বেহোঁশ্
+তা’রা আজ প’ড়ে ঘুমায় বেহোঁশ্
 বাহিরে বহিছে ঝড় তুফান॥
 
 ঘুমাইয়া কাজা করেছি ফজর
@@ -294,12 +331,55 @@
 জামাত-শামিল হও রে এশাতে
 এখনো জামাতে আছে স্থান॥
 
-শুকনো রুটিরে সম্বল ক'রে
+শুকনো রুটিরে সম্বল ক’রে
 যে ঈমান আর যে প্রাণের জোরে,
-ফিরেছি জগৎ মন্থন ক'রে—
+ফিরেছি জগৎ মন্থন ক’রে—
 সে-শক্তি আজ ফিরিয়ে আন।
 আল্লাহু আকবর রবে পুন কাঁপুক
 বিশ্ব দূর বিমান॥`
+            },
+            {
+                title: 'নোলক',
+                author: 'আল মাহমুদ',
+                poem: `আমার মায়ের সোনার নোলক হারিয়ে গেল শেষে
+হেথায় খুঁজি হোথায় খুঁজি সারা বাংলাদেশে।
+
+নদীর কাছে গিয়েছিলাম, আছে তোমার কাছে?
+—হাত দিও না আমার শরীর ভরা বোয়াল মাছে।
+বললো কেঁদে তিতাস নদী হরিণবেড়ের বাঁকে
+সাদা পালক বকরা যেথায় পাখ ছড়িয়ে থাকে।
+
+জল ছাড়িয়ে দল হারিয়ে গেলাম বনের দিক
+সবুজ বনের হরিৎ টিয়ে করে রে ঝিকমিক
+বনের কাছে এই মিনতি, ফিরিয়ে দেবে ভাই,
+আমার মায়ের গয়না নিয়ে ঘরকে যেতে চাই।
+কোথায় পাবো তোমার মায়ের হারিয়ে যাওয়া ধন
+আমরা তো সব পাখপাখালি বনের সাধারণ।
+
+সবুজ চুলে ফুল পিন্দেছি নোলক পরি না তো।
+ফুলের গন্ধ চাও যদি নাও, হাত পাতো হাত পাতো—
+বলে পাহাড় দেখায় তাহার আহার ভরা বুক।
+হাজার হরিণ পাতার ফাঁকে বাঁকিয়ে রাখে মুখ।
+এলিয়ে খোঁপা রাত্রি এলেন, ফের বাড়ালাম পা
+আমার মায়ের গয়না ছাড়া ঘরকে যাবো না।`
+            },
+            {
+                title: 'আমাদের গ্রাম',
+                author: 'বন্দে আলী মিয়া',
+                poem: `আমাদের ছোট গাঁয়ে ছোট ছোট ঘর,
+থাকি সেথা সবে মিলে নাহি কেহ পর।
+পাড়ার সকল ছেলে মোরা ভাই ভাই,
+এক সাথে খেলি আর পাঠশালে যাই।
+
+আমাদের ছোট গ্রাম মায়ের সমান,
+আলো দিয়ে, বায়ু দিয়ে বাঁচাইয়াছে প্রাণ।
+মাঠ ভরা ধান তার জল ভরা দিঘি,
+চাঁদের কিরণ লেগে করে ঝিকিমিকি।
+
+আম গাছ, জাম গাছ, বাঁশ ঝাড় যেন,
+মিলে মিশে আছে ওরা আত্মীয় হেন।
+সকালে সোনার রবি পুব দিকে ওঠে,
+পাখি ডাকে, বায়ু বয়, নানা ফুল ফোটে।`
             },
             {
                 title: 'তোমার সৃষ্টি যদি হয় এত সুন্দর',
@@ -320,7 +400,7 @@
 না জানি তাহলে তুমি কত সুন্দর॥
 
 যে মানুষ মানুষের বেদনায়
-কেঁদেছিলো আজীবন মদীনায়
+কেঁদেছিল আজীবন মদীনায়
 সে মানুষ যদি এত সুন্দর
 না জানি তাহলে তুমি কত সুন্দর॥`
             },
@@ -330,7 +410,7 @@
                 poem: `ইসলামের ঐ সওদা লয়ে এলো নবীন সওদাগর।
 বদ্‌নসীব আয়, আয় গুনাহ্‌গার নূতন করে সওদা কর॥
 
-জীবন ভ'রে করলি লোকসান আজ হিসাব তার খতিয়ে নে;
+জীবন ভ’রে করলি লোকসান আজ হিসাব তার খতিয়ে নে;
 বিনিমূলে দেয় বিলিয়ে সে যে বেহেশ্‌তী নজর॥
 
 কোরানের ঐ জাহাজ বোঝাই হীরা মুক্তা পান্নাতে,
@@ -340,7 +420,7 @@
 এই ব্যাপারীর হও খরিদ্দার লও রে ইহার সিল-মোহর॥
 
 আরশ হতে পথ ভুলে এ এলো মদিনা শহর,
-নামে মোবারক মোহাম্মদ—পুঁজি 'আল্লাহু আকবর'॥`
+নামে মোবারক মোহাম্মদ—পুঁজি ‘আল্লাহু আকবর’॥`
             },
             {
                 title: 'ত্রিভুবনের প্রিয় মুহাম্মদ',
@@ -355,159 +435,10 @@
 কচি মুখে শাহাদাতের বাণী সে শোনায়॥
 
 আজকে যত পাপী ও তাপী, সব গুনাহের পেল মাফি,
-দুনিয়া হতে বে-ইনসাফী জুলুম নিল বিদায়॥
+দুনিয়া হতে বে-ইনসাফি জুলুম নিল বিদায়॥
 
 নিখিল দরুদ পড়ে লয়ে নাম, সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম,
 জিন পরি ফেরেশতা সালাম জানায় নবীর পায়॥`
-            },
-            {
-                title: 'সাত সাগরের মাঝি',
-                author: 'ফররুখ আহমদ',
-                poem: `কত যে আঁধার পর্দা পারায়ে ভোর হল জানি না তা।
-নারঙ্গী বনে কাঁপছে সবুজ পাতা।
-দুয়ারে তোমার সাত-সাগরের জোয়ার এনেছে ফেনা।
-তবু জাগলে না? তবু, তুমি জাগলে না?
-
-সাত-সাগরের মাঝি চেয়ে দেখ দুয়ারে ডাকে জাহাজ,
-অচল ছবি সে, তসবীর যেন দাঁড়ায়ে রয়েছে আজ।
-হালে পানি নাই, পাল তার ওড়ে নাকো,
-হে নাবিক! তুমি মিনতি আমার রাখো:
-তুমি উঠে এসো, তুমি উঠে এসো মাঝিমাল্লার দলে
-দেখবে তোমার কিশতি আবার ভেসেছে সাগরজলে,
-নীল দরিয়ায় যেন সে পূর্ণ চাঁদ,
-মেঘ-তরঙ্গ কেটে কেটে চলে ভেঙে চলে সব বাঁধ।
-
-তবু তুমি জাগো, কখন সকাল ঝরেছে হাসনাহেনা
-এখনো তোমার ঘুম ভাঙলো না? তবু, তুমি জাগলে না?
-দুয়ারে সাপের গর্জন শোনো নাকি?
-কত অসংখ্য ক্ষুধিতের সেথা ভিড়,
-হে মাঝি! তোমার বেসাতি ছড়াও, শোনো,
-নইলে যে সব ভেঙে হবে চৌচির।
-তুমি দেখছ না, এরা চলে কোন আলেয়ার পিছে পিছে?
-চলে ক্রমাগত পথ ছেড়ে আরও নীচে।
-
-হে মাঝি! তোমার সেতারা নেভেনি একথা জানো তো তুমি,
-তোমার চাঁদনী রাতের স্বপ্ন দেখেছে এ মরুভূমি,
-দেখো জমা হল লালা, রায়হান তোমার দিগন্তরে;
-তবু কেন তুমি ভয় পাও, কেন কাঁপো অজ্ঞাত ডরে।
-তোমার জাহাজ হয়েছে কি বানচাল,
-মেঘ কি তোমার সেতারা করে আড়াল?
-তাই কি অচল জাহাজ ভাঙা হাল
-তাই কি কাঁপছে সমুদ্রে ক্ষুধাতুর
-বাতাস কাঁপানো তোমার ও ফাঁকা পাল?
-
-জানি না, তবু ডাকছি তোমাকে সাত দরিয়ার মাঝি,
-প্রবাল দ্বীপের নারিকেল শাখা বাতাসে উঠেছে বাজি?
-এ ঘুমে তোমার মাঝিমাল্লার ধৈর্য নাইকো আর,
-সাত সমুদ্র নীল আক্রোশে তোলে বিষ ফেনভার,
-এদিকে অচেনা যাত্রী চলেছে আকাশের পথ ধরে
-নারঙ্গী বনে কাঁপছে সবুজ পাতা।
-বেসাতি তোমার পূর্ণ করে কে মারজানে মর্মরে?
-ঘুম ঘোরে তুমি শুনছ কেবল দুঃস্বপ্নের গাথা।
-উচ্ছৃঙ্খল রাত্রির আজো মেটেনি কি সব দেনা?
-সকাল হয়েছে। তবু জাগলে না? তবু তুমি জাগলে না?
-
-তুমি কি ভুলেছ লবঙ্গ ফুল, এলাচের মৌসুমী,
-যেখানে ধূলিতে কাঁকরে দিনের জাফরান খোলে কলি
-যেখানে মুগ্ধ ইয়াসমিনের শুভ্র ললাট চুমি
-পরীর দেশের স্বপ্ন সেহেলি জাগে গুলে বকাওলী!
-ভুলেছ কি সেই প্রথম সফর জাহাজ চলেছে ভেসে
-অজানা ফুলের দেশে,
-ভুলেছ কি সেই জমরুদ-তোলা স্বপ্ন সবার চোখে
-ঝলসে চন্দ্রলোকে,
-পাল তুলে কোথা জাহাজ চলেছে কেটে কেটে নোনা পানি,
-অ-শ্রান্ত সন্ধানী
-দিগন্ত নীল-পর্দা ফেলে সে ছিঁড়ে
-সাত সাগরের নোনা পানি চিরে চিরে।
-
-কোন্ অজ্ঞাত বন্দরে এসে লাগলো সেই জাহাজ
-মনে পড়ে নাকো আজ,
-তবুও সেখানে ভরেছে জাহাজ মারজানে মর্মরে
-এইটুকু মনে পড়ে।
-কবে যে তোমার পাল ফেটে গেছে উচ্ছৃঙ্খল ঝড়ে,
-তোমার স্বপ্নে আজ অজগর দুঃস্বপ্নেরা ফেরে।
-তারা ফণা তোলে জীর্ণ তোমার মৃত্যুর বন্দরে
-তারা বিষাক্ত করেছে তোমার নুয়ে পড়া আকাশেরে।
-
-তবু শুনবে কি, তবু শুনবে কি সাত-সাগরের মাঝি
-শুকনো বাতাসে তোমার রুদ্ধ কপাট উঠেছে বাজি;
-এ নয় জোছনা—নারিকেল শাখে স্বপ্নের মর্মর,
-এ নয় পরীর দেশের ঝরোকা নারঙ্গী বন্দর
-এবার তোমার রুদ্ধ কপাটে মানুষের হাহাকার,
-ক্ষুধিত শিশুর কান্নায় শেষ সেতারের ঝংকার।
-আজকে তোমার পাল ওঠাতেই হবে,
-ছেঁড়া পালে আজ জুড়তেই হবে তালি,
-ভাঙা মাস্তুল দেখে দিক করতালি,
-তবুও জাহাজ আজ ছোটাতেই হবে।
-
-কে জানে কখন কেটেছে তোমার স্বপ্নমুগ্ধ রাত,
-আজকে কঠিন ঝড়ের আঘাতে দ্বারে করে কশাঘাত,
-সর্প-চিকন জিহ্বায় তার মৃত্যুর ইঙ্গিত,
-প্রবল পুচ্ছ আঘাতে তোমার রঙিন মিনার ভাঙে।
-হে মাঝি! তবুও থেমো না দেখে এ মৃত্যুর ইঙ্গিত,
-তবুও জাহাজ ভাসাতে হবে এ শতাব্দী মরা গাঙে।
-
-এখানে এখন রাত্রি এসেছে নেমে,
-তবু দেখা যায় দূরে বহুদূরে হেরার রাজ-তোরণ,
-এখানে এখন প্রবল ক্ষুধায় মানুষ উঠেছে কেঁপে
-এখানে এখন অজস্র ধারা উঠছে দুচোখ ছেপে
-তবু দেখা যায় দূরে বহুদূরে হেরার রাজ-তোরণ—
-শাহী দরজার সকল কপাট অনেক আগেই খোলা,
-অনেক আগেই সেখানে দ্বাদশী জোছনা দিয়েছে দোলা।
-
-হে মাঝি! তোমার নোঙ্গর তুলবে না? এখনো কি আছে দেরি?
-হে মাঝি! তোমার পাল আজ খুলবে না? এখনো কি তার দেরি?
-বাতাসে কাঁপছে তোমার সকল পাল
-এবার কোরো না দেরি,
-নোনা পানি যদি ছুঁয়েছে তোমার হাল
-তাহলে কোরো না দেরি,
-এবার তাহলে বাজাও তোমার যাত্রার জয়ভেরী,
-আসুক যাত্রী পথিক, হে মাঝি এবার কোরো না দেরি।
-
-দেরি হয়ে গেছে অনেক জানো তা তুমি,
-ফিরে গেছে কত জাহাজ-ভাসানো দরিয়ার মৌসুমী;
-কত এলাচের দানা উড়ে গেছে ঝড়ে
-দারচিনি-শাখা ভেঙেছে বনান্তরে,
-মেশকের বাস বাতাস নিয়েছে লুটি
-মৃত্যু এখন ধরেছে তোমার টুটী,
-দুয়ারে জোয়ার ফেনা;
-আগে বহু আগে ঝরেছে তোমার সকল হাসনাহেনা।
-
-হে মাঝি! এবার তুমি পেয়ো না ভয়,
-তুমিও কুড়াও হেরার পথিক-তারকার বিস্ময়,
-ঝরুক এ ঝড়ে নারঙ্গী পাতা, তবু পাতা অগণন
-ভিড় করে—যেথা জাগছে আকাশে হেরার রাজ-তোরণ।
-সে পথে যদিও পার হতে হবে মরু
-সে পথে যদিও দরিয়ার নোনা পানি,
-তবুও সে পথে আছে মঞ্জিল, জানি আছে ছায়াতরু
-পথে আছে মিঠে পানি।
-তবে পাল খোল, তবে নোঙ্গর তোলো;
-এবার অনেক পথশেষে সন্ধানী!
-হেরার তোরণ মিলবে সমুখে জানি।
-তবে নোঙ্গর তোলো;
-তবে তুমি পাল খোলো,
-তবে তুমি পাল খোলো॥`
-            },
-            {
-                title: 'শিশুর প্রার্থনা (লব পে আতি হ্যায় দুয়া)',
-                author: 'আল্লামা ইকবাল (অনুবাদ)',
-                poem: `মোদের ওষ্ঠে আসে দুয়া, হয়ে মনের আশা;
-জীবন মোর হোক প্রদীপ সম, ছড়ায় আলোর ভাষা।
-
-আমার দ্বারা দূর হোক যেন দুনিয়ার অন্ধকার,
-আলোয় আলোয় ভরে উঠুক প্রতিটি প্রান্তর।
-
-আমার দ্বারা বাড়ুক শোভা এই স্বদেশ-উদ্যানের,
-যেমন ফুলের সৌরভে সাজে বাগান চিরদিনের।
-
-পতঙ্গ সম হোক জীবন মোর, হে প্রভু দয়াময়,
-জ্ঞানের প্রদীপ ভালোবেসে কাটাই যেন সময়।
-
-গরিব-দুঃখীর প্রতি যেন থাকে ভালোবাসা মোর,
-অসহায় ও ব্যথিত জনে হই যেন সহচর।
-
-হে আমার প্রভু, রক্ষা করো মন্দ ও পাপ হতে,
-সত্য ও ন্যায়ের পথেই চালাও জীবন-পথে॥`
             },
             {
                 title: 'তোরা দেখে যা আমিনা মায়ের কোলে',
@@ -866,7 +797,7 @@
         function toggleManualOffline() {
             manualOffline = !manualOffline;
             try { localStorage.setItem(OFFLINE_KEY, manualOffline ? '1' : '0'); } catch (e) {}
-            updateMyPresence(true);
+            updateMyPresence(!manualOffline, true);
             showToast(manualOffline ? 'আপনি এখন অফলাইন (ধূসর)' : 'আপনি এখন অনলাইন (সবুজ)');
             render();
         }
@@ -895,16 +826,19 @@
                 : `<span class="inline-block w-2.5 h-2.5 rounded-full bg-neutral-400 flex-shrink-0"></span>`;
         }
 
-        async function updateMyPresence(isOnline = true) {
+        async function updateMyPresence(isOnline = true, saveMode = false) {
             if (!auth.currentUser || !state.currentUser) return;
             const now = Date.now();
             if (manualOffline) isOnline = false;
             state.currentUser.isOnline = !!isOnline;
             state.currentUser.lastSeen = now;
-            await db.collection('users').doc(auth.currentUser.uid).set({
+            if (saveMode) state.currentUser.presenceMode = manualOffline ? 'offline' : 'online';
+            const payload = {
                 isOnline: !!isOnline,
-                lastSeen: now
-            }, { merge: true }).catch(() => {});
+                lastSeen: now,
+                ...(saveMode ? { presenceMode: manualOffline ? 'offline' : 'online' } : {})
+            };
+            await db.collection('users').doc(auth.currentUser.uid).set(payload, { merge: true }).catch(() => {});
         }
 
         setInterval(() => {
@@ -914,13 +848,18 @@
         }, 60 * 1000);
 
         document.addEventListener('visibilitychange', () => {
-            if (state.currentUser) {
-                updateMyPresence(document.visibilityState === 'visible');
+            if (state.currentUser && document.visibilityState === 'visible' && !manualOffline) {
+                updateMyPresence(true);
+            }
+            if (document.visibilityState === 'visible') {
+                syncScreenWakeLock();
+            } else if (!tvMini) {
+                pauseTvPlayback(true);
             }
         });
 
         window.addEventListener('beforeunload', () => {
-            if (auth.currentUser && state.currentUser) {
+            if (auth.currentUser && state.currentUser && manualOffline) {
                 db.collection('users').doc(auth.currentUser.uid).set({
                     isOnline: false,
                     lastSeen: Date.now()
@@ -1170,11 +1109,14 @@
                 if (el.id !== 'cm-media-' + uid && !el.paused) el.pause();
             });
             if (media.paused) {
+                pauseTvPlayback(true);
                 media.play().catch(() => {});
                 if (icon) icon.className = 'fa-solid fa-pause text-xs';
+                requestScreenWakeLock();
             } else {
                 media.pause();
                 if (icon) icon.className = 'fa-solid fa-play text-xs ml-0.5';
+                syncScreenWakeLock();
             }
         }
 
@@ -1786,14 +1728,16 @@
                     }
                     return st;
                 }
+                const list = getSelectedPoetsKobitaList();
                 const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
-                const item = DEFAULT_KOBITA_LIST[daySlot % DEFAULT_KOBITA_LIST.length];
+                const item = list[daySlot % list.length];
                 return {
                     ...st,
                     title: 'কবিতা',
-                    text: `✒️ ${item.title} — ${item.author}\n\n${item.poem}`
+                    text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}\n\n${item.poem}`
                 };
             }
+
             return st;
         }
 
@@ -2042,11 +1986,62 @@
             return '';
         }
 
+        const QURAN_HADITH_JSON_FEED = 'https://rss.app/feeds/v1.1/oBesduccZhC2cGNU.json';
+
+        async function fetchDailyQuranAndHadith() {
+            let ayahText = '';
+            let hadithText = '';
+
+            // ১. প্রথমে rss.app JSON ফিড থেকে দৈনিক আয়াত ও হাদিস (ব্যাখ্যাসহ) সংগ্রহ
+            const jsonTries = [
+                () => fetchJson(QURAN_HADITH_JSON_FEED, 4500),
+                () => fetchTextTimed('https://api.allorigins.win/raw?url=' + encodeURIComponent(QURAN_HADITH_JSON_FEED), 5000).then(t => JSON.parse(t)),
+                () => fetchTextTimed('https://corsproxy.io/?url=' + encodeURIComponent(QURAN_HADITH_JSON_FEED), 5000).then(t => JSON.parse(t)),
+                () => fetchTextTimed('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(QURAN_HADITH_JSON_FEED), 5000).then(t => JSON.parse(t))
+            ];
+            for (const fn of jsonTries) {
+                try {
+                    const data = await fn();
+                    if (data && Array.isArray(data.items) && data.items.length) {
+                        for (const it of data.items) {
+                            const title = String(it.title || '').replace(/\s+/g, ' ').trim();
+                            const body = it.content_html ? htmlToPoemText(it.content_html) : String(it.content_text || it.summary || '').trim();
+                            if (!body || !hasBengaliScript(body)) continue;
+                            const full = (title && !body.includes(title) ? `${title}\n\n` : '') + body;
+                            const comb = `${title} ${body}`;
+                            if (!hadithText && (/হাদিস|সহীহ|বুখারী|মুসলিম|তিরমিযী|আবু দাউদ|নাসাঈ|বর্ণনাকারী/i.test(comb))) {
+                                hadithText = full;
+                            } else if (!ayahText && (/আয়াত|আয়াত|সূরা|সুরা|কুরআন|কোরআন|জুজ|তাফসীর/i.test(comb))) {
+                                ayahText = full;
+                            }
+                        }
+                        if (ayahText || hadithText) break;
+                    }
+                } catch (e) {}
+            }
+
+            // ২. যদি কোনটি না পাওয়া যায়, সরাসরি ihadis.com থেকে ব্যাখ্যাসহ সংগ্রহ
+            if (!ayahText || !hadithText) {
+                try {
+                    let ihHtml = await fetchHtmlViaProxy('https://ihadis.com/');
+                    if (!ihHtml) ihHtml = await fetchTextTimed('https://corsproxy.io/?url=' + encodeURIComponent('https://ihadis.com/'), 6000).catch(() => '');
+                    if (ihHtml) {
+                        const parsed = parseIhadisDaily(ihHtml);
+                        if (!ayahText && parsed.ayahText) ayahText = parsed.ayahText;
+                        if (!hadithText && parsed.hadithText) hadithText = parsed.hadithText;
+                    }
+                } catch (e) {}
+            }
+
+            return { ayahText, hadithText };
+        }
+
         function parseIhadisDaily(htmlStr) {
             if (!htmlStr) return {};
             const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
             doc.querySelectorAll('script, style, noscript').forEach(el => el.remove());
-            const lines = (doc.body?.textContent || '')
+            const cleanBody = htmlToPoemText(doc.body?.innerHTML || htmlStr);
+            const lines = cleanBody
                 .split(/\r?\n/)
                 .map(s => s.replace(/\s+/g, ' ').trim())
                 .filter(Boolean);
@@ -2054,31 +2049,32 @@
             const startIdx = lines.findIndex(l => l.includes('আজকের হাদিস'));
             const endIdx = lines.findIndex((l, i) => i > startIdx && l.includes('শহরভিত্তিক নামাজের সময়'));
             if (startIdx === -1) return {};
-            const sec = lines.slice(startIdx, endIdx > startIdx ? endIdx : startIdx + 60);
+            const sec = lines.slice(startIdx, endIdx > startIdx ? endIdx : startIdx + 70);
 
             const isArabic = s => /[\u0600-\u06FF]/.test(s) && !hasBengaliScript(s);
-            const firstExp = sec.findIndex(l => l === 'ব্যাখ্যা');
+            const isExpLabel = l => l === 'ব্যাখ্যা' || l === 'ব্যাখ্যা:';
+            const firstExp = sec.findIndex(isExpLabel);
             if (firstExp === -1) return {};
 
-            const hadithSlice = sec.slice(0, firstExp + 2).filter(l => l !== 'আজকের হাদিস' && l !== 'আজকের আয়াত' && !l.startsWith('বিষয়সমূহ:'));
+            const hadithSlice = sec.slice(0, firstExp + 2).filter(l => l !== 'আজকের হাদিস' && l !== 'আজকের আয়াত' && l !== 'আজকের আয়াত' && !l.startsWith('বিষয়সমূহ:') && !l.startsWith('বিষয়সমূহ:'));
             const hArabic = hadithSlice.find(isArabic) || '';
             const hExp = sec[firstExp + 1] || '';
-            const hBangla = hadithSlice.find(l => hasBengaliScript(l) && l !== 'ব্যাখ্যা' && l !== hExp && !l.startsWith('বর্ণনাকারী:') && !l.startsWith('অধ্যায়:')) || '';
-            const hRef = hadithSlice.filter(l => l !== hBangla && l !== hExp && l !== 'ব্যাখ্যা' && !isArabic(l)).join(' · ');
+            const hBangla = hadithSlice.find(l => hasBengaliScript(l) && !isExpLabel(l) && l !== hExp && !l.startsWith('বর্ণনাকারী:') && !l.startsWith('অধ্যায়:') && !l.startsWith('অধ্যায়:')) || '';
+            const hRef = hadithSlice.filter(l => l !== hBangla && l !== hExp && !isExpLabel(l) && !isArabic(l)).join(' · ');
 
             let hadithText = '';
             if (hBangla) {
                 hadithText = `${hArabic ? hArabic + '\n\n' : ''}“${hBangla}”${hRef ? '\n— ' + hRef : ''}${hExp ? '\n\n📖 ব্যাখ্যা: ' + hExp : ''}`;
             }
 
-            const secondExp = sec.findIndex((l, i) => i > firstExp + 1 && l === 'ব্যাখ্যা');
+            const secondExp = sec.findIndex((l, i) => i > firstExp + 1 && isExpLabel(l));
             let ayahText = '';
             if (secondExp !== -1) {
                 const ayahSlice = sec.slice(firstExp + 2, secondExp + 2);
                 const aArabic = ayahSlice.find(isArabic) || '';
                 const aExp = sec[secondExp + 1] || '';
-                const aBangla = ayahSlice.find(l => hasBengaliScript(l) && l !== 'ব্যাখ্যা' && l !== aExp && !l.startsWith('সূরা:') && !l.startsWith('জুজ:')) || '';
-                const aRef = ayahSlice.filter(l => l !== aBangla && l !== aExp && l !== 'ব্যাখ্যা' && !isArabic(l)).join(' · ');
+                const aBangla = ayahSlice.find(l => hasBengaliScript(l) && !isExpLabel(l) && l !== aExp && !l.startsWith('সূরা:') && !l.startsWith('সুরা:') && !l.startsWith('জুজ:')) || '';
+                const aRef = ayahSlice.filter(l => l !== aBangla && l !== aExp && !isExpLabel(l) && !isArabic(l)).join(' · ');
                 if (aBangla) {
                     ayahText = `${aArabic ? aArabic + '\n\n' : ''}“${aBangla}”${aRef ? '\n— ' + aRef : ''}${aExp ? '\n\n📖 ব্যাখ্যা: ' + aExp : ''}`;
                 }
@@ -2110,10 +2106,6 @@
             return out;
         }
 
-        const KOBITA_JSON_FEED = 'https://rss.app/feeds/v1.1/gX9ZTeId8xDLGC0F.json';
-        const ISLAMIC_POET_RE = /নজরুল|ফররুখ|গোলাম মোস্তফা|মল্লিক|ইকবাল|আল মাহমুদ|আবুল হোসেন|তালিম হোসেন|কায়কোবাদ|মশাররফ|সিরাজী|সৈয়দ আলী আহসান|আসাদ চৌধুরী|নিজামী/;
-        const ISLAMIC_THEME_RE = /আল্লাহ|প্রভু|খোদা|নবী|নবি|রাসূল|রসুল|মুহাম্মদ|ইসলাম|কুরআন|কোরান|নামাজ|সালাত|রোজা|রমজান|ঈদ|মসজিদ|মদিনা|মক্কা|জান্নাত|কিয়ামত|দোয়া|দুয়া|প্রার্থনা|হামদ|নাত|হেরা|তাওহীদ|ঈমান|ইমান|মুসলমান|মুসলিম|পাঞ্জেরী|খেয়া-পারের|সাত সাগরের মাঝি|ফজর|যোহর|আসর|মাগরিব|এশা/;
-
         function htmlToPoemText(htmlStr) {
             const raw = String(htmlStr || '')
                 .replace(/<br\s*\/?>/gi, '\n')
@@ -2126,7 +2118,10 @@
                 .trim();
         }
 
-        async function fetchKobitasFromRssJson() {
+        const KOBITA_JSON_FEED = 'https://rss.app/feeds/v1.1/gX9ZTeId8xDLGC0F.json';
+        const SELECTED_POET_RE = /কায়কোবাদ|ইসমাইল হোসেন সিরাজী|নজরুল|জসীমউদ্দীন|জসীমউদ্দিন|গোলাম মোস্তফা|বন্দে আলী|আবদুল কাদির|কাজী কাদের নেওয়াজ|ফররুখ|আহসান হাবীব|আল মাহমুদ|হাসান হাফিজুর|আবু জাফর ওবায়দুল্লাহ|সৈয়দ আলী আহসান|শহীদ কাদরী|আবদুল গাফ্‌ফার|আবদুল গাফফার|আবু হেনা মোস্তফা কামাল|দিলওয়ার|হাবীবুল্লাহ সিরাজী|রফিক আজাদ|আসাদ চৌধুরী|আবুল হাসান|হাসান আজিজুল হক|মতিউর রহমান মল্লিক|আসাদ বিন হাফিজ/;
+
+        async function fetchSelectedPoetsKobitaFromRss() {
             const tries = [
                 () => fetchJson(KOBITA_JSON_FEED, 4500),
                 () => fetchTextTimed('https://api.allorigins.win/raw?url=' + encodeURIComponent(KOBITA_JSON_FEED), 5000).then(t => JSON.parse(t)),
@@ -2147,26 +2142,24 @@
 
             const parsed = data.items.map(it => {
                 const title = String(it.title || '').replace(/\s+/g, ' ').trim();
-                const rawBody = it.content_html ? htmlToPoemText(it.content_html) : String(it.content_text || it.summary || '').trim();
+                const body = it.content_html ? htmlToPoemText(it.content_html) : String(it.content_text || it.summary || '').trim();
                 const author = (Array.isArray(it.authors) && it.authors[0] && it.authors[0].name)
                     ? String(it.authors[0].name).trim()
                     : '';
-                const combined = `${title} ${author} ${rawBody}`;
-                const isIslamic = ISLAMIC_POET_RE.test(combined) || ISLAMIC_THEME_RE.test(combined);
+                const combined = `${title} ${author} ${body}`;
                 return {
                     title,
                     author,
-                    poem: rawBody,
-                    url: it.url || '',
-                    isIslamic
+                    poem: body,
+                    matchesPoet: SELECTED_POET_RE.test(combined)
                 };
             }).filter(k => k.title && k.poem && hasBengaliScript(k.poem) && k.poem.length >= 40);
 
-            const islamicOnly = parsed.filter(k => k.isIslamic);
-            return islamicOnly.length ? islamicOnly : parsed;
+            const matched = parsed.filter(k => k.matchesPoet);
+            return matched.length ? matched : [];
         }
 
-        function mergeKobitaLists(feedList) {
+        function mergeSelectedKobitaLists(feedList) {
             const seen = new Set();
             const merged = [];
             for (const item of [...(feedList || []), ...DEFAULT_KOBITA_LIST]) {
@@ -2178,88 +2171,62 @@
             return merged;
         }
 
-        function getIslamicKobitaList() {
+        function getSelectedPoetsKobitaList() {
             const stored = Array.isArray(fixedStories[3]?.kobitas) ? fixedStories[3].kobitas : [];
-            return mergeKobitaLists(stored);
+            return mergeSelectedKobitaLists(stored);
         }
 
         async function refreshOtherStoriesEvery6Hours(force = false) {
             if (!auth.currentUser || storyBusy) return false;
-            const skipAyah = isManual(1), skipHadith = isManual(2), skipBooks = isManual(3);
-            if (skipAyah && skipHadith && skipBooks) {
+            const skipAyah = isManual(1), skipHadith = isManual(2), skipKobita = isManual(3);
+            if (skipAyah && skipHadith && skipKobita) {
                 if (force) showToast('কার্ডগুলো এখন ম্যানুয়াল মোডে আছে।', true);
                 return false;
             }
             const minSyncMs = Math.min(getCardSyncMs(1), getCardSyncMs(2), getCardSyncMs(3));
-            if (!force && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
+            const missingExp = (!skipAyah && !String(fixedStories[1]?.text || '').includes('ব্যাখ্যা')) || (!skipHadith && !String(fixedStories[2]?.text || '').includes('ব্যাখ্যা'));
+            if (!force && !missingExp && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
             storyBusy = true;
             try {
                 const slot = force ? Math.floor(Date.now() / 1000) : Math.floor(Date.now() / minSyncMs);
                 const next = fixedStories.map(x => ({ ...x }));
                 let ok = 0;
 
+                const dailyQH = (!skipAyah || !skipHadith) ? await fetchDailyQuranAndHadith().catch(() => ({})) : {};
                 await Promise.all([
                     skipAyah ? null : (async () => {
-                        for (let a = 0; a < 4; a++) {
-                            try {
-                                const n = ((slot * 37 + a * 911) % 6236) + 1;
-                                const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
-                                if (!Array.isArray(d)) continue;
-                                const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
-                                const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
-                                if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
-                                const sNum = bn.surah.number;
-                                const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
-                                const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
-                                next[1] = {
-                                    ...next[1],
-                                    id: 'st2',
-                                    title: 'আজকের কুরআন আয়াত',
-                                    text: `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`
-                                };
-                                ok++;
-                                return;
-                            } catch (e) {}
+                        if (dailyQH.ayahText) {
+                            next[1] = {
+                                ...next[1],
+                                id: 'st2',
+                                title: 'আজকের কুরআন আয়াত',
+                                text: dailyQH.ayahText
+                            };
+                            ok++;
                         }
                     })(),
                     skipHadith ? null : (async () => {
-                        const editions = [
-                            ['ben-bukhari', 4000, 'সহীহ বুখারী'],
-                            ['ben-muslim', 3000, 'সহীহ মুসলিম'],
-                            ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
-                        ];
-                        for (const [ed, max, name] of editions) {
-                            for (let a = 0; a < 3; a++) {
-                                try {
-                                    const n = ((slot * 53 + a * 617) % max) + 1;
-                                    const h = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${ed}/${n}.json`);
-                                    const first = h.hadiths && h.hadiths[0];
-                                    const t = (h.text || (first && first.text) || '').trim();
-                                    if (!t || !hasBengaliScript(t) || t.length > 380) continue;
-                                    const num = h.hadithnumber || (first && first.hadithnumber) || n;
-                                    next[2] = {
-                                        ...next[2],
-                                        id: 'st3',
-                                        title: 'আজকের হাদিস',
-                                        text: `“${t}”\n— ${name}, হাদিস নং: ${bnNum(num)}`
-                                    };
-                                    ok++;
-                                    return;
-                                } catch (e) {}
-                            }
+                        if (dailyQH.hadithText) {
+                            next[2] = {
+                                ...next[2],
+                                id: 'st3',
+                                title: 'আজকের হাদিস',
+                                text: dailyQH.hadithText
+                            };
+                            ok++;
                         }
                     })(),
-                    skipBooks ? null : (async () => {
-                        const feedList = await fetchKobitasFromRssJson().catch(() => []);
-                        const list = mergeKobitaLists(feedList.length ? feedList : getIslamicKobitaList());
+                    skipKobita ? null : (async () => {
+                        const feedList = await fetchSelectedPoetsKobitaFromRss().catch(() => []);
+                        const list = mergeSelectedKobitaLists(feedList.length ? feedList : getSelectedPoetsKobitaList());
                         const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
                         const item = list[daySlot % list.length];
                         next[3] = {
                             ...next[3],
                             id: 'st4',
                             title: 'কবিতা',
-                            syncHours: 24,
-                            kobitas: list.slice(0, 30),
+                            syncHours: Number(next[3]?.syncHours) || 24,
+                            kobitas: list.slice(0, 35),
                             text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}\n\n${item.poem}`
                         };
                         ok++;
@@ -2293,8 +2260,8 @@
         async function refreshKobitaFromEditor() {
             if (!state.currentUser?.isEditor) return;
             showToast('কবিতা আপডেট হচ্ছে...');
-            const feedList = await fetchKobitasFromRssJson().catch(() => []);
-            const list = mergeKobitaLists(feedList.length ? feedList : getIslamicKobitaList());
+            const feedList = await fetchSelectedPoetsKobitaFromRss().catch(() => []);
+            const list = mergeSelectedKobitaLists(feedList.length ? feedList : getSelectedPoetsKobitaList());
             const curTitle = fixedStories[3]?.text || '';
             const curIdx = list.findIndex(k => curTitle.includes(k.title));
             const nextIdx = (curIdx + 1) % list.length;
@@ -2304,13 +2271,13 @@
                 id: 'st4',
                 title: 'কবিতা',
                 syncHours: Number(fixedStories[3]?.syncHours) || 24,
-                kobitas: list.slice(0, 30),
+                kobitas: list.slice(0, 35),
                 text: `✒️ ${item.title}${item.author ? ' — ' + item.author : ''}\n\n${item.poem}`
             };
             delete fixedStories[3].mode;
             saveLocalStoriesCache();
-            await pushStoriesToCloud();
-            showToast(`নতুন কবিতা আপডেট হয়েছে: ${item.title}`);
+            await pushStoriesToCloud({ otherUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            showToast(`নতুন কবিতা আপডেট হয়েছে: ${item.title}`);
             render();
         }
 
@@ -2374,77 +2341,34 @@
             }
 
             if (i === 1) {
-                showToast('নতুন কুরআন আয়াত আনা হচ্ছে...');
-                let updatedText = '';
-                const seed = Math.floor(Date.now() / 1000);
-                for (let a = 0; a < 5; a++) {
-                    try {
-                        const n = ((seed * 41 + a * 911) % 6236) + 1;
-                        const d = (await fetchJson('https://api.alquran.cloud/v1/ayah/' + n + '/editions/quran-uthmani,bn.bengali')).data;
-                        if (!Array.isArray(d)) continue;
-                        const ar = d.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
-                        const bn = d.find(x => x.edition && x.edition.identifier === 'bn.bengali');
-                        if (!bn || !hasBengaliScript(bn.text) || bn.text.length > 320) continue;
-                        const sNum = bn.surah.number;
-                        const surahBn = SURAH_NAMES_BN[sNum] || `সূরা ${bnNum(sNum)}`;
-                        const arabic = ar && ar.text && ar.text.length < 400 ? ar.text.trim() + '\n\n' : '';
-                        const candidate = `${arabic}“${bn.text.trim()}”\n— সূরা ${surahBn} (${bnNum(sNum)}), আয়াত নং: ${bnNum(bn.numberInSurah)}`;
-                        if (candidate !== fixedStories[1].text) {
-                            updatedText = candidate;
-                            break;
-                        }
-                    } catch (e) {}
+                showToast('আজকের কুরআন আয়াত (ব্যাখ্যাসহ) আনা হচ্ছে...');
+                const daily = await fetchDailyQuranAndHadith().catch(() => ({}));
+                if (!daily.ayahText) {
+                    showToast('এই মুহূর্তে আয়াত আনা যায়নি। পরে আবার চেষ্টা করুন।', true);
+                    return;
                 }
-                if (!updatedText) {
-                    const curIdx = DEFAULT_QURAN_LIST.indexOf(fixedStories[1].text);
-                    updatedText = DEFAULT_QURAN_LIST[(curIdx + 1) % DEFAULT_QURAN_LIST.length];
-                }
-                fixedStories[1] = { ...STORY_DEFAULTS[1], title: title || STORY_DEFAULTS[1].title, text: updatedText, syncHours };
+                fixedStories[1] = { ...STORY_DEFAULTS[1], title: title || STORY_DEFAULTS[1].title, text: daily.ayahText, syncHours };
                 otherUpdatedAt = Date.now();
                 saveLocalStoriesCache();
                 await pushStoriesToCloud({ otherUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
                 render();
-                showToast('নতুন কুরআন আয়াত আপডেট হয়েছে!');
+                showToast('আজকের কুরআন আয়াত আপডেট হয়েছে!');
                 return;
             }
 
             if (i === 2) {
-                showToast('নতুন হাদিস আনা হচ্ছে...');
-                let updatedText = '';
-                const editions = [
-                    ['ben-bukhari', 4000, 'সহীহ বুখারী'],
-                    ['ben-muslim', 3000, 'সহীহ মুসলিম'],
-                    ['ben-abudawud', 3500, 'সুনানে আবু দাউদ']
-                ];
-                const seed = Math.floor(Date.now() / 1000);
-                for (let eIdx = 0; eIdx < editions.length && !updatedText; eIdx++) {
-                    const [ed, max, name] = editions[(seed + eIdx) % editions.length];
-                    for (let a = 0; a < 4; a++) {
-                        try {
-                            const n = ((seed * 59 + a * 617) % max) + 1;
-                            const h = await fetchJson(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${ed}/${n}.json`);
-                            const first = h.hadiths && h.hadiths[0];
-                            const t = (h.text || (first && first.text) || '').trim();
-                            if (!t || !hasBengaliScript(t) || t.length > 380) continue;
-                            const num = h.hadithnumber || (first && first.hadithnumber) || n;
-                            const candidate = `“${t}”\n— ${name}, হাদিস নং: ${bnNum(num)}`;
-                            if (candidate !== fixedStories[2].text) {
-                                updatedText = candidate;
-                                break;
-                            }
-                        } catch (e) {}
-                    }
+                showToast('আজকের হাদিস (ব্যাখ্যাসহ) আনা হচ্ছে...');
+                const daily = await fetchDailyQuranAndHadith().catch(() => ({}));
+                if (!daily.hadithText) {
+                    showToast('এই মুহূর্তে হাদিস আনা যায়নি। পরে আবার চেষ্টা করুন।', true);
+                    return;
                 }
-                if (!updatedText) {
-                    const curIdx = DEFAULT_HADITH_LIST.indexOf(fixedStories[2].text);
-                    updatedText = DEFAULT_HADITH_LIST[(curIdx + 1) % DEFAULT_HADITH_LIST.length];
-                }
-                fixedStories[2] = { ...STORY_DEFAULTS[2], title: title || STORY_DEFAULTS[2].title, text: updatedText, syncHours };
+                fixedStories[2] = { ...STORY_DEFAULTS[2], title: title || STORY_DEFAULTS[2].title, text: daily.hadithText, syncHours };
                 otherUpdatedAt = Date.now();
                 saveLocalStoriesCache();
                 await pushStoriesToCloud({ otherUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
                 render();
-                showToast('নতুন হাদিস আপডেট হয়েছে!');
+                showToast('আজকের হাদিস আপডেট হয়েছে!');
                 return;
             }
 
@@ -2566,6 +2490,10 @@
             }
             if (!me) return false;
             const first = !state.currentUser;
+            if (first && (me.presenceMode === 'offline' || me.presenceMode === 'online')) {
+                manualOffline = me.presenceMode === 'offline';
+                try { localStorage.setItem(OFFLINE_KEY, manualOffline ? '1' : '0'); } catch (e) {}
+            }
             state.currentUser = Object.assign({}, me, {
                 email: au.email,
                 isEditor: state.adminIds.has(au.uid) || emailMatchEditor
@@ -4096,10 +4024,29 @@
             return `${period} ${toBnDigits(h12)}:${toBnDigits(m)}`;
         }
 
+        function sortTvScheduleByTime(dateKey, list) {
+            const dayStart = tvStartMsFor(dateKey);
+            const arr = Array.isArray(list) ? [...list] : [];
+            const withTime = [];
+            const noTime = [];
+            arr.forEach((it, idx) => {
+                const ms = hmToMs(dateKey, it.startTime);
+                if (ms !== null) {
+                    const adj = ms < dayStart ? ms + TV_DAY_MS : ms;
+                    withTime.push({ it, adj, idx });
+                } else {
+                    noTime.push(it);
+                }
+            });
+            withTime.sort((a, b) => (a.adj - b.adj) || (a.idx - b.idx));
+            return [...withTime.map(x => x.it), ...noTime];
+        }
+
         function computeTvTimeline(dateKey, list) {
+            const sorted = sortTvScheduleByTime(dateKey, list);
             const dayStart = tvStartMsFor(dateKey);
             let cursor = dayStart;
-            return (list || []).map(it => {
+            return sorted.map(it => {
                 const manualStart = hmToMs(dateKey, it.startTime);
                 const manualEnd = hmToMs(dateKey, it.endTime);
                 const sMs = manualStart !== null ? manualStart : cursor;
@@ -4239,6 +4186,45 @@
         }
 
         let tvLivePaused = false;
+        let screenWakeLock = null;
+
+        async function requestScreenWakeLock() {
+            try {
+                if ('wakeLock' in navigator && document.visibilityState === 'visible' && !screenWakeLock) {
+                    screenWakeLock = await navigator.wakeLock.request('screen');
+                    screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
+                }
+            } catch (e) {}
+        }
+
+        function releaseScreenWakeLock() {
+            try {
+                if (screenWakeLock) { screenWakeLock.release().catch(() => {}); screenWakeLock = null; }
+            } catch (e) {}
+        }
+
+        function syncScreenWakeLock() {
+            const dock = document.getElementById('tvDock');
+            const tvActive = dock && dock.style.display !== 'none' && !tvLivePaused;
+            const mediaPlaying = Array.from(document.querySelectorAll('[id^="cm-media-"]')).some(el => !el.paused && !el.ended);
+            if (tvActive || mediaPlaying) requestScreenWakeLock();
+            else releaseScreenWakeLock();
+        }
+
+        function pauseTvPlayback(shouldRender = false) {
+            if (tvLivePaused) return;
+            const dock = document.getElementById('tvDock');
+            const isShowing = dock && dock.style.display !== 'none';
+            if (!isShowing && !tvHlsVideo && !tvFrame) return;
+            tvLivePaused = true;
+            if (tvHlsVideo) { try { tvHlsVideo.pause(); } catch (e) {} }
+            if (tvFrame && tvFrame.contentWindow) {
+                try { tvFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch (e) {}
+            }
+            syncScreenWakeLock();
+            if (shouldRender && state.currentView === 'television') renderSoon();
+        }
+
         function toggleTvLivePause() {
             tvLivePaused = !tvLivePaused;
             if (tvLivePaused) {
@@ -4251,8 +4237,32 @@
                 tvFrameKey = '';
                 tvHlsKey = '';
             }
+            syncScreenWakeLock();
             render();
         }
+
+        // ফিডে অন্য ভিডিও (iframe) চালু করলে টেলিভিশন পজ হবে
+        window.addEventListener('blur', () => {
+            setTimeout(() => {
+                const act = document.activeElement;
+                const dock = document.getElementById('tvDock');
+                if (act && act.tagName === 'IFRAME' && (!dock || !dock.contains(act))) {
+                    pauseTvPlayback(true);
+                }
+            }, 50);
+        });
+
+        window.addEventListener('message', e => {
+            try {
+                if (typeof e.data !== 'string' || !e.data.includes('onStateChange')) return;
+                const d = JSON.parse(e.data);
+                if (d && d.event === 'onStateChange' && d.info === 1) {
+                    if (!tvFrame || e.source !== tvFrame.contentWindow) {
+                        pauseTvPlayback(true);
+                    }
+                }
+            } catch (err) {}
+        });
 
         let tvControlsTimer = null;
         function wakeTvControls() {
@@ -4483,7 +4493,7 @@
                     dock.appendChild(tvHlsVideo);
                 }
                 tvHlsVideo.style.display = 'block';
-                if (playback.key !== tvHlsKey) {
+                if (!tvLivePaused && playback.key !== tvHlsKey) {
                     destroyTvHls();
                     tvHlsKey = playback.key;
                     if (window.Hls && Hls.isSupported()) {
@@ -4510,7 +4520,7 @@
                     dock.appendChild(tvFrame);
                 }
                 tvFrame.style.display = 'block';
-                if (playback.key !== tvFrameKey) {
+                if (!tvLivePaused && playback.key !== tvFrameKey) {
                     tvFrameKey = playback.key;
                     tvFrame.src = playback.src;
                 }
@@ -4529,7 +4539,7 @@
                 const top = Math.max(0, Math.min(window.innerHeight - h, tvMiniPos.top));
                 dock.dataset.pos = '';
                 dock.style.position = 'fixed';
-                dock.style.zIndex = '60';
+                dock.style.zIndex = '65';
                 dock.style.left = Math.round(left) + 'px';
                 dock.style.top = Math.round(top) + 'px';
                 dock.style.width = w + 'px';
@@ -4538,6 +4548,7 @@
                 bar.style.display = 'flex';
                 if (activeEl) { activeEl.style.height = 'calc(100% - 24px)'; activeEl.style.marginTop = '24px'; }
                 dock.style.display = 'block';
+                syncScreenWakeLock();
                 return;
             }
             dock.style.position = 'absolute';
@@ -4546,6 +4557,9 @@
             bar.style.display = 'none';
             if (activeEl) { activeEl.style.height = '100%'; activeEl.style.marginTop = '0'; }
             const r = slot.getBoundingClientRect();
+            if (!tvMini && !tvLivePaused && (r.bottom <= 20 || r.top >= window.innerHeight - 20)) {
+                pauseTvPlayback(false);
+            }
             const css = `top:${Math.round(r.top + window.scrollY)}px;left:${Math.round(r.left + window.scrollX)}px;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;display:block`;
             if (dock.dataset.pos !== css) {
                 dock.dataset.pos = css;
@@ -4555,6 +4569,7 @@
                 dock.style.height = Math.round(r.height) + 'px';
             }
             dock.style.display = 'block';
+            syncScreenWakeLock();
         }
 
         function tvTick() {
@@ -4784,9 +4799,9 @@
                     <div class="soft-green-box p-4 space-y-3">
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <select aria-label="খোলা জানালা সাবমেনু" onchange="state.windowTab = this.value; if(this.value !== 'tv') state.activeChannelModal = null; render();" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-emerald-950 text-xs font-bold focus:outline-none focus:border-emerald-600">
-                                <option value="tv" ${tab === 'tv' ? 'selected' : ''}>📺 টেলিভিশন</option>
-                                <option value="sites" ${tab === 'sites' ? 'selected' : ''}>🌐 প্রয়োজনীয় সাইট</option>
-                                <option value="bookmarks" ${tab === 'bookmarks' ? 'selected' : ''}>🔖 আমার বুকমার্ক</option>
+                                <option value="tv" ${tab === 'tv' ? 'selected' : ''}>টেলিভিশন</option>
+                                <option value="sites" ${tab === 'sites' ? 'selected' : ''}>প্রয়োজনীয় সাইট</option>
+                                <option value="bookmarks" ${tab === 'bookmarks' ? 'selected' : ''}>বুকমার্ক</option>
                             </select>
                             <span class="text-xs text-emerald-900 font-bold bg-white/80 border border-emerald-200 px-2.5 py-1 rounded-full">${subCountLabel}</span>
                         </div>
@@ -4815,11 +4830,13 @@
                                 <div class="flex flex-wrap items-start gap-4 py-1">
                                     ${sites.map(s => {
                                         const logo = s.logoUrl || getSiteFaviconUrl(s.url);
+                                        let sHost = '';
+                                        try { sHost = new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) {}
                                         const su = safeUrl(s.url);
                                         return `
                                             <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="flex flex-col items-center gap-1.5 w-[76px] group focus:outline-none">
                                                 <div class="w-16 h-16 rounded-full border-2 border-emerald-500 bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center p-1">
-                                                    <img src="${safeUrl(logo)}" alt="${esc(s.name)}" class="w-full h-full object-cover rounded-full">
+                                                    <img src="${safeUrl(logo)}" data-social-fav="1" data-host="${esc(sHost)}" onerror="handleFaviconError(this)" alt="${esc(s.name)}" class="w-full h-full object-cover rounded-full">
                                                 </div>
                                                 <span class="text-[11px] font-bold text-neutral-900 truncate w-full text-center">${esc(s.name)}</span>
                                             </button>
@@ -4989,8 +5006,8 @@
                 ${renderNavbar()}
                 <main class="max-w-2xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
                     <div class="clean-card p-6 text-center relative">
-                        <div class="relative inline-block">
-                            <img src="${safeUrl(user.profilePhoto)}" class="w-24 h-24 rounded-full mx-auto border-2 border-emerald-600 object-cover mb-3 bg-neutral-100">
+                        <div class="relative inline-block cursor-pointer group" onclick="openProfilePhotoModal('${safeUrl(user.profilePhoto)}', '${esc(user.name)}')" title="বড় করে দেখুন">
+                            <img src="${safeUrl(user.profilePhoto)}" class="w-24 h-24 rounded-full mx-auto border-2 border-emerald-600 object-cover mb-3 bg-neutral-100 group-hover:scale-105 transition">
                             <span class="absolute bottom-3.5 right-1 w-4 h-4 rounded-full ${meOnline ? 'bg-emerald-500' : 'bg-neutral-400'} border-2 border-white"></span>
                         </div>
                         <div class="flex items-center justify-center gap-2 flex-wrap">
@@ -5517,7 +5534,9 @@
         async function publishTvSchedule() {
             if (!state.currentUser?.isEditor) return;
             ensureTvDraft();
-            const byDate = pruneTvMap(state.tvDraftByDate);
+            const rawByDate = pruneTvMap(state.tvDraftByDate);
+            const byDate = {};
+            Object.keys(rawByDate).forEach(k => { byDate[k] = sortTvScheduleByTime(k, rawByDate[k]); });
             const startByDate = pruneTvMap(state.tvDraftStartByDate);
             try {
                 await saveTvSchedulesToCloud(byDate, startByDate);
@@ -5604,7 +5623,7 @@
                 ...(endTime ? { endTime } : {}),
                 link: normalizedLink
             });
-            state.tvDraftByDate = pruneTvMap({ ...state.tvDraftByDate, [dateKey]: listForDate });
+            state.tvDraftByDate = pruneTvMap({ ...state.tvDraftByDate, [dateKey]: sortTvScheduleByTime(dateKey, listForDate) });
             state.tvDraftDirty = true;
             state.editorSelectedDate = dateKey;
             document.getElementById('tvDesc').value = '';
@@ -5746,7 +5765,7 @@
             if (startTime) updated.startTime = startTime; else delete updated.startTime;
             if (endTime) updated.endTime = endTime; else delete updated.endTime;
             list[idx] = updated;
-            byDate[dateKey] = list;
+            byDate[dateKey] = sortTvScheduleByTime(dateKey, list);
             state.tvDraftByDate = pruneTvMap(byDate);
             state.tvDraftDirty = true;
             const modal = document.getElementById('editTvModal');
@@ -5778,9 +5797,13 @@
             event.preventDefault();
             if (!state.currentUser?.isEditor) return;
             const name = (document.getElementById('essentialSiteName')?.value || '').trim();
-            const logoUrl = (document.getElementById('essentialSiteLogo')?.value || '').trim();
+            let logoUrl = (document.getElementById('essentialSiteLogo')?.value || '').trim();
             const url = (document.getElementById('essentialSiteUrl')?.value || '').trim();
             if (!name || !url) return;
+            if (!logoUrl) {
+                const prev = await fetchLinkPreview(url).catch(() => null);
+                logoUrl = (prev && prev.favicon) ? prev.favicon : getSiteFaviconUrl(url);
+            }
             const nextSites = [...(state.essentialSites || []), { id: 'site_' + Date.now(), name, logoUrl, url }];
             try {
                 await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
@@ -5803,7 +5826,8 @@
             if (url === null || !url.trim()) return;
             const logoUrl = await showPromptModal({ title: 'লোগো লিংক (খালি রাখলে অটো)', defaultValue: s.logoUrl || '', confirmLabel: 'আপডেট' });
             if (logoUrl === null) return;
-            const nextSites = (state.essentialSites || []).map(x => x.id === siteId ? { ...x, name: name.trim(), url: url.trim(), logoUrl: logoUrl.trim() } : x);
+            const finalLogo = logoUrl.trim() || getSiteFaviconUrl(url.trim());
+            const nextSites = (state.essentialSites || []).map(x => x.id === siteId ? { ...x, name: name.trim(), url: url.trim(), logoUrl: finalLogo } : x);
             try {
                 await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.essentialSites = nextSites;
@@ -6190,6 +6214,27 @@
             if (!box) return;
             box.className = 'w-full h-24 bg-[#f0f2f5] flex items-center justify-center';
             box.innerHTML = `<img src="${esc(favUrl)}" data-social-fav="1" data-host="${esc(host)}" alt="" onerror="handleFaviconError(this)" class="w-12 h-12 rounded-2xl border border-emerald-200 bg-white object-contain p-2 shadow-xs">`;
+        }
+
+        function openProfilePhotoModal(url, name = '') {
+            const old = document.getElementById('profilePhotoLightbox');
+            if (old) old.remove();
+            const safe = safeUrl(url) || getAutoAvatar();
+            const div = document.createElement('div');
+            div.id = 'profilePhotoLightbox';
+            div.className = 'fixed inset-0 bg-neutral-950/80 backdrop-blur-xs z-[75] flex items-center justify-center p-4';
+            div.onclick = e => { if (e.target === div) div.remove(); };
+            div.innerHTML = `
+                <div class="relative max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200">
+                    <div class="px-4 py-2.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-neutral-900 truncate">${esc(name || 'প্রোফাইল ছবি')}</span>
+                        <button type="button" onclick="document.getElementById('profilePhotoLightbox').remove()" class="w-7 h-7 rounded-full bg-neutral-200 hover:bg-neutral-300 text-neutral-700 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                    <div class="bg-neutral-950 flex items-center justify-center p-2">
+                        <img src="${safe}" alt="${esc(name)}" class="max-h-[75vh] w-auto object-contain rounded-xl">
+                    </div>
+                </div>`;
+            document.body.appendChild(div);
         }
 
         function openLinkViewer(url) {
@@ -7007,11 +7052,21 @@
                     }
                 });
             }
+            if (window._lastRenderedHTML === contentHTML) {
+                syncTvDock();
+                return;
+            }
+            window._lastRenderedHTML = contentHTML;
+
+            const prevScrollY = bg ? window.scrollY : null;
             const a = document.activeElement;
             const focusId = a && app.contains(a) ? a.id : null;
             const pos = a ? a.selectionStart : null;
 
             app.innerHTML = contentHTML;
+            if (prevScrollY !== null && Math.abs(window.scrollY - prevScrollY) > 4) {
+                window.scrollTo(0, prevScrollY);
+            }
 
             Object.keys(edited).forEach(id => {
                 const el = document.getElementById(id);
@@ -7034,6 +7089,9 @@
             wakeTvControls();
         }
         window.addEventListener('resize', () => syncTvDock());
+        window.addEventListener('scroll', () => {
+            if (state.currentView === 'television' && !tvMini) syncTvDock();
+        }, { passive: true });
     </script>
 </body>
 </html>
