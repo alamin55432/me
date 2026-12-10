@@ -1697,6 +1697,47 @@
             };
         }
 
+        function getSmartTimePeriodBD(d = getBangladeshDateObj()) {
+            const h = d.getHours();
+            if (h >= 4 && h < 6) return 'ভোর';
+            if (h >= 6 && h < 12) return 'সকাল';
+            if (h >= 12 && h < 15) return 'দুপুর';
+            if (h >= 15 && h < 18) return 'বিকাল';
+            if (h >= 18 && h < 20) return 'সন্ধ্যা';
+            return 'রাত';
+        }
+
+        function getBangladeshClockStr(d = getBangladeshDateObj()) {
+            const h24 = d.getHours();
+            const h12 = h24 % 12 || 12;
+            const pad2 = n => String(n).padStart(2, '0');
+            return `${getSmartTimePeriodBD(d)} ${bnNum(pad2(h12))}:${bnNum(pad2(d.getMinutes()))}:${bnNum(pad2(d.getSeconds()))}`;
+        }
+
+        function getNamajSmartDetails(d = getBangladeshDateObj()) {
+            const nm = getCurrentNamajInfo(d);
+            const mins = d.getHours() * 60 + d.getMinutes();
+            let remainMin = 0;
+            if (nm.key === 'isha') {
+                remainMin = mins >= 18 * 60 + 26 ? (24 * 60 - mins + 5 * 60 + 2) : (5 * 60 + 2 - mins);
+            } else {
+                remainMin = Math.max(0, (nm.endMin || 0) - mins);
+            }
+            const rH = Math.floor(remainMin / 60);
+            const rM = remainMin % 60;
+            const remainText = rH > 0 ? `${bnNum(rH)} ঘণ্টা ${bnNum(rM)} মি.` : `${bnNum(rM)} মি.`;
+            const nextMap = {
+                fajr: { name: 'যোহর', start: 'দুপুর ১১:৫৪' },
+                ishraq: { name: 'যোহর', start: 'দুপুর ১১:৫৪' },
+                zuhr: { name: 'আসর', start: 'বিকাল ০৩:৩৫' },
+                asr: { name: 'মাগরিব', start: 'সন্ধ্যা ০৫:১২' },
+                maghrib: { name: 'এশা', start: 'সন্ধ্যা ০৬:২৬' },
+                isha: { name: 'ফজর', start: 'ভোর ০৫:০২' }
+            };
+            const next = nextMap[nm.key] || { name: 'ফজর', start: 'ভোর ০৫:০২' };
+            return { ...nm, remainText, nextName: next.name, nextStart: next.start };
+        }
+
         function todayStoryText() {
             const d = getBangladeshDateObj();
             const weekdaysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
@@ -1705,17 +1746,18 @@
             const en = `${bnNum(d.getDate())} ${monthsBn[d.getMonth()]} ${bnNum(d.getFullYear())} খ্রিস্টাব্দ`;
             const bn = banglaDate(d);
             const ar = hijriDateBD(d);
-            const namaj = getCurrentNamajInfo(d);
+            const namaj = getNamajSmartDetails(d);
             const mins = d.getHours() * 60 + d.getMinutes();
             const isTahajjudNow = mins >= 90 && mins < 5 * 60 + 2;
-            const namajTimeLines = namaj.key === 'isha'
-                ? [
-                    `এশা: ${namaj.timeRange}`,
-                    `তাহাজ্জুদ: রাত ০১:৩০ – ভোর ০৫:০০${isTahajjudNow ? ' (এখন উত্তম সময়)' : ''}`
-                ]
-                : [];
+            const namajTimeLines = [
+                `নামাজ: ${namaj.name} (${namaj.timeRange}) · বাকি ${namaj.remainText}`,
+                `পরবর্তী ওয়াক্ত: ${namaj.nextName} (${namaj.nextStart})`
+            ];
+            if (namaj.key === 'isha') {
+                namajTimeLines.push(`তাহাজ্জুদ: রাত ০১:৩০ – ভোর ০৫:০০${isTahajjudNow ? ' (এখন উত্তম সময়)' : ''}`);
+            }
             return [
-                `বার: ${wd}`,
+                `বার: ${wd} · ${getSmartTimePeriodBD(d)}`,
                 `ইংরেজি: ${en}`,
                 `বাংলা: ${bn}`,
                 `আরবি: ${ar}`,
@@ -1733,6 +1775,14 @@
         function liveStory(st) {
             if (st.mode === 'manual') return st;
             if (st.id === 'st1') return { ...st, text: todayStoryText() };
+            if (st.id === 'st2' && !(st.text || '').trim()) {
+                const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
+                return { ...st, title: 'আজকের কুরআন আয়াত', text: DAILY_QURAN_LIST[daySlot % DAILY_QURAN_LIST.length] };
+            }
+            if (st.id === 'st3' && !(st.text || '').trim()) {
+                const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
+                return { ...st, title: 'আজকের হাদিস', text: DAILY_HADITH_LIST[daySlot % DAILY_HADITH_LIST.length] };
+            }
             if (st.id === 'st4') {
                 const curTxt = (st.text || '').trim();
                 if (curTxt) {
@@ -1758,11 +1808,29 @@
             return st;
         }
 
+        window.__lastBdDateKey = getTodayKeyBD();
         setInterval(() => {
             if (document.visibilityState === 'hidden') return;
+            const curBdKey = getTodayKeyBD();
+            if (window.__lastBdDateKey !== curBdKey) {
+                window.__lastBdDateKey = curBdKey;
+                refreshOtherStoriesEvery6Hours(true);
+                render();
+            }
+            const d = getBangladeshDateObj();
+            const clockEl = document.getElementById('liveStoryClock');
+            if (clockEl) {
+                const cTxt = getBangladeshClockStr(d);
+                if (clockEl.textContent !== cTxt) clockEl.textContent = cTxt;
+            }
+            const nm = getNamajSmartDetails(d);
+            const remainEl = document.getElementById('liveNamajRemain');
+            if (remainEl) {
+                const rTxt = `বাকি ${nm.remainText} · এরপর ${nm.nextName}`;
+                if (remainEl.textContent !== rTxt) remainEl.textContent = rTxt;
+            }
             const namajEl = document.getElementById('liveNamajBadge');
             if (namajEl) {
-                const nm = getCurrentNamajInfo();
                 const txt = `${nm.name} · শেষ ${nm.endTime}`;
                 const span = namajEl.querySelector('[data-namaj-text]');
                 if (span && span.textContent !== txt) span.textContent = txt;
@@ -1911,8 +1979,9 @@
                         prio: getNewsPriority(i)
                     }))
                     .filter(i => i.title && isHttpLink(i.link))
-                    .filter(i => !isEntertainmentNews(i))
-                    .filter(i => !i.time || now - i.time < 48 * 3600 * 1000);
+                    .filter(i => !isEntertainmentNews(i));
+                const recentFiltered = all.filter(i => !i.time || Math.abs(now - i.time) < 7 * 24 * 3600 * 1000);
+                if (recentFiltered.length > 0) all = recentFiltered;
 
                 const seen = new Set();
                 const uniqueAll = [];
@@ -2005,6 +2074,32 @@
 
         const QURAN_HADITH_JSON_FEED = 'https://rss.app/feeds/v1.1/oBesduccZhC2cGNU.json';
 
+        const DAILY_QURAN_LIST = [
+            "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا\n\n“নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।”\n— সূরা আল-ইনশিরাহ: ৫-৬\n\n📖 ব্যাখ্যা: প্রতিটি কঠিন পরীক্ষা ও সংকটের সাথেই আল্লাহ তাআলা মুক্তির পথ ও স্বস্তি দান করেন; তাই বিপদে ধৈর্য ধারণ ও আল্লাহর ওপর ভরসা রাখা মুমিনের কর্তব্য।",
+            "وَقُل رَّبِّ زِدْنِي عِلْمًا\n\n“এবং বলুন, হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।”\n— সূরা ত্বাহা: ১১৪\n\n📖 ব্যাখ্যা: উপকারী ইলম বা জ্ঞান বৃদ্ধির জন্য আল্লাহর কাছে দোয়া করা নবিজি (সা.)-এর শিক্ষা, যা দুনিয়া ও আখিরাতে মর্যাদা বৃদ্ধি করে।",
+            "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ\n\n“নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।”\n— সূরা আল-বাকারা: ১৫৩\n\n📖 ব্যাখ্যা: নামাজ ও সবরের মাধ্যমে আল্লাহর সাহায্য প্রার্থনা করলে আল্লাহ বান্দার পাশে থাকেন এবং হৃদয়ে প্রশান্তি দান করেন।",
+            "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ\n\n“জেনে রেখো, আল্লাহর জিকিরেই অন্তরসমূহ প্রশান্তি লাভ করে।”\n— সূরা আর-রা'দ: ২৮\n\n📖 ব্যাখ্যা: দুনিয়ার অস্থিরতা ও দুশ্চিন্তা থেকে মুক্তি পেয়ে অন্তরের প্রকৃত প্রশান্তি একমাত্র আল্লাহর স্মরণ ও কুরআন তিলাওয়াতের মাধ্যমেই অর্জিত হয়।",
+            "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ\n\n“যে ব্যক্তি আল্লাহর ওপর তাওয়াক্কুল (ভরসা) করে, তার জন্য তিনিই যথেষ্ট।”\n— সূরা আত-তালাক: ৩\n\n📖 ব্যাখ্যা: সাধ্যমতো চেষ্টা করার পর ফলাফলের জন্য আল্লাহর ওপর পরিপূর্ণ ভরসা করলে তিনি অসম্ভবকেও সহজ করে দেন।",
+            "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ\n\n“হে আমাদের রব! আমাদেরকে দুনিয়াতে কল্যাণ দান করুন এবং আখিরাতেও কল্যাণ দান করুন, আর আমাদেরকে আগুনের আজাব থেকে রক্ষা করুন।”\n— সূরা আল-বাকারা: ২০১\n\n📖 ব্যাখ্যা: এটি কুরআনের সর্বশ্রেষ্ঠ ও সর্বাধিক পঠিত দোয়াগুলোর একটি, যাতে দুনিয়া ও আখিরাতের সকল কল্যাণ একসাথে চাওয়া হয়েছে।",
+            "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ\n\n“অতএব তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করবো। এবং আমার কৃতজ্ঞতা আদায় করো, অকৃতজ্ঞ হয়ো না।”\n— সূরা আল-বাকারা: ১৫২\n\n📖 ব্যাখ্যা: বান্দা যখন আল্লাহকে ডাকে ও তাঁর নিয়ামতের শোকর আদায় করে, আল্লাহ তাআলাও সেই বান্দাকে বিশেষ রহমত ও মর্যাদার সাথে স্মরণ করেন।",
+            "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا\n\n“আল্লাহ কাউকে তার সাধ্যের অতীত কোনো কাজের ভার দেন না।”\n— সূরা আল-বাকারা: ২৮৬\n\n📖 ব্যাখ্যা: শরিয়তের সকল বিধান ও জীবনের পরীক্ষাসমূহ মানুষের সহ্যক্ষমতার ভেতরেই নির্ধারিত।",
+            "وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ\n\n“সৎকর্ম ও তাকওয়ার কাজে তোমরা একে অপরকে সাহায্য করো, পাপ ও সীমালঙ্ঘনের কাজে সহযোগিতা করো না।”\n— সূরা আল-মায়িদাহ: ২\n\n📖 ব্যাখ্যা: ইসলাম সমাজে কল্যাণমূলক কাজে পারস্পরিক সহযোগিতা ও অন্যায় প্রতিরোধের নির্দেশ দেয়।",
+            "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ\n\n“নিশ্চয়ই তোমাদের মধ্যে আল্লাহর কাছে সেই ব্যক্তিই সর্বাধিক সম্মানিত, যে তোমাদের মধ্যে সবচেয়ে বেশি মুত্তাকি।”\n— সূরা আল-হুজুরাত: ১৩\n\n📖 ব্যাখ্যা: বংশ, বর্ণ বা সম্পদ নয়—একমাত্র তাকওয়া ও আল্লাহভীতিই মানুষের প্রকৃত মর্যাদার মাপকাঠি।"
+        ];
+
+        const DAILY_HADITH_LIST = [
+            "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ\n\n“সকল কাজ নিয়তের ওপর নির্ভরশীল, আর প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করেছে।”\n— সহিহ বুখারি: ১\n\n📖 ব্যাখ্যা: প্রতিটি নেক আমল ও দৈনন্দিন বৈধ কাজ একমাত্র আল্লাহর সন্তুষ্টির নিয়তে করলে তা ইবাদতে পরিণত হয়।",
+            "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ\n\n“তোমাদের মধ্যে সেই ব্যক্তিই সর্বোত্তম, যে নিজে কুরআন শেখে এবং অন্যকে শেখায়।”\n— সহিহ বুখারি: ৫০২৭\n\n📖 ব্যাখ্যা: কুরআন বিশুদ্ধভাবে শেখা, বোঝা এবং অন্যের মাঝে ছড়িয়ে দেওয়া একজন মুমিনের অন্যতম সেরা আমল।",
+            "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ\n\n“প্রকৃত মুসলিম সেই ব্যক্তি, যার জবান ও হাত থেকে অন্য মুসলিমরা নিরাপদ থাকে।”\n— সহিহ বুখারি: ১০\n\n📖 ব্যাখ্যা: নিজের কথা ও আচরণ দ্বারা কাউকে কষ্ট না দেওয়া এবং সমাজে শান্তি বজায় রাখা পূর্ণ ঈমানের পরিচয়।",
+            "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ\n\n“তোমার ভাইয়ের মুখের দিকে তাকিয়ে মুচকি হাসাও তোমার জন্য একটি সদকা।”\n— জামে তিরমিজি: ১৯৫৬\n\n📖 ব্যাখ্যা: মানুষের সাথে হাসিমুখে ও সুন্দর আচরণে কথা বলা ইসলামে ইবাদত ও সদকা হিসেবে গণ্য হয়।",
+            "مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا\n\n“যে ব্যক্তি আমার ওপর একবার দরুদ পাঠ করবে, আল্লাহ তার ওপর দশবার রহমত বর্ষণ করবেন।”\n— সহিহ মুসলিম: ৪০৮\n\n📖 ব্যাখ্যা: রাসূলুল্লাহ (সা.)-এর প্রতি বেশি বেশি দরুদ পাঠ করলে গুনাহ মাফ হয় এবং আল্লাহর বিশেষ রহমত লাভ হয়।",
+            "الدُّعَاءُ هُوَ الْعِبَادَةُ\n\n“দোয়াই হলো মূল ইবাদত।”\n— জামে তিরমিজি: ৩৩৭২\n\n📖 ব্যাখ্যা: আল্লাহর কাছে বিনয়ের সাথে চাওয়া ও নিজের অসহায়ত্ব প্রকাশ করা তাঁর প্রতি গভীর ঈমানের প্রমাণ।",
+            "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ\n\n“তোমাদের কেউ প্রকৃত মুমিন হতে পারবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে, তার ভাইয়ের জন্যও তা পছন্দ করে।”\n— সহিহ বুখারি: ১৩\n\n📖 ব্যাখ্যা: হিংসা-বিদ্বেষ মুক্ত হয়ে অন্যের কল্যাণ কামনা করা মুমিনের হৃদয়ের অন্যতম সুন্দর গুণ।",
+            "الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ\n\n“উত্তম ও সুন্দর কথা বলাও একটি সদকা।”\n— সহিহ বুখারি: ২৯৮৯\n\n📖 ব্যাখ্যা: নম্র, সত্য ও প্রেরণাদায়ক কথা মানুষের মন জয় করে এবং আল্লাহর কাছে সওয়াব এনে দেয়।",
+            "مَنْ لَا يَرْحَمْ لَا يُرْحَمْ\n\n“যে ব্যক্তি (সৃষ্টির প্রতি) দয়া করে না, তার প্রতিও দয়া করা হয় না।”\n— সহিহ বুখারি: ৬০১৩\n\n📖 ব্যাখ্যা: মানুষ ও সকল প্রাণীর প্রতি সহানুভূতিশীল হলে আল্লাহর রহমত লাভ সহজ হয়।",
+            "أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ\n\n“আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো তা, যা নিয়মিত করা হয়—যদিও তা পরিমাণে অল্প হয়।”\n— সহিহ বুখারি: ৬৪৬৪\n\n📖 ব্যাখ্যা: হঠাৎ বেশি আমল করে ছেড়ে দেওয়ার চেয়ে অল্প হলেও প্রতিদিন ধারাবাহিকভাবে নেক আমল করা অধিক উত্তম।"
+        ];
+
         async function fetchDailyQuranAndHadith() {
             let ayahText = '';
             let hadithText = '';
@@ -2050,6 +2145,9 @@
                 } catch (e) {}
             }
 
+            const daySlot = Math.floor((Date.now() + 6 * 3600 * 1000) / (24 * 3600 * 1000));
+            if (!ayahText) ayahText = DAILY_QURAN_LIST[daySlot % DAILY_QURAN_LIST.length];
+            if (!hadithText) hadithText = DAILY_HADITH_LIST[daySlot % DAILY_HADITH_LIST.length];
             return { ayahText, hadithText };
         }
 
@@ -2173,7 +2271,7 @@
             }).filter(k => k.title && k.poem && hasBengaliScript(k.poem) && k.poem.length >= 40);
 
             const matched = parsed.filter(k => k.matchesPoet);
-            return matched.length ? matched : [];
+            return matched.length ? matched : parsed;
         }
 
         function mergeSelectedKobitaLists(feedList) {
@@ -2201,8 +2299,11 @@
                 return false;
             }
             const minSyncMs = Math.min(getCardSyncMs(1), getCardSyncMs(2), getCardSyncMs(3));
+            const curDayKey = getTodayKeyBD();
+            const dayChanged = window.__otherStoriesDayKey && window.__otherStoriesDayKey !== curDayKey;
             const missingExp = (!skipAyah && !String(fixedStories[1]?.text || '').includes('ব্যাখ্যা')) || (!skipHadith && !String(fixedStories[2]?.text || '').includes('ব্যাখ্যা'));
-            if (!force && !missingExp && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
+            if (!force && !missingExp && !dayChanged && (Date.now() - otherUpdatedAt < minSyncMs)) return false;
+            window.__otherStoriesDayKey = curDayKey;
             storyBusy = true;
             try {
                 const slot = force ? Math.floor(Date.now() / 1000) : Math.floor(Date.now() / minSyncMs);
@@ -2980,7 +3081,6 @@
             if (tab === 'flashcard') {
                 state.flashcardIdx = 0;
                 state.flashcardFlipped = false;
-                scheduleFlashcardAutoAdvance();
             }
             switchView('television');
         }
@@ -3604,8 +3704,21 @@
                 }).join('')}</ul>${st.news.length > 3 ? '<p class="text-xs font-bold text-emerald-800 mt-1 tracking-widest">...</p>' : ''}`;
             }
             const txt = String(st.text || '');
-            const big = txt.length > 260 || txt.split('\n').length > 7;
-            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>`;
+            const big = st.id !== 'st4' && (txt.length > 260 || txt.split('\n').length > 7);
+            const liveStrip = (st.id === 'st1' && st.mode !== 'manual') ? (() => {
+                const d = getBangladeshDateObj();
+                const nm = getNamajSmartDetails(d);
+                return `
+                    <div class="mt-2 mb-1 flex flex-wrap items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">
+                            <i class="fa-regular fa-clock text-emerald-600"></i>
+                            <span id="liveStoryClock">${esc(getBangladeshClockStr(d))}</span>
+                        </span>
+                        <span id="liveNamajRemain" class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full tabular-nums">বাকি ${esc(nm.remainText)} · এরপর ${esc(nm.nextName)}</span>
+                    </div>
+                `;
+            })() : '';
+            return `${liveStrip}<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>`;
         }
 
         function goStory(i) {
@@ -4557,6 +4670,7 @@
         function toggleTvMini() {
             tvMini = !tvMini;
             tvMinimized = false;
+            if (tvMini) stopAllMediaExcept('tv');
             try { localStorage.setItem('tvMini', tvMini ? '1' : '0'); } catch (e) {}
             if (!tvMini) tvMiniPos = null;
             render();
@@ -4992,11 +5106,96 @@
                     { front: 'কখন তাওবার দরজা বন্ধ হয়ে যায়?', back: 'মৃত্যুর গড়গড়া শুরু হলে এবং পশ্চিম দিক থেকে সূর্য উদিত হলে তাওবা আর কবুল হয় না।', ref: 'জামে তিরমিজি: ৩৫৩৭' },
                     { front: 'আল্লাহ বান্দার তাওবায় কেমন খুশি হন?', back: 'মরুভূমিতে হারানো উট ও খাদ্য ফিরে পাওয়া পথিকের চেয়েও আল্লাহ তাআলা বান্দার তাওবায় বেশি খুশি হন।', ref: 'সহিহ মুসলিম: ২৭৪৭' }
                 ]
+            },
+            {
+                topic: 'ধৈর্য ও তাওয়াক্কুল',
+                cards: [
+                    { front: 'প্রকৃত ধৈর্য কখন প্রদর্শিত হয়?', back: 'বিপদের প্রথম আঘাতের সময়ই প্রকৃত সবর বা ধৈর্য প্রকাশ পায়।', ref: 'সহিহ বুখারি: ১২৮৩' },
+                    { front: 'তাওয়াক্কুল কাকে বলে?', back: 'সাধ্যমতো বৈধ চেষ্টা-তদবির করার পর ফলাফলের জন্য একমাত্র আল্লাহর ওপর ভরসা করা।', ref: 'জামে তিরমিজি: ২৫১৭' },
+                    { front: 'মুমিনের সব অবস্থাই কল্যাণকর কেন?', back: 'সুখে শোকর করলে এবং দুঃখে সবর করলে উভয় অবস্থাতেই মুমিন সওয়াব পায়।', ref: 'সহিহ মুসলিম: ২৯৯৯' },
+                    { front: 'ধৈর্যশীলদের প্রতিদান কেমন হবে?', back: 'আল্লাহ ধৈর্যশীলদেরকে বিনা হিসাবে অফুরন্ত পুরস্কার দান করবেন।', ref: 'সূরা আয-যুমার: ১০' },
+                    { front: 'বিপদে পড়লে কোন দোয়া পড়া সুন্নাত?', back: 'ইন্না লিল্লাহি ওয়া ইন্না ইলাইহি রাজিউন এবং আল্লাহুম্মা আজিরনি ফি মুসিবাতি।', ref: 'সহিহ মুসলিম: ৯১৮' }
+                ]
+            },
+            {
+                topic: 'সুন্দর চরিত্র ও আখলাক',
+                cards: [
+                    { front: 'কিয়ামতের দিন মিজানের পাল্লায় সবচেয়ে ভারী কী হবে?', back: 'সুন্দর চরিত্র ও উত্তম আচরণ।', ref: 'সুনানে আবু দাউদ: ৪৭৯৯' },
+                    { front: 'প্রকৃত শক্তিশালী ব্যক্তি কে?', back: 'যে কুস্তিতে অন্যকে হারায় সে নয়, বরং যে রাগের সময় নিজেকে নিয়ন্ত্রণ করতে পারে।', ref: 'সহিহ বুখারি: ৬১১৪' },
+                    { front: 'নবিজি (সা.)-এর সবচেয়ে প্রিয় উম্মত কারা?', back: 'যাদের চরিত্র ও আখলাক সবচেয়ে সুন্দর।', ref: 'জামে তিরমিজি: ২০১৮' },
+                    { front: 'লজ্জাশীলতা সম্পর্কে হাদিসে কী বলা হয়েছে?', back: 'লজ্জাশীলতা ঈমানের অংশ এবং তা কেবল কল্যাণই বয়ে আনে।', ref: 'সহিহ বুখারি: ৬১১৭' },
+                    { front: 'নম্রতা মানুষের জীবনে কী বয়ে আনে?', back: 'যে বিষয়ে নম্রতা থাকে, তা সৌন্দর্যমণ্ডিত হয়; আর যে বিষয় থেকে নম্রতা ছিনিয়ে নেওয়া হয়, তা ত্রুটিযুক্ত হয়।', ref: 'সহিহ মুসলিম: ২৫৯৪' }
+                ]
+            },
+            {
+                topic: 'প্রতিবেশী ও আত্মীয়তার হক',
+                cards: [
+                    { front: 'আত্মীয়তার সম্পর্ক ছিন্ন করার পরিণতি কী?', back: 'আত্মীয়তার সম্পর্ক ছিন্নকারী জান্নাতে প্রবেশ করবে না।', ref: 'সহিহ বুখারি: ৫৯৮৪' },
+                    { front: 'রিজিক ও হায়াতে বরকত পাওয়ার আমল কী?', back: 'আত্মীয়তার সম্পর্ক বজায় রাখা এবং সদ্ব্যবহার করা।', ref: 'সহিহ বুখারি: ৫৯৮৬' },
+                    { front: 'প্রতিবেশীর প্রতি কর্তব্য কতটা গুরুত্বপূর্ণ?', back: 'জিবরাইল (আ.) প্রতিবেশীর ব্যাপারে এত বেশি তাগিদ দিতেন যে নবিজি (সা.) ভেবেছিলেন হয়তো প্রতিবেশীকে ওয়ারিশ করা হবে।', ref: 'সহিহ বুখারি: ৬০১৪' },
+                    { front: 'প্রতিবেশীকে কষ্ট দেওয়ার হুকুম কী?', back: 'যার অনিষ্ট থেকে তার প্রতিবেশী নিরাপদ নয়, সে প্রকৃত মুমিন নয়।', ref: 'সহিহ বুখারি: ৬০১৬' },
+                    { front: 'ভালো তরকারি রান্না করলে কী করা সুন্নাত?', back: 'ঝোল একটু বাড়িয়ে দিয়ে প্রতিবেশীর ঘরেও কিছু পাঠানো।', ref: 'সহিহ মুসলিম: ২৬২৫' }
+                ]
+            },
+            {
+                topic: 'জবানের হেফাজত ও সত্যবাদিতা',
+                cards: [
+                    { front: 'মানুষকে সবচেয়ে বেশি জাহান্নামে নেয় কোন দুটি অঙ্গ?', back: 'মুখ (জবান) ও লজ্জাস্থান।', ref: 'জামে তিরমিজি: ২০০৪' },
+                    { front: 'জান্নাতের জিম্মাদারি কোন দুটি বিষয়ের ওপর?', back: 'দুই চোয়ালের মধ্যবর্তী বস্তু (জিহ্বা) ও দুই রানের মধ্যবর্তী অঙ্গের হেফাজত।', ref: 'সহিহ বুখারি: ৬৪৭৪' },
+                    { front: 'গীবত কাকে বলে?', back: 'কারো অনুপস্থিতিতে তার এমন দোষ আলোচনা করা, যা শুনলে সে কষ্ট পায়—যদিও তা সত্য হয়।', ref: 'সহিহ মুসলিম: ২৫৮৯' },
+                    { front: 'মুমিনের কথা কেমন হওয়া উচিত?', back: 'ভালো কথা বলা, নতুবা চুপ থাকা।', ref: 'সহিহ বুখারি: ৬০১৮' },
+                    { front: 'সত্যবাদিতা মানুষকে কোথায় পৌঁছে দেয়?', back: 'সত্যবাদিতা পুণ্যের পথ দেখায়, আর পুণ্য জান্নাতের দিকে নিয়ে যায়।', ref: 'সহিহ বুখারি: ৬০৯৪' }
+                ]
+            },
+            {
+                topic: 'দরুদ ও নবিপ্রেম',
+                cards: [
+                    { front: 'একবার দরুদ পড়লে কতটি রহমত পাওয়া যায়?', back: 'দশটি রহমত নাযিল হয়, দশটি গুনাহ মাফ হয় এবং দশটি মর্যাদা বৃদ্ধি পায়।', ref: 'সুনানে নাসাঈ: ১২৯৭' },
+                    { front: 'দোয়া কবুলের আগে কী পড়া উত্তম?', back: 'আল্লাহর প্রশংসা (হামদ) এবং রাসূলুল্লাহ (সা.)-এর ওপর দরুদ পাঠ করা।', ref: 'জামে তিরমিজি: ৩৪৭৭' },
+                    { front: 'জুমার দিনে বেশি বেশি কী পড়া সুন্নাত?', back: 'নবিজি (সা.)-এর ওপর দরুদ শরিফ পাঠ করা।', ref: 'সুনানে আবু দাউদ: ১০৪৭' },
+                    { front: 'সর্বশ্রেষ্ঠ দরুদ কোনটি?', back: 'দরুদে ইবরাহিম, যা নামাজের তাশাহহুদে পড়া হয়।', ref: 'সহিহ বুখারি: ৩৩৭০' },
+                    { front: 'সবচেয়ে বড় কৃপণ কে?', back: 'যার সামনে নবিজি (সা.)-এর নাম উচ্চারিত হওয়া সত্ত্বেও সে দরুদ পাঠ করে না।', ref: 'জামে তিরমিজি: ৩৫৪৬' }
+                ]
+            },
+            {
+                topic: 'ইখলাস ও নিয়ত',
+                cards: [
+                    { front: 'ইবাদত কবুলের দুটি মৌলিক শর্ত কী?', back: '১. একমাত্র আল্লাহর সন্তুষ্টির নিয়ত (ইখলাস), ২. রাসূলুল্লাহ (সা.)-এর সুন্নাত অনুযায়ী হওয়া।', ref: 'তাফসিরে ইবনে কাসির' },
+                    { front: 'ছোট রিয়া বা লোক দেখানো ইবাদত কী?', back: 'শিরকে আসগার বা ছোট শিরক।', ref: 'মুসনাদে আহমাদ' },
+                    { front: 'নিয়তের কারণে সমান আমলে পার্থক্য হয় কীভাবে?', back: 'যার নিয়ত যত বেশি খাঁটি ও আল্লাহর জন্য নিবেদিত, তার সওয়াবও তত বেশি।', ref: 'সহিহ বুখারি: ১' },
+                    { front: 'গোপন ইবাদতের বিশেষ মর্যাদা কী?', back: 'কিয়ামতের দিন আরশের ছায়া পাওয়া ৭ শ্রেণির মধ্যে একদল হলো যারা গোপনে দান করে ও নির্জনে আল্লাহকে স্মরণ করে কাঁদে।', ref: 'সহিহ বুখারি: ৬৬০' },
+                    { front: 'রিয়া থেকে বাঁচার দোয়া কী?', back: 'আল্লাহুম্মা ইন্নি আউজু বিকা আন উশরিকা বিকা ওয়া আনা আ’লামু।', ref: 'আল-আদাবুল মুফরাদ' }
+                ]
+            },
+            {
+                topic: 'জুমার দিনের ফজিলত ও আমল',
+                cards: [
+                    { front: 'সপ্তাহের শ্রেষ্ঠ দিন কোনটি?', back: 'জুমার দিন। এই দিনে আদম (আ.)-কে সৃষ্টি করা হয়েছে এবং কিয়ামতও এই দিনে সংঘটিত হবে।', ref: 'সহিহ মুসলিম: ৮৫৪' },
+                    { front: 'জুমার দিনে দোয়া কবুলের বিশেষ সময় কখন?', back: 'ইমামের মিম্বরে বসা থেকে নামাজ শেষ হওয়া পর্যন্ত, অথবা আসরের পর থেকে মাগরিবের পূর্ব পর্যন্ত।', ref: 'সহিহ মুসলিম: ৮৫৩' },
+                    { front: 'জুমার দিন গোসল ও সুগন্ধি ব্যবহারের ফজিলত কী?', back: 'তা আগের জুমা থেকে এ জুমা পর্যন্ত সগিরা গুনাহ মাফের মাধ্যম হয়।', ref: 'সহিহ বুখারি: ৮৮৩' },
+                    { front: 'খুতবার সময় কথা বলার হুকুম কী?', back: 'খুতবার সময় পাশে থাকা ব্যক্তিকে "চুপ করো" বললেও জুমার সওয়াব নষ্ট হয়ে যায়।', ref: 'সহিহ বুখারি: ৯৩৪' },
+                    { front: 'জুমার দিন আগে মসজিদে যাওয়ার সওয়াব কী?', back: 'প্রথম প্রহরে গেলে উট কুরবানি, দ্বিতীয় প্রহরে গরু, তৃতীয় প্রহরে দুম্বা কুরবানির সমান সওয়াব পাওয়া যায়।', ref: 'সহিহ বুখারি: ৮৮১' }
+                ]
+            },
+            {
+                topic: 'আখিরাত ও মৃত্যুর প্রস্তুতি',
+                cards: [
+                    { front: 'সবচেয়ে বুদ্ধিমান মানুষ কে?', back: 'যে নিজের নফসকে নিয়ন্ত্রণ করে এবং মৃত্যুর পরবর্তী জীবনের জন্য আমল করে।', ref: 'জামে তিরমিজি: ২৪৫৯' },
+                    { front: 'মানুষ মারা গেলে কয়টি আমল চলমান থাকে?', back: '৩টি: সদকায়ে জারিয়া, উপকারী ইলম এবং নেক সন্তানের দোয়া।', ref: 'সহিহ মুসলিম: ১৬৩১' },
+                    { front: 'দুনিয়ার জীবনের উপমা কী?', back: 'একজন মুসাফিরের গাছের ছায়ায় সামান্য বিশ্রাম নিয়ে আবার যাত্রা শুরু করার মতো।', ref: 'জামে তিরমিজি: ২৩৭৭' },
+                    { front: 'কবরে প্রথম প্রশ্ন কী হবে?', back: 'তোমার রব কে, তোমার দ্বীন কী এবং তোমার নবি কে?', ref: 'সুনানে আবু দাউদ: ৪৭৫৩' },
+                    { front: 'জান্নাতের চাবি কী?', back: 'লা ইলাহা ইল্লাল্লাহ (আল্লাহর একত্ববাদের সাক্ষ্য) এবং পাঁচ ওয়াক্ত নামাজ।', ref: 'সহিহ বুখারি / আহমাদ' }
+                ]
             }
         ];
 
         function getDailyIslamicTopic() {
             const key = getTodayKeyBD();
+            if (state.flashcardTopicDate !== key) {
+                state.flashcardTopicDate = key;
+                state.flashcardIdx = 0;
+                state.flashcardFlipped = false;
+            }
             const parts = key.split('-').map(Number);
             const daySeed = (parts[0] || 2026) * 372 + (parts[1] || 1) * 31 + (parts[2] || 1);
             return ISLAMIC_FLASHCARD_TOPICS[daySeed % ISLAMIC_FLASHCARD_TOPICS.length];
@@ -5009,30 +5208,78 @@
             }
         }
 
-        function scheduleFlashcardAutoAdvance() {
-            clearFlashcardTimer();
-            window.__flashcardTimer = setTimeout(() => {
-                window.__flashcardTimer = null;
-                if (state.currentView === 'television' && state.windowTab === 'flashcard') {
-                    state.flashcardIdx = ((state.flashcardIdx || 0) + 1) % 5;
-                    state.flashcardFlipped = false;
-                    render();
-                    scheduleFlashcardAutoAdvance();
-                }
-            }, 45000);
-        }
-
         function flipFlashcard() {
-            state.flashcardFlipped = !state.flashcardFlipped;
+            clearFlashcardTimer();
+            if (!state.flashcardFlipped) {
+                state.flashcardFlipped = true;
+            } else {
+                state.flashcardIdx = ((state.flashcardIdx || 0) + 1) % 5;
+                state.flashcardFlipped = false;
+            }
             render();
-            scheduleFlashcardAutoAdvance();
         }
 
         function setFlashcardIdx(idx) {
+            clearFlashcardTimer();
             state.flashcardIdx = Math.max(0, Math.min(4, idx));
             state.flashcardFlipped = false;
             render();
-            scheduleFlashcardAutoAdvance();
+        }
+
+        window.__pdfThumbCache = window.__pdfThumbCache || {};
+
+        function getDriveFileId(rawUrl) {
+            const u = String(rawUrl || '').trim();
+            const m1 = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+            if (m1) return m1[1];
+            const m2 = u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/i);
+            if (m2) return m2[1];
+            return '';
+        }
+
+        function getBookFirstPageThumb(b) {
+            if (!b) return '';
+            if (b.coverUrl) return b.coverUrl;
+            if (window.__pdfThumbCache[b.id]) return window.__pdfThumbCache[b.id];
+            const did = getDriveFileId(b.url);
+            if (did) return 'https://drive.google.com/thumbnail?id=' + did + '&sz=w400';
+            if (/\.pdf(\?|#|$)/i.test(String(b.url || ''))) {
+                hydratePdfFirstPageThumb(b.id, b.url);
+            }
+            return '';
+        }
+
+        function hydratePdfFirstPageThumb(bookId, pdfUrl) {
+            if (window.__pdfThumbCache[bookId] !== undefined) return;
+            window.__pdfThumbCache[bookId] = '';
+            const run = () => {
+                if (!window.pdfjsLib) return;
+                try {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                    window.pdfjsLib.getDocument({ url: pdfUrl, withCredentials: false }).promise
+                        .then(pdf => pdf.getPage(1))
+                        .then(page => {
+                            const vp = page.getViewport({ scale: 0.5 });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = vp.width;
+                            canvas.height = vp.height;
+                            return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise.then(() => {
+                                const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                                window.__pdfThumbCache[bookId] = dataUrl;
+                                const img = document.querySelector(`img[data-book-thumb="${bookId}"]`);
+                                if (img) { img.src = dataUrl; img.classList.remove('hidden'); }
+                            });
+                        }).catch(() => {});
+                } catch (e) {}
+            };
+            if (window.pdfjsLib) { run(); return; }
+            const src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+            if (!document.querySelector(`script[src="${src}"]`)) {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = run;
+                document.head.appendChild(s);
+            }
         }
 
         function toGoogleDriveEmbedUrl(rawUrl) {
@@ -5378,7 +5625,7 @@
             const subCountLabel = tab === 'tv'
                 ? `${bnNum(totalChannelsCount)}টি চ্যানেল`
                 : tab === 'books'
-                    ? `${bnNum(driveBooks.length)}টি ড্রাইভ বই`
+                    ? `${bnNum(driveBooks.length)}টি বই`
                     : tab === 'flashcard'
                         ? 'দৈনিক ৫টি'
                         : `${bnNum(sites.length + myBookmarks.length)}টি লিংক`;
@@ -5419,27 +5666,25 @@
                         ` : ''}
 
                         ${tab === 'books' ? `
-                            <div class="flex items-center gap-4 overflow-x-auto no-scrollbar py-1">
-                                <button type="button" onclick="selectBookCategory('adults')" class="flex flex-col items-center gap-1.5 flex-shrink-0 w-[86px] group focus:outline-none">
-                                    <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 ${state.activeBookCategory === 'adults' ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
-                                        <i class="fa-solid fa-book-open text-xl"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-neutral-900 text-center leading-tight">এ সপ্তাহ - বড়</span>
-                                </button>
-                                <button type="button" onclick="selectBookCategory('kids')" class="flex flex-col items-center gap-1.5 flex-shrink-0 w-[86px] group focus:outline-none">
-                                    <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 ${state.activeBookCategory === 'kids' ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
-                                        <i class="fa-solid fa-child-reaching text-xl"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-neutral-900 text-center leading-tight">এ সপ্তাহ - ছোট</span>
-                                </button>
-                                <button type="button" onclick="selectBookCategory('job')" class="flex flex-col items-center gap-1.5 flex-shrink-0 w-[86px] group focus:outline-none">
-                                    <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 ${state.activeBookCategory === 'job' ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center relative">
-                                        <i class="fa-solid fa-graduation-cap text-xl"></i>
-                                        ${!canViewJobBooks() ? '<i class="fa-solid fa-lock text-[9px] absolute bottom-2 right-2"></i>' : ''}
-                                    </div>
-                                    <span class="text-[11px] font-bold text-neutral-900 text-center leading-tight">চাকরি</span>
-                                </button>
-                            </div>
+                            ${driveBooks.length === 0 ? `
+                                <p class="text-xs text-neutral-500 py-2">এখনো কোনো PDF বই যুক্ত করা হয়নি।</p>
+                            ` : `
+                                <div class="flex flex-wrap items-start gap-3.5 py-1">
+                                    ${driveBooks.map(b => {
+                                        const isSelected = state.activeBookViewer && state.activeBookViewer.id === b.id;
+                                        const thumb = getBookFirstPageThumb(b);
+                                        return `
+                                            <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 w-[64px] group focus:outline-none">
+                                                <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 ${isSelected ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center relative">
+                                                    <i class="fa-solid fa-file-pdf text-base"></i>
+                                                    <img data-book-thumb="${esc(b.id)}" src="${thumb ? safeUrl(thumb) : ''}" alt="${esc(b.title)}" onerror="this.classList.add('hidden')" class="${thumb ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover">
+                                                </div>
+                                                <span class="text-[10px] font-bold text-neutral-900 truncate w-full text-center">${esc(b.title)}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
                         ` : ''}
 
                         ${tab === 'bookmarks' ? `
@@ -5567,91 +5812,31 @@
                     ` : ''}
 
 
-                    ${tab === 'books' && state.activeBookCategory ? `
-                        <div class="clean-card p-4 sm:p-5 space-y-4">
-                            ${state.activeBookCategory === 'job' && !canViewJobBooks() ? `
-                                <div class="text-center py-8 space-y-2">
-                                    <div class="w-12 h-12 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center mx-auto">
-                                        <i class="fa-solid fa-lock text-lg"></i>
+                    ${tab === 'books' && state.activeBookViewer ? (() => {
+                        const bv = state.activeBookViewer;
+                        const effKind = bv.activeKind || bv.kind;
+                        return `
+                        <div class="clean-card p-3 sm:p-4">
+                            <div class="border border-neutral-200 rounded-2xl overflow-hidden bg-neutral-50">
+                                <div class="px-4 py-2.5 bg-white border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-neutral-900 truncate">${esc(bv.title)}</span>
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        ${effKind === 'pdf' ? `
+                                            <div class="flex items-center gap-1 bg-neutral-100 px-2 py-0.5 rounded-lg text-[11px]">
+                                                <button type="button" onclick="setPdfBookPage(-1)" class="px-1 font-bold text-emerald-700">‹</button>
+                                                <span>পৃষ্ঠা</span>
+                                                <input id="pdfBookPageInput" type="number" min="1" value="${bv.page || 1}" onchange="setPdfBookPage(this.value, true)" class="w-11 text-center bg-white border border-neutral-300 rounded px-1 py-0.5 text-[11px] font-bold">
+                                                <button type="button" onclick="setPdfBookPage(1)" class="px-1 font-bold text-emerald-700">›</button>
+                                            </div>
+                                        ` : ''}
+                                        <a href="${safeUrl(bv.selectedUrl || bv.rawUrl)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">নতুন ট্যাবে খুলুন</a>
+                                        <button type="button" onclick="closeDriveBookViewer()" class="text-xs text-neutral-500 hover:text-neutral-900 px-1.5"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
-                                    <h3 class="text-sm font-bold text-neutral-900">চাকরি শাখা সংরক্ষিত</h3>
-                                    <p class="text-xs text-neutral-600">এই শাখাটি কেবল এডিটর কর্তৃক নির্বাচিত সদস্যদের আইডি থেকে দেখা যাবে।</p>
                                 </div>
-                            ` : `
-                                ${(() => {
-                                    const cat = state.activeBookCategory;
-                                    const catBooks = driveBooks.filter(b => b.category === cat);
-                                    const catLabel = cat === 'adults' ? 'এ সপ্তাহ - বড়' : cat === 'kids' ? 'এ সপ্তাহ - ছোট' : 'চাকরি';
-                                    return `
-                                        ${catBooks.length === 0 ? `
-                                            <p class="text-xs text-neutral-500 py-2">এখনো কোনো বই যুক্ত করা হয়নি।</p>
-                                        ` : `
-                                            <div class="flex flex-wrap items-start gap-3 py-1">
-                                                ${catBooks.map(b => {
-                                                    const isSelected = state.activeBookViewer && state.activeBookViewer.id === b.id;
-                                                    return `
-                                                        <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 w-[62px] group focus:outline-none">
-                                                            <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${isSelected ? 'ring-2 ring-emerald-500' : ''} shadow-xs group-hover:scale-105 transition flex items-center justify-center">
-                                                                <i class="fa-solid fa-book-open text-sm"></i>
-                                                            </div>
-                                                            <span class="text-[10px] font-bold text-neutral-900 truncate w-full text-center">${esc(b.title)}</span>
-                                                        </button>
-                                                    `;
-                                                }).join('')}
-                                            </div>
-                                        `}
-                                        ${state.activeBookViewer ? (() => {
-                                            const bv = state.activeBookViewer;
-                                            const effKind = bv.activeKind || bv.kind;
-                                            return `
-                                            <div class="border border-neutral-200 rounded-2xl overflow-hidden bg-neutral-50">
-                                                <div class="px-4 py-2.5 bg-white border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
-                                                    <span class="text-xs font-bold text-neutral-900 truncate">${esc(bv.title)}</span>
-                                                    <div class="flex items-center gap-2 flex-shrink-0">
-                                                        ${effKind === 'pdf' ? `
-                                                            <div class="flex items-center gap-1 bg-neutral-100 px-2 py-0.5 rounded-lg text-[11px]">
-                                                                <button type="button" onclick="setPdfBookPage(-1)" class="px-1 font-bold text-emerald-700">‹</button>
-                                                                <span>পৃষ্ঠা</span>
-                                                                <input id="pdfBookPageInput" type="number" min="1" value="${bv.page || 1}" onchange="setPdfBookPage(this.value, true)" class="w-11 text-center bg-white border border-neutral-300 rounded px-1 py-0.5 text-[11px] font-bold">
-                                                                <button type="button" onclick="setPdfBookPage(1)" class="px-1 font-bold text-emerald-700">›</button>
-                                                            </div>
-                                                        ` : ''}
-                                                        ${effKind === 'epub' ? `
-                                                            <div class="flex items-center gap-1 bg-neutral-100 px-2 py-0.5 rounded-lg text-[11px]">
-                                                                <button type="button" onclick="epubStep(-1)" class="px-1.5 font-bold text-emerald-700">‹ পূর্ব</button>
-                                                                <button type="button" onclick="epubStep(1)" class="px-1.5 font-bold text-emerald-700">পর ›</button>
-                                                            </div>
-                                                        ` : ''}
-                                                        <a href="${safeUrl(bv.selectedUrl || bv.rawUrl)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">নতুন ট্যাবে খুলুন</a>
-                                                        <button type="button" onclick="closeDriveBookViewer()" class="text-xs text-neutral-500 hover:text-neutral-900 px-1.5"><i class="fa-solid fa-xmark"></i></button>
-                                                    </div>
-                                                </div>
-                                                ${bv.kind === 'webpage' && bv.extracted && bv.extracted.length > 1 ? `
-                                                    <div class="px-3 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                                                        ${bv.extracted.map(ex => `
-                                                            <button type="button" onclick="selectExtractedBookItem('${esc(ex.url)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex-shrink-0 transition ${bv.selectedUrl === ex.url ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}">${esc(clip(ex.title, 28))}</button>
-                                                        `).join('')}
-                                                    </div>
-                                                ` : ''}
-                                                ${bv.kind === 'webpage' && bv.loading ? `
-                                                    <div class="p-8 text-center text-xs text-neutral-600 bg-white">লিংক থেকে PDF/EPUB খোঁজা হচ্ছে...</div>
-                                                ` : bv.kind === 'webpage' && (!bv.extracted || bv.extracted.length === 0) ? `
-                                                    <div class="p-6 text-center space-y-2 bg-white">
-                                                        <p class="text-xs text-neutral-600">এই লিংক থেকে সরাসরি কোনো PDF/EPUB পাওয়া যায়নি।</p>
-                                                        <a href="${safeUrl(bv.rawUrl)}" target="_blank" rel="noopener" class="inline-block px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">লিংকটি খুলুন</a>
-                                                    </div>
-                                                ` : effKind === 'epub' ? `
-                                                    <div id="epubReaderMount" class="w-full bg-white" style="height: 75vh; min-height: 520px;"></div>
-                                                ` : `
-                                                    <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 75vh; min-height: 520px;" allow="autoplay"></iframe>
-                                                `}
-                                            </div>
-                                        `; })() : ''}
-                                    `;
-                                })()}
-                            `}
+                                <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 75vh; min-height: 520px;" allow="autoplay"></iframe>
+                            </div>
                         </div>
-                    ` : ''}
+                    `; })() : ''}
 
                     ${tab === 'flashcard' ? `
                         <div class="space-y-3 py-1">
@@ -5880,385 +6065,340 @@
                         </div>
                     </div>
 
-                    <!-- এডিটর টেলিভিশন ম্যানেজার (প্রফেশনাল ব্রডকাস্ট শিডিউল) -->
+                    <!-- ১. টেলিভিশন শিডিউল -->
                     ${(() => {
                         const timeline = computeTvTimeline(selectedDate, dateVideos);
                         const totalDurMin = Math.round(timeline.reduce((a, x) => a + (x.durMs || 0), 0) / 60000);
                         const nowMs = Date.now();
                         const [yestKey, todayKey, tomKey] = getAllowedTvDateKeys();
                         return `
-                        <div class="clean-card p-5 space-y-4 border-emerald-200">
-                            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-neutral-100">
-                                <div>
-                                    <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                        <i class="fa-solid fa-tv text-emerald-600"></i> টেলিভিশন ব্রডকাস্ট শিডিউল ম্যানেজার
-                                    </h3>
-                                    <p class="text-[11px] text-neutral-500 mt-0.5">কেবল গতকাল, আজ ও আগামীকালের অনুষ্ঠানসূচি থাকে (পুরনো স্বয়ংক্রিয়ভাবে মুছে যায়)</p>
+                        <details open class="clean-card border-emerald-200 overflow-hidden group">
+                            <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none bg-emerald-50/40 hover:bg-emerald-50 transition">
+                                <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-tv text-emerald-600"></i> ১. টেলিভিশন শিডিউল
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full font-bold tabular-nums">${bnNum(dateVideos.length)}টি · ${bnNum(totalDurMin)} মি.</span>
+                                    ${state.tvDraftDirty ? '<span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>' : ''}
+                                    <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
                                 </div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full font-bold tabular-nums">${bnNum(dateVideos.length)}টি অনুষ্ঠান · ${bnNum(totalDurMin)} মি.</span>
+                            </summary>
+                            <div class="p-5 space-y-4 border-t border-neutral-100">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <button type="button" onclick="state.editorSelectedDate='${yestKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === yestKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">গতকাল (${esc(yestKey)})</button>
+                                        <button type="button" onclick="state.editorSelectedDate='${todayKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === todayKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আজ (${esc(todayKey)})</button>
+                                        <button type="button" onclick="state.editorSelectedDate='${tomKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === tomKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আগামীকাল (${esc(tomKey)})</button>
+                                    </div>
                                     <button type="button" onclick="publishTvSchedule()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs transition ${state.tvDraftDirty ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
                                         <i class="fa-solid fa-cloud-arrow-up"></i> Publish করুন
                                     </button>
                                 </div>
-                            </div>
 
-                            <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200 flex items-center justify-between gap-3 flex-wrap">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <button type="button" onclick="state.editorSelectedDate='${yestKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === yestKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">গতকাল (${esc(yestKey)})</button>
-                                    <button type="button" onclick="state.editorSelectedDate='${todayKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === todayKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আজ (${esc(todayKey)})</button>
-                                    <button type="button" onclick="state.editorSelectedDate='${tomKey}';render();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectedDate === tomKey ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-emerald-50'}">আগামীকাল (${esc(tomKey)})</button>
-                                </div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <label class="text-[11px] font-bold text-emerald-950">শুরু:</label>
-                                    <input type="time" id="tvStartTime" value="${esc(draftStartByDate[selectedDate] || '00:00')}" class="px-2.5 py-1.5 rounded-lg border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                    <button type="button" onclick="handleSaveTvStart()" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">সেট</button>
-                                    ${dateVideos.length > 0 ? `<button type="button" onclick="clearTvDaySchedule('${esc(selectedDate)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-bold">সব মুছুন</button>` : ''}
-                                </div>
-                            </div>
-
-                            <form onsubmit="handleAddTvVideo(event)" class="space-y-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-neutral-800"><i class="fa-solid fa-plus-circle text-emerald-600 mr-1"></i> নতুন অনুষ্ঠান যুক্ত করুন</span>
-                                    <button type="button" onclick="copyPreviousTvSchedule('${esc(selectedDate)}')" class="text-[11px] font-bold text-emerald-800 hover:underline">আগের দিনের শিডিউল কপি করুন</button>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">YouTube Video / Playlist লিংক বা Embed Code</label>
-                                    <div class="flex gap-2">
-                                        <textarea id="tvLink" rows="2" oninput="clearTimeout(window._tvMetaTimer); window._tvMetaTimer = setTimeout(() => autoDetectTvVideoMeta(true), 600);" onchange="autoDetectTvVideoMeta(true)" required placeholder="https://www.youtube.com/watch?v=... অথবা https://www.youtube.com/playlist?list=... অথবা <iframe>" class="flex-grow px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none"></textarea>
-                                        <button type="button" onclick="autoDetectTvVideoMeta(false)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0">
-                                            Auto তথ্য আনুন
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-neutral-700 mb-1">অনুষ্ঠানের Title (ম্যানুয়াল)</label>
-                                        <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের শিরোনাম লিখুন" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-neutral-700 mb-1">ভিডিওর Subtitle (Auto)</label>
-                                        <input type="text" id="tvSubtitle" placeholder="YouTube থেকে অটো আসবে" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Duration মোড</label>
-                                        <select id="tvDurationMode" onchange="toggleTvDurationModeUI()" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                            <option value="auto" selected>Auto</option>
-                                            <option value="manual">Manual</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Duration (মি. / সে.)</label>
-                                        <div class="grid grid-cols-2 gap-1">
-                                            <input type="number" id="tvDuration" min="0" max="600" value="15" required placeholder="মি." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                            <input type="number" id="tvDurationSec" min="0" max="59" value="0" placeholder="সে." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Start Time (ঐচ্ছিক)</label>
-                                        <input type="time" id="tvItemStart" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-neutral-700 mb-1">End Time (ঐচ্ছিক)</label>
-                                        <input type="time" id="tvItemEnd" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none tabular-nums">
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">অনুষ্ঠান যোগ করুন</button>
-                            </form>
-
-                            ${timeline.length > 0 ? `
-                                <div class="overflow-x-auto rounded-xl border border-neutral-200">
-                                    <table class="w-full text-left border-collapse text-xs">
-                                        <thead>
-                                            <tr class="bg-neutral-100 text-neutral-700 border-b border-neutral-200 text-[11px]">
-                                                <th class="py-2.5 px-3 font-bold">#</th>
-                                                <th class="py-2.5 px-3 font-bold">সময়সূচি</th>
-                                                <th class="py-2.5 px-3 font-bold">অনুষ্ঠান</th>
-                                                <th class="py-2.5 px-3 font-bold">অবস্থা</th>
-                                                <th class="py-2.5 px-3 font-bold text-right">অ্যাকশন</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-neutral-100 bg-white">
-                                            ${timeline.map((item, idx) => {
-                                                const isLive = nowMs >= item.startMs && nowMs < item.endMs;
-                                                const isDone = nowMs >= item.endMs;
-                                                return `
-                                                <tr class="${isLive ? 'bg-emerald-50/70' : 'hover:bg-neutral-50'}">
-                                                    <td class="py-2.5 px-3 font-bold text-neutral-700 tabular-nums align-top">${bnNum(idx + 1)}</td>
-                                                    <td class="py-2.5 px-3 whitespace-nowrap align-top">
-                                                        <span class="block font-bold text-neutral-900 tabular-nums">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
-                                                        <span class="text-[10px] text-emerald-700 font-semibold">${formatTvDurationBn(item)}${item.startTime || item.endTime ? ' · পিন্ড' : ''}</span>
-                                                    </td>
-                                                    <td class="py-2.5 px-3 min-w-[180px] max-w-[260px] align-top">
-                                                        <p class="font-bold text-neutral-900 truncate">${esc(item.description)}</p>
-                                                        ${item.subtitle ? `<p class="text-[11px] text-neutral-500 truncate">${esc(item.subtitle)}</p>` : ''}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 whitespace-nowrap align-top">
-                                                        ${isLive
-                                                            ? '<span class="inline-flex items-center gap-1 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> LIVE</span>'
-                                                            : isDone
-                                                                ? '<span class="bg-neutral-100 text-neutral-500 text-[10px] font-bold px-2 py-0.5 rounded-full">সমাপ্ত</span>'
-                                                                : '<span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">আসন্ন</span>'}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 whitespace-nowrap text-right align-top">
-                                                        <div class="inline-flex items-center gap-1">
-                                                            ${idx > 0 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, -1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center" title="উপরে নিন"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>` : ''}
-                                                            ${idx < timeline.length - 1 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, 1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center" title="নিচে নিন"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>` : ''}
-                                                            <button type="button" onclick="openEditTvVideoModal('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center" title="এডিট"><i class="fa-solid fa-pen text-[10px]"></i></button>
-                                                            <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center" title="মুছুন"><i class="fa-solid fa-trash text-[10px]"></i></button>
-                                                        </div>
-                                                    </td>
-                                                </tr>`;
-                                            }).join('')}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ` : '<div class="text-center py-6 text-xs text-neutral-500 bg-neutral-50 rounded-xl border border-dashed border-neutral-300">এই তারিখের জন্য এখনো কোনো অনুষ্ঠান শিডিউল করা হয়নি।</div>'}
-                        </div>`;
-                    })()}
-
-                    <!-- এডিটর প্যানেলে Other TV Channels অ্যাড/এডিট/রিমুভ -->
-                    <div class="clean-card p-5 space-y-3 border-emerald-200">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-circle-plus text-emerald-600"></i> অন্যান্য টিভি চ্যানেল (সার্কেল লোগো)
-                            </h3>
-                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum(channels.length)}টি</span>
-                        </div>
-                        <form onsubmit="handleAddOtherChannel(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                            <input type="text" id="otherChannelName" required placeholder="চ্যানেলের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                            <input type="url" id="otherChannelLogo" required placeholder="লোগো ছবির লিংক (Logo URL)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                            <div class="flex gap-2">
-                                <input type="text" id="otherChannelUrl" required placeholder="YouTube / Stream লিংক" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">অ্যাড</button>
-                            </div>
-                        </form>
-                        ${channels.length > 0 ? `
-                            <div class="flex flex-wrap gap-2.5 pt-1">
-                                ${channels.map(ch => `
-                                    <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
-                                        <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-7 h-7 rounded-full object-cover border border-emerald-300">
-                                        <span class="text-xs font-bold text-neutral-900">${esc(ch.name)}</span>
-                                        <button type="button" onclick="editOtherChannel('${esc(ch.id)}')" class="text-emerald-700 hover:text-emerald-900 text-xs px-1" title="এডিট"><i class="fa-solid fa-pen"></i></button>
-                                        <button type="button" onclick="deleteOtherChannel('${esc(ch.id)}')" class="text-rose-600 hover:text-rose-800 text-xs px-1" title="মুছুন"><i class="fa-solid fa-xmark"></i></button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <!-- এডিটর প্যানেলে প্রয়োজনীয় সাইট অ্যাড/এডিট/রিমুভ -->
-                    <div class="clean-card p-5 space-y-3 border-emerald-200">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-globe text-emerald-600"></i> প্রয়োজনীয় সাইট (খোলা জানালা)
-                            </h3>
-                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum((state.essentialSites || []).length)}টি</span>
-                        </div>
-                        <form onsubmit="handleAddEssentialSite(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                            <input type="text" id="essentialSiteName" required placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                            <input type="url" id="essentialSiteLogo" placeholder="ছবি/লোগো লিংক (ঐচ্ছিক - অটো আসবে)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                            <div class="flex gap-2">
-                                <input type="url" id="essentialSiteUrl" required placeholder="https://example.com" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">অ্যাড</button>
-                            </div>
-                        </form>
-                        ${(state.essentialSites || []).length > 0 ? `
-                            <div class="flex flex-wrap gap-2.5 pt-1">
-                                ${(state.essentialSites || []).map(s => `
-                                    <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
-                                        <img src="${safeUrl(s.logoUrl || getSiteFaviconUrl(s.url))}" alt="${esc(s.name)}" class="w-7 h-7 rounded-full object-cover border border-emerald-300">
-                                        <span class="text-xs font-bold text-neutral-900">${esc(s.name)}</span>
-                                        <button type="button" onclick="editEssentialSite('${esc(s.id)}')" class="text-emerald-700 hover:text-emerald-900 text-xs px-1" title="এডিট"><i class="fa-solid fa-pen"></i></button>
-                                        <button type="button" onclick="deleteEssentialSite('${esc(s.id)}')" class="text-rose-600 hover:text-rose-800 text-xs px-1" title="মুছুন"><i class="fa-solid fa-xmark"></i></button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <!-- বই ও চাকরি অ্যাক্সেস (Google Drive) -->
-                    <div class="clean-card p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-book text-emerald-600"></i> বই (Drive / PDF / EPUB) ও চাকরি অ্যাক্সেস
-                            </h3>
-                            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum((state.driveBooks || []).length)}টি বই</span>
-                        </div>
-                        <form onsubmit="handleAddDriveBook(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                            <select id="driveBookCategory" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none font-semibold">
-                                <option value="adults">এ সপ্তাহ - বড়</option>
-                                <option value="kids">এ সপ্তাহ - ছোট</option>
-                                <option value="job">চাকরি</option>
-                            </select>
-                            <input type="text" id="driveBookTitle" required placeholder="বইয়ের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                            <div class="flex gap-2">
-                                <input type="url" id="driveBookUrl" required placeholder="Drive / PDF / EPUB / ওয়েবসাইট লিংক" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ</button>
-                            </div>
-                        </form>
-                        ${(state.driveBooks || []).length > 0 ? `
-                            <div class="space-y-1.5 max-h-48 overflow-y-auto">
-                                ${(state.driveBooks || []).map(b => {
-                                    const catLabel = b.category === 'adults' ? 'বড়' : b.category === 'kids' ? 'ছোট' : 'চাকরি';
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 bg-white border border-neutral-200 px-3 py-2 rounded-xl text-xs">
-                                            <div class="flex items-center gap-2 min-w-0">
-                                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] flex-shrink-0">${catLabel}</span>
-                                                <span class="font-bold text-neutral-900 truncate">${esc(b.title)}</span>
-                                            </div>
-                                            <button type="button" onclick="deleteDriveBook('${esc(b.id)}')" class="text-rose-600 hover:text-rose-800 px-1.5 flex-shrink-0" title="মুছুন"><i class="fa-solid fa-trash-can"></i></button>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : ''}
-
-                        <div class="pt-3 border-t border-neutral-200 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-bold text-neutral-800">চাকরি বই দেখার অনুমতি (সদস্য নির্বাচন করুন)</h4>
-                                <span class="text-[11px] text-emerald-700 font-bold">${bnNum((state.jobAllowedPhones || []).length)} জন নির্বাচিত</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto">
-                                ${state.users.map(u => {
-                                    const allowed = (state.jobAllowedPhones || []).includes(u.phone);
-                                    return `
-                                        <button type="button" onclick="toggleJobBookAccess('${esc(u.phone)}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs transition ${allowed ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold' : 'bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50'}">
-                                            <span class="truncate">${esc(u.name)}</span>
-                                            <span class="text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${allowed ? 'bg-emerald-600 text-white' : 'bg-neutral-100 text-neutral-500'}">${allowed ? 'অনুমোদিত' : 'বন্ধ'}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- পেজ ভিত্তিক পপআপ সেটিংস -->
-                    <div class="clean-card p-5 space-y-3 border-emerald-200">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-neutral-900 text-sm flex items-center gap-2">
-                                <i class="fa-solid fa-window-restore text-emerald-600"></i> পেজ ভিত্তিক পপআপ উইন্ডো
-                            </h3>
-                            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${pop.active ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-500'}">
-                                ${pop.active ? 'চালু আছে' : 'বন্ধ আছে'}
-                            </span>
-                        </div>
-                        <form onsubmit="handleSavePopupConfig(event)" class="space-y-3">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">কোন পেজে পপআপ দেখাবে?</label>
-                                    <select id="popupTargetPage" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
-                                        ${PAGE_OPTIONS.map(opt => `<option value="${opt.value}" ${(pop.targetPage || 'all') === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-neutral-700 mb-1">কত সেকেন্ড পর বন্ধ হবে (৩–৬০ সেকেন্ড)</label>
-                                    <input type="number" id="popupDuration" min="3" max="60" value="${esc(pop.duration || 8)}" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm focus:border-emerald-600 focus:outline-none">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">ছবির লিংক (Image URL - ঐচ্ছিক)</label>
-                                <input type="url" id="popupImage" value="${esc(pop.image || '')}" placeholder="https://example.com/banner.jpg" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm focus:border-emerald-600 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-neutral-700 mb-1">আপনার লেখা (পপআপে যা দেখাবে)</label>
-                                <textarea id="popupText" rows="3" placeholder="পপআপে দেখানোর জন্য আপনার লেখা দিন..." class="w-full p-3 rounded-xl border border-neutral-300 text-sm focus:border-emerald-600 focus:outline-none">${esc(pop.text || '')}</textarea>
-                            </div>
-                            <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
-                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-neutral-800">
-                                    <input type="checkbox" id="popupActive" ${pop.active ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded">
-                                    <span>পপআপ উইন্ডো চালু রাখুন</span>
-                                </label>
-                                <div class="flex gap-2">
-                                    ${pop.active ? `<button type="button" onclick="previewPopupNow()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-800 px-3.5 py-2 rounded-xl text-xs font-bold">প্রিভিউ</button>` : ''}
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold">পপআপ সেভ করুন</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="clean-card p-5">
-                        <h3 class="font-bold text-neutral-900 text-sm mb-3"><i class="fa-solid fa-bullhorn text-emerald-600 mr-1"></i> বিজ্ঞপ্তি পাঠান</h3>
-                        <form onsubmit="handleEditorBroadcast(event)" class="space-y-3">
-                            <select id="broadcastTarget" class="w-full p-2.5 rounded-xl border border-neutral-300 text-sm bg-white">
-                                <option value="ALL">সকল সদস্য</option>
-                                ${state.users.map(u => `<option value="${esc(u.phone)}">${esc(u.name)} (${esc(u.phone)})</option>`).join('')}
-                            </select>
-                            <textarea id="broadcastText" rows="2" placeholder="বিজ্ঞপ্তির বার্তা লিখুন..." class="w-full p-3 rounded-xl border border-neutral-300 text-sm focus:border-emerald-600 focus:outline-none"></textarea>
-                            <button type="submit" class="bg-neutral-900 hover:bg-neutral-800 text-white px-5 py-2 rounded-xl text-xs font-bold">পাঠান</button>
-                        </form>
-                    </div>
-
-                    <div class="clean-card p-5 space-y-3">
-                        <div class="flex justify-between items-center flex-wrap gap-2">
-                            <h3 class="font-bold text-neutral-900 text-sm"><i class="fa-solid fa-wand-magic-sparkles text-emerald-600 mr-1"></i> Story Editor</h3>
-                            <div class="flex gap-2 flex-wrap">
-                                <button onclick="refreshNewsEveryHour(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">সংবাদ রিফ্রেশ</button>
-                                <button onclick="refreshOtherStoriesEvery6Hours(true)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">কুরআন ও হাদিস রিফ্রেশ</button>
-                                <button onclick="refreshKobitaFromEditor()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">কবিতা অটো আপডেট</button>
-                            </div>
-                        </div>
-                        <p class="text-xs text-neutral-500">
-                            সর্বশেষ সংবাদ Sync: ${newsUpdatedAt ? timeAgo(newsUpdatedAt) : 'এখনো হয়নি'} · কুরআন ও হাদিস Sync: ${otherUpdatedAt ? timeAgo(otherUpdatedAt) : 'এখনো হয়নি'}
-                        </p>
-                        ${fixedStories.map((st, i) => {
-                            const ls = liveStory(st);
-                            const manual = st.mode === 'manual';
-                            const syncHrs = st.syncHours || (i === 0 || i === 4 ? 1 : 6);
-                            return `
-                            <div class="rounded-xl border ${manual ? 'border-amber-300 bg-amber-50/50' : 'border-neutral-200 bg-neutral-50'} p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <span class="text-xs font-bold text-neutral-900">কার্ড ${bnNum(i + 1)}</span>
-                                    <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${manual ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${manual ? 'ম্যানুয়াল' : 'অটো আপডেট'}</span>
-                                </div>
-                                <input id="cardTitle_${i}" maxlength="80" value="${esc(ls.title)}" placeholder="কার্ডের শিরোনাম" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">
-                                <textarea id="cardText_${i}" rows="5" maxlength="2500" placeholder="কার্ডের লেখা / বিবরণ এখানে লিখুন" class="w-full p-3 rounded-xl border border-neutral-300 text-sm bg-white focus:border-emerald-600 focus:outline-none">${esc(ls.text)}</textarea>
-                                <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <select id="cardMode_${i}" class="p-2 rounded-xl border border-neutral-300 text-xs bg-white font-semibold">
-                                            <option value="auto" ${manual ? '' : 'selected'}>অটো আপডেট</option>
-                                            <option value="manual" ${manual ? 'selected' : ''}>ম্যানুয়াল</option>
-                                        </select>
-                                        <label class="text-xs font-semibold text-neutral-700 flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-xl border border-neutral-300">
-                                            <span>Sync (ঘণ্টা):</span>
-                                            <input id="cardSyncHours_${i}" type="number" step="0.25" min="0.25" max="72" value="${esc(syncHrs)}" class="w-16 font-bold text-emerald-800 focus:outline-none tabular-nums">
-                                        </label>
+                                <div class="bg-neutral-50 p-3 rounded-xl border border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-2">
+                                        <label class="text-[11px] font-bold text-neutral-700">শুরুর সময়:</label>
+                                        <input type="time" id="tvStartTime" value="${esc(draftStartByDate[selectedDate] || '00:00')}" class="px-2.5 py-1 rounded-lg border border-neutral-300 text-xs bg-white tabular-nums">
+                                        <button type="button" onclick="handleSaveTvStart()" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1 rounded-lg text-xs font-bold">সেট</button>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <button type="button" onclick="updateStoryCard(${i})" class="bg-neutral-900 hover:bg-neutral-800 text-white px-4 py-1.5 rounded-xl text-xs font-bold">আপডেট</button>
-                                        <button type="button" onclick="saveStoryCard(${i})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl text-xs font-bold">কার্ড সেভ করুন</button>
+                                        <button type="button" onclick="copyPreviousTvSchedule('${esc(selectedDate)}')" class="text-[11px] font-bold text-emerald-800 hover:underline">আগের দিনের কপি</button>
+                                        ${dateVideos.length > 0 ? `<button type="button" onclick="clearTvDaySchedule('${esc(selectedDate)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-bold">সব মুছুন</button>` : ''}
                                     </div>
                                 </div>
-                            </div>`;
-                        }).join('')}
-                    </div>
 
-                    <div class="clean-card p-5 space-y-3">
-                        <h3 class="font-bold text-neutral-900 text-sm"><i class="fa-solid fa-users text-emerald-600 mr-1"></i> সদস্য তালিকা (${bnNum(shownUsers.length)})</h3>
-                        <input id="adminSearch" type="search" value="${esc(state.adminQuery || '')}" oninput="state.adminQuery = this.value; render()" placeholder="নাম বা নম্বর দিয়ে খুঁজুন" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-sm focus:border-emerald-600 focus:outline-none">
-                        ${shownUsers.map(u => `
-                            <div class="flex items-center justify-between gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
-                                <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="viewUserProfile('${esc(u.phone)}')">
-                                    <div class="relative flex-shrink-0">
-                                        <img src="${safeUrl(u.profilePhoto)}" class="w-9 h-9 rounded-full object-cover">
-                                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${isUserOnline(u) ? 'bg-emerald-500' : 'bg-neutral-400'} border-2 border-white"></span>
+                                <form onsubmit="handleAddTvVideo(event)" class="space-y-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+                                    <div class="flex gap-2">
+                                        <textarea id="tvLink" rows="2" oninput="clearTimeout(window._tvMetaTimer); window._tvMetaTimer = setTimeout(() => autoDetectTvVideoMeta(true), 600);" onchange="autoDetectTvVideoMeta(true)" required placeholder="YouTube Video / Playlist লিংক বা Embed Code" class="flex-grow px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none"></textarea>
+                                        <button type="button" onclick="autoDetectTvVideoMeta(false)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex-shrink-0">Auto তথ্য</button>
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <p class="font-bold text-sm text-neutral-900 truncate">${esc(u.name)}</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <input type="text" id="tvDesc" required placeholder="অনুষ্ঠানের শিরোনাম" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                        <input type="text" id="tvSubtitle" placeholder="ভিডিওর Subtitle (Auto)" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <select id="tvDurationMode" onchange="toggleTvDurationModeUI()" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white">
+                                            <option value="auto" selected>Auto Duration</option>
+                                            <option value="manual">Manual</option>
+                                        </select>
+                                        <div class="grid grid-cols-2 gap-1">
+                                            <input type="number" id="tvDuration" min="0" max="600" value="15" required placeholder="মি." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white tabular-nums">
+                                            <input type="number" id="tvDurationSec" min="0" max="59" value="0" placeholder="সে." class="w-full px-2 py-2 rounded-xl border border-neutral-300 text-xs bg-white tabular-nums">
                                         </div>
-                                        <p class="text-[11px] text-neutral-500 truncate">${esc(u.phone)} · ব্যাচ ${esc(u.sscBatch)}</p>
+                                        <input type="time" id="tvItemStart" title="Start Time" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white tabular-nums">
+                                        <input type="time" id="tvItemEnd" title="End Time" class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs bg-white tabular-nums">
+                                    </div>
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">অনুষ্ঠান যোগ করুন</button>
+                                </form>
+
+                                ${timeline.length > 0 ? `
+                                    <div class="overflow-x-auto rounded-xl border border-neutral-200">
+                                        <table class="w-full text-left border-collapse text-xs">
+                                            <thead>
+                                                <tr class="bg-neutral-100 text-neutral-700 border-b border-neutral-200 text-[11px]">
+                                                    <th class="py-2 px-3 font-bold">#</th>
+                                                    <th class="py-2 px-3 font-bold">সময়</th>
+                                                    <th class="py-2 px-3 font-bold">অনুষ্ঠান</th>
+                                                    <th class="py-2 px-3 font-bold text-right">অ্যাকশন</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-neutral-100 bg-white">
+                                                ${timeline.map((item, idx) => {
+                                                    const isLive = nowMs >= item.startMs && nowMs < item.endMs;
+                                                    return `
+                                                    <tr class="${isLive ? 'bg-emerald-50/70' : ''}">
+                                                        <td class="py-2 px-3 font-bold tabular-nums">${bnNum(idx + 1)}</td>
+                                                        <td class="py-2 px-3 whitespace-nowrap tabular-nums">
+                                                            <span class="font-bold text-neutral-900">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}</span>
+                                                            ${isLive ? '<span class="ml-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">LIVE</span>' : ''}
+                                                        </td>
+                                                        <td class="py-2 px-3 max-w-[220px] truncate font-semibold text-neutral-900">${esc(item.description)}</td>
+                                                        <td class="py-2 px-3 whitespace-nowrap text-right">
+                                                            <div class="inline-flex items-center gap-1">
+                                                                ${idx > 0 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, -1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>` : ''}
+                                                                ${idx < timeline.length - 1 ? `<button type="button" onclick="moveTvVideo('${esc(selectedDate)}', ${idx}, 1)" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>` : ''}
+                                                                <button type="button" onclick="openEditTvVideoModal('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                                                <button type="button" onclick="deleteTvVideo('${esc(selectedDate)}', ${idx})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>`;
+                                                }).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ` : '<p class="text-center py-4 text-xs text-neutral-500">এই তারিখের জন্য কোনো অনুষ্ঠান নেই।</p>'}
+                            </div>
+                        </details>`;
+                    })()}
+
+                    <!-- ২. অন্যান্য টিভি চ্যানেল -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-circle-plus text-emerald-600"></i> ২. অন্যান্য টিভি চ্যানেল
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum(channels.length)}টি</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
+                            </div>
+                        </summary>
+                        <div class="p-5 space-y-3 border-t border-neutral-100">
+                            <form onsubmit="handleAddOtherChannel(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                <input type="text" id="otherChannelName" required placeholder="চ্যানেলের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <input type="url" id="otherChannelLogo" required placeholder="লোগো ছবির লিংক" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <div class="flex gap-2">
+                                    <input type="text" id="otherChannelUrl" required placeholder="YouTube / Stream লিংক" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ</button>
+                                </div>
+                            </form>
+                            ${channels.length > 0 ? `
+                                <div class="flex flex-wrap gap-2">
+                                    ${channels.map(ch => `
+                                        <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
+                                            <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-6 h-6 rounded-full object-cover border border-emerald-300">
+                                            <span class="text-xs font-bold text-neutral-900">${esc(ch.name)}</span>
+                                            <button type="button" onclick="editOtherChannel('${esc(ch.id)}')" class="text-emerald-700 text-xs px-1"><i class="fa-solid fa-pen"></i></button>
+                                            <button type="button" onclick="deleteOtherChannel('${esc(ch.id)}')" class="text-rose-600 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </details>
+
+                    <!-- ৩. প্রয়োজনীয় সাইট -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-globe text-emerald-600"></i> ৩. প্রয়োজনীয় সাইট (বুকমার্ক)
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum((state.essentialSites || []).length)}টি</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
+                            </div>
+                        </summary>
+                        <div class="p-5 space-y-3 border-t border-neutral-100">
+                            <form onsubmit="handleAddEssentialSite(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                <input type="text" id="essentialSiteName" required placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <input type="url" id="essentialSiteLogo" placeholder="লোগো লিংক (ঐচ্ছিক)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <div class="flex gap-2">
+                                    <input type="url" id="essentialSiteUrl" required placeholder="https://example.com" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ</button>
+                                </div>
+                            </form>
+                            ${(state.essentialSites || []).length > 0 ? `
+                                <div class="flex flex-wrap gap-2">
+                                    ${(state.essentialSites || []).map(s => `
+                                        <div class="flex items-center gap-2 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
+                                            <img src="${safeUrl(s.logoUrl || getSiteFaviconUrl(s.url))}" alt="${esc(s.name)}" class="w-6 h-6 rounded-full object-cover border border-emerald-300">
+                                            <span class="text-xs font-bold text-neutral-900">${esc(s.name)}</span>
+                                            <button type="button" onclick="editEssentialSite('${esc(s.id)}')" class="text-emerald-700 text-xs px-1"><i class="fa-solid fa-pen"></i></button>
+                                            <button type="button" onclick="deleteEssentialSite('${esc(s.id)}')" class="text-rose-600 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </details>
+
+                    <!-- ৪. বই (PDF / Google Drive) -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-book text-emerald-600"></i> ৪. বই (PDF / Google Drive)
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum((state.driveBooks || []).length)}টি</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
+                            </div>
+                        </summary>
+                        <div class="p-5 space-y-3 border-t border-neutral-100">
+                            <form onsubmit="handleAddDriveBook(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                <input type="text" id="driveBookTitle" required placeholder="বইয়ের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <div class="flex gap-2">
+                                    <input type="url" id="driveBookUrl" required placeholder="PDF / Google Drive লিংক" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ</button>
+                                </div>
+                            </form>
+                            ${(state.driveBooks || []).length > 0 ? `
+                                <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                                    ${(state.driveBooks || []).map(b => `
+                                        <div class="flex items-center justify-between gap-2 bg-white border border-neutral-200 px-3 py-2 rounded-xl text-xs">
+                                            <span class="font-bold text-neutral-900 truncate">${esc(b.title)}</span>
+                                            <button type="button" onclick="deleteDriveBook('${esc(b.id)}')" class="text-rose-600 hover:text-rose-800 px-1.5 flex-shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </details>
+
+                    <!-- ৫. স্টোরি কার্ড (সংবাদ, কুরআন, হাদিস, কবিতা) -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> ৫. স্টোরি কার্ড (সংবাদ, কুরআন, হাদিস, কবিতা)
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum(fixedStories.length)}টি</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
+                            </div>
+                        </summary>
+                        <div class="p-5 space-y-3 border-t border-neutral-100">
+                            <div class="flex gap-2 flex-wrap">
+                                <button type="button" onclick="refreshNewsEveryHour(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">সংবাদ রিফ্রেশ</button>
+                                <button type="button" onclick="refreshOtherStoriesEvery6Hours(true)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">কুরআন ও হাদিস রিফ্রেশ</button>
+                                <button type="button" onclick="refreshKobitaFromEditor()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">কবিতা অটো আপডেট</button>
+                            </div>
+                            <p class="text-[11px] text-neutral-500">
+                                সংবাদ Sync: ${newsUpdatedAt ? timeAgo(newsUpdatedAt) : 'এখনো হয়নি'} · কুরআন ও হাদিস Sync: ${otherUpdatedAt ? timeAgo(otherUpdatedAt) : 'এখনো হয়নি'}
+                            </p>
+                            ${fixedStories.map((st, i) => {
+                                const ls = liveStory(st);
+                                const manual = st.mode === 'manual';
+                                const syncHrs = st.syncHours || (i === 0 || i === 4 ? 1 : 6);
+                                return `
+                                <div class="rounded-xl border ${manual ? 'border-amber-300 bg-amber-50/50' : 'border-neutral-200 bg-neutral-50'} p-3 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-neutral-900">কার্ড ${bnNum(i + 1)}: ${esc(ls.title)}</span>
+                                        <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${manual ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${manual ? 'ম্যানুয়াল' : 'অটো'}</span>
+                                    </div>
+                                    <input id="cardTitle_${i}" maxlength="80" value="${esc(ls.title)}" placeholder="শিরোনাম" class="w-full px-3 py-1.5 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <textarea id="cardText_${i}" rows="4" maxlength="2500" placeholder="কার্ডের লেখা" class="w-full p-2.5 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">${esc(ls.text)}</textarea>
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <div class="flex items-center gap-2">
+                                            <select id="cardMode_${i}" class="p-1.5 rounded-lg border border-neutral-300 text-xs bg-white font-semibold">
+                                                <option value="auto" ${manual ? '' : 'selected'}>অটো</option>
+                                                <option value="manual" ${manual ? 'selected' : ''}>ম্যানুয়াল</option>
+                                            </select>
+                                            <input id="cardSyncHours_${i}" type="number" step="0.25" min="0.25" max="72" value="${esc(syncHrs)}" title="Sync ঘণ্টা" class="w-14 px-2 py-1 rounded-lg border border-neutral-300 text-xs font-bold text-emerald-800 bg-white tabular-nums">
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="updateStoryCard(${i})" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">আপডেট</button>
+                                            <button type="button" onclick="saveStoryCard(${i})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">সেভ</button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </details>
+
+                    <!-- ৬. পপআপ ও বিজ্ঞপ্তি -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-bullhorn text-emerald-600"></i> ৬. পপআপ ও বিজ্ঞপ্তি
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${pop.active ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-500'}">${pop.active ? 'পপআপ চালু' : 'বন্ধ'}</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
+                            </div>
+                        </summary>
+                        <div class="p-5 space-y-5 border-t border-neutral-100">
+                            <form onsubmit="handleSavePopupConfig(event)" class="space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <select id="popupTargetPage" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white">
+                                        ${PAGE_OPTIONS.map(opt => `<option value="${opt.value}" ${(pop.targetPage || 'all') === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                                    </select>
+                                    <input type="number" id="popupDuration" min="3" max="60" value="${esc(pop.duration || 8)}" placeholder="সময় (সেকেন্ড)" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                                </div>
+                                <input type="url" id="popupImage" value="${esc(pop.image || '')}" placeholder="ছবির লিংক (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                                <textarea id="popupText" rows="2" placeholder="পপআপের লেখা..." class="w-full p-2.5 rounded-xl border border-neutral-300 text-xs">${esc(pop.text || '')}</textarea>
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-neutral-800">
+                                        <input type="checkbox" id="popupActive" ${pop.active ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded">
+                                        <span>পপআপ চালু রাখুন</span>
+                                    </label>
+                                    <div class="flex gap-2">
+                                        ${pop.active ? `<button type="button" onclick="previewPopupNow()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-800 px-3 py-1.5 rounded-xl text-xs font-bold">প্রিভিউ</button>` : ''}
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl text-xs font-bold">সেভ</button>
                                     </div>
                                 </div>
-                                <button onclick="adminDeleteUser('${esc(u.phone)}')" class="text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-200 flex-shrink-0">ডিলিট</button>
+                            </form>
+                            <form onsubmit="handleEditorBroadcast(event)" class="space-y-2.5 pt-4 border-t border-neutral-100">
+                                <h4 class="text-xs font-bold text-neutral-800">সদস্যদের বিজ্ঞপ্তি পাঠান</h4>
+                                <select id="broadcastTarget" class="w-full p-2 rounded-xl border border-neutral-300 text-xs bg-white">
+                                    <option value="ALL">সকল সদস্য</option>
+                                    ${state.users.map(u => `<option value="${esc(u.phone)}">${esc(u.name)} (${esc(u.phone)})</option>`).join('')}
+                                </select>
+                                <div class="flex gap-2">
+                                    <input type="text" id="broadcastText" placeholder="বিজ্ঞপ্তির বার্তা লিখুন..." class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                                    <button type="submit" class="bg-neutral-900 hover:bg-neutral-800 text-white px-4 py-2 rounded-xl text-xs font-bold flex-shrink-0">পাঠান</button>
+                                </div>
+                            </form>
+                        </div>
+                    </details>
+
+                    <!-- ৭. সদস্য তালিকা -->
+                    <details class="clean-card overflow-hidden group">
+                        <summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-neutral-50 transition">
+                            <span class="font-bold text-neutral-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-users text-emerald-600"></i> ৭. সদস্য তালিকা
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">${bnNum(shownUsers.length)} জন</span>
+                                <i class="fa-solid fa-chevron-down text-xs text-neutral-500 group-open:rotate-180 transition"></i>
                             </div>
-                        `).join('')}
-                    </div>
+                        </summary>
+                        <div class="p-5 space-y-3 border-t border-neutral-100">
+                            <input id="adminSearch" type="search" value="${esc(state.adminQuery || '')}" oninput="state.adminQuery = this.value; render()" placeholder="নাম বা নম্বর দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-xl border border-neutral-300 text-xs focus:border-emerald-600 focus:outline-none">
+                            ${shownUsers.map(u => `
+                                <div class="flex items-center justify-between gap-2 p-2.5 bg-neutral-50 rounded-xl border border-neutral-100">
+                                    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="viewUserProfile('${esc(u.phone)}')">
+                                        <div class="relative flex-shrink-0">
+                                            <img src="${safeUrl(u.profilePhoto)}" class="w-8 h-8 rounded-full object-cover">
+                                            <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${isUserOnline(u) ? 'bg-emerald-500' : 'bg-neutral-400'} border border-white"></span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-xs text-neutral-900 truncate">${esc(u.name)}</p>
+                                            <p class="text-[10px] text-neutral-500 truncate">${esc(u.phone)} · ব্যাচ ${esc(u.sscBatch)}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="adminDeleteUser('${esc(u.phone)}')" class="text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-rose-200 flex-shrink-0">ডিলিট</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </details>
                 </main>
             `;
         }
@@ -6634,11 +6774,15 @@
         async function handleAddDriveBook(event) {
             event.preventDefault();
             if (!state.currentUser?.isEditor) return;
-            const category = document.getElementById('driveBookCategory')?.value || 'adults';
             const title = (document.getElementById('driveBookTitle')?.value || '').trim();
             const url = (document.getElementById('driveBookUrl')?.value || '').trim();
             if (!title || !url) return;
-            const nextBooks = [...(state.driveBooks || []), { id: 'book_' + Date.now(), category, title, url, addedAt: Date.now() }];
+            const isPdfOrDrive = /\.pdf(\?|#|$)/i.test(url) || /drive\.google\.com|docs\.google\.com/i.test(url);
+            if (!isPdfOrDrive) {
+                showToast('কেবল PDF বা Google Drive লিংক দিন।', true);
+                return;
+            }
+            const nextBooks = [...(state.driveBooks || []), { id: 'book_' + Date.now(), title, url, addedAt: Date.now() }];
             try {
                 await db.collection('config').doc('television').set({ driveBooks: nextBooks, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.driveBooks = nextBooks;
@@ -7834,9 +7978,46 @@
         let forcePopAudioUid = null;
         const preservedAudioBoxes = new Map();
 
+        let postVideoMiniPos = null;
+        let audioPopPos = null;
+
+        function attachPopDrag(handleEl, targetEl, getPos, setPos) {
+            if (!handleEl || handleEl.dataset.dragBound) return;
+            handleEl.dataset.dragBound = '1';
+            handleEl.style.cursor = 'move';
+            handleEl.style.touchAction = 'none';
+            let drag = null;
+            handleEl.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                const r = targetEl.getBoundingClientRect();
+                drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+                try { handleEl.setPointerCapture(e.pointerId); } catch (x) {}
+            });
+            handleEl.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const w = targetEl.offsetWidth || 260;
+                const h = targetEl.offsetHeight || 160;
+                const left = Math.max(0, Math.min(window.innerWidth - w, e.clientX - drag.dx));
+                const top = Math.max(0, Math.min(window.innerHeight - h, e.clientY - drag.dy));
+                setPos({ left, top });
+                targetEl.style.left = Math.round(left) + 'px';
+                targetEl.style.top = Math.round(top) + 'px';
+                targetEl.style.right = 'auto';
+                targetEl.style.bottom = 'auto';
+            });
+            const end = () => { drag = null; };
+            handleEl.addEventListener('pointerup', end);
+            handleEl.addEventListener('pointercancel', end);
+        }
+
         function stopAllMediaExcept(kind, keepUid = null) {
             if (kind !== 'tv') {
+                tvMini = false;
+                tvMinimized = false;
+                try { localStorage.setItem('tvMini', '0'); } catch (e) {}
+                syncTvChatBubble(false);
                 pauseTvPlayback(true);
+                syncTvDock();
             }
             if (kind !== 'post-audio') {
                 document.querySelectorAll('[id^="cm-media-"]').forEach(el => {
@@ -7847,6 +8028,7 @@
                 });
                 forcePopAudioUid = null;
                 paMinimized = false;
+                audioPopPos = null;
                 preservedAudioBoxes.clear();
                 const ad = document.getElementById('audioPopDock');
                 if (ad) ad.style.display = 'none';
@@ -7866,6 +8048,8 @@
                 activePopVideoUid = null;
                 forcePopVideoUid = null;
                 pvMinimized = false;
+                postVideoMiniPos = null;
+                syncPostVideoChatBubble(false);
                 const layer = document.getElementById('postVideoLayer');
                 if (layer) {
                     Array.from(layer.querySelectorAll('[data-pv-uid]')).forEach(item => {
@@ -7970,7 +8154,7 @@
             if (!dock) {
                 dock = document.createElement('div');
                 dock.id = 'audioPopDock';
-                dock.style.cssText = 'position:fixed;bottom:16px;right:12px;width:min(320px,90vw);z-index:64;display:none;box-shadow:0 10px 26px rgba(0,0,0,.22);border-radius:16px;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px';
+                dock.style.cssText = 'position:fixed;bottom:16px;left:12px;width:min(300px,84vw);z-index:64;display:none;box-shadow:0 10px 26px rgba(0,0,0,.22);border-radius:16px;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px';
                 const hdr = document.createElement('div');
                 hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:#065f46;margin-bottom:6px;padding:0 4px';
                 hdr.innerHTML = '<span>চলমান অডিও</span><span style="display:flex;gap:10px;align-items:center"><button type="button" onclick="minimizeAudioPopDock()" title="মিনিমাইজ" style="background:none;border:0;color:#065f46;font-size:13px;cursor:pointer;line-height:1">−</button><button type="button" id="audioPopOpenPostBtn" title="পোস্ট খুলুন" style="background:none;border:0;color:#065f46;font-size:12px;cursor:pointer;line-height:1">⤢</button><button type="button" onclick="closeAudioPopDock()" title="বন্ধ" style="background:none;border:0;color:#065f46;font-size:13px;cursor:pointer;line-height:1">✕</button></span>';
@@ -7979,6 +8163,7 @@
                 dock.appendChild(hdr);
                 dock.appendChild(body);
                 document.body.appendChild(dock);
+                attachPopDrag(hdr, dock, () => audioPopPos, v => { audioPopPos = v; });
             }
             return dock;
         }
@@ -8100,10 +8285,17 @@
                     dock.style.display = 'block';
                     syncAudioChatBubble(true);
                 } else {
-                    dock.style.left = 'auto';
-                    dock.style.top = 'auto';
-                    dock.style.bottom = '16px';
-                    dock.style.right = '12px';
+                    if (audioPopPos) {
+                        dock.style.left = Math.round(audioPopPos.left) + 'px';
+                        dock.style.top = Math.round(audioPopPos.top) + 'px';
+                        dock.style.right = 'auto';
+                        dock.style.bottom = 'auto';
+                    } else {
+                        dock.style.left = '12px';
+                        dock.style.bottom = '16px';
+                        dock.style.right = 'auto';
+                        dock.style.top = 'auto';
+                    }
                     dock.style.opacity = '1';
                     dock.style.pointerEvents = 'auto';
                     dock.style.display = 'block';
@@ -8176,10 +8368,18 @@
                         item.style.pointerEvents = 'auto';
                         item.style.position = 'fixed';
                         item.style.zIndex = '64';
-                        item.style.right = '12px';
-                        item.style.bottom = '16px';
-                        item.style.left = 'auto';
-                        item.style.top = 'auto';
+                        if (postVideoMiniPos) {
+                            item.style.left = Math.round(postVideoMiniPos.left) + 'px';
+                            item.style.top = Math.round(postVideoMiniPos.top) + 'px';
+                            item.style.right = 'auto';
+                            item.style.bottom = 'auto';
+                        } else {
+                            item.style.left = '12px';
+                            item.style.bottom = '16px';
+                            item.style.right = 'auto';
+                            item.style.top = 'auto';
+                        }
+                        if (bar) attachPopDrag(bar, item, () => postVideoMiniPos, v => { postVideoMiniPos = v; });
                         item.style.width = w + 'px';
                         item.style.height = h + 'px';
                         item.style.boxShadow = '0 10px 28px rgba(0,0,0,.35)';
