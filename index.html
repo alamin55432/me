@@ -1044,7 +1044,21 @@
                         playerVars: { autoplay: 0, controls: 0 },
                         events: {
                             onReady: e => {
-                                const sec = e.target.getDuration ? e.target.getDuration() : 0;
+                                const tryRead = (tries = 0) => {
+                                    if (done) return;
+                                    const sec = e.target && e.target.getDuration ? e.target.getDuration() : 0;
+                                    if (sec && sec > 0) {
+                                        clearTimeout(timer);
+                                        finish(Math.round(sec));
+                                    } else if (tries < 10) {
+                                        setTimeout(() => tryRead(tries + 1), 250);
+                                    }
+                                };
+                                tryRead(0);
+                            },
+                            onStateChange: e => {
+                                if (done) return;
+                                const sec = e.target && e.target.getDuration ? e.target.getDuration() : 0;
                                 if (sec && sec > 0) {
                                     clearTimeout(timer);
                                     finish(Math.round(sec));
@@ -1626,7 +1640,7 @@
                 {
                     key: 'fajr',
                     name: 'ফজর',
-                    additionalNamaz: 'ইশরাক (নফল): সকাল ০৬:৩৫ – সকাল ০৭:৩০',
+                    waqtPrayers: ['ফজর সুন্নত: ২ রাকাত (ফরজের আগে)', 'ইশরাক (নফল): সকাল ০৬:৩৫–০৭:৩০'],
                     endTime: 'সকাল ০৬:২০',
                     timeRange: 'ভোর ০৫:০২ – সকাল ০৬:২০',
                     startMin: 5 * 60 + 2,
@@ -1636,7 +1650,7 @@
                 {
                     key: 'dhuhr',
                     name: isFriday ? 'জুমুআ' : 'যোহর',
-                    additionalNamaz: 'চাশত / দুহা (নফল): সকাল ০৯:০০ – দুপুর ১১:৫০',
+                    waqtPrayers: isFriday ? ['জুমুআ সুন্নত: পূর্বে ৪ ও পরে ৪+২ রাকাত', 'নফল: ২/৪ রাকাত'] : ['যোহর সুন্নত: পূর্বে ৪ ও পরে ২ রাকাত', 'নফল: ২ রাকাত (সুন্নতের পর)'],
                     endTime: 'বিকাল ০৩:৩৫',
                     timeRange: isFriday ? 'দুপুর ১২:০০ – বিকাল ০৩:৩৫' : 'দুপুর ১২:০৫ – বিকাল ০৩:৩৫',
                     startMin: 12 * 60,
@@ -1648,7 +1662,7 @@
                 {
                     key: 'asr',
                     name: 'আসর',
-                    additionalNamaz: 'পরবর্তী মাগরিব: সন্ধ্যা ০৫:০৮',
+                    waqtPrayers: ['আসর সুন্নত (গায়রে মুয়াক্কাদাহ): ৪ রাকাত (ফরজের আগে)'],
                     endTime: 'বিকাল ০৫:০৫',
                     timeRange: 'বিকাল ০৩:৩৬ – বিকাল ০৫:০৫',
                     startMin: 15 * 60 + 36,
@@ -1658,7 +1672,7 @@
                 {
                     key: 'maghrib',
                     name: 'মাগরিব',
-                    additionalNamaz: 'আওয়াবীন (নফল): সন্ধ্যা ০৫:৩০ – সন্ধ্যা ০৬:২০',
+                    waqtPrayers: ['মাগরিব সুন্নত: ২ রাকাত (ফরজের পরে)', 'আওয়াবীন (নফল): সন্ধ্যা ০৫:৩০–০৬:২০ (৬ রাকাত)'],
                     endTime: 'সন্ধ্যা ০৬:২৫',
                     timeRange: 'সন্ধ্যা ০৫:০৮ – সন্ধ্যা ০৬:২৫',
                     startMin: 17 * 60 + 8,
@@ -1668,7 +1682,7 @@
                 {
                     key: 'isha',
                     name: 'এশা',
-                    additionalNamaz: 'ক্বিয়ামুল লাইল (নফল): রাত ০৯:০০ – ভোর ০৪:৫৫',
+                    waqtPrayers: ['এশা: পূর্বে ৪ নফল · পরে ২ সুন্নত, ২ নফল ও ৩ ওয়াজিব (বিতর)', 'ক্বিয়ামুল লাইল (নফল): ০৯:০০–০৪:৫৫'],
                     endTime: 'ভোর ০৫:০০',
                     timeRange: 'সন্ধ্যা ০৬:২৬ – ভোর ০৫:০০',
                     startMin: 18 * 60 + 26,
@@ -1694,7 +1708,7 @@
             if (mins < 12 * 60) {
                 return {
                     name: 'ইশরাক / চাশত',
-                    additionalNamaz: 'চাশত / দুহা (নফল): সকাল ০৯:০০ – দুপুর ১১:৫০',
+                    waqtPrayers: ['ইশরাক (নফল): সকাল ০৬:৩৫–০৭:৩০', 'চাশত / দুহা (নফল): সকাল ০৯:০০–১১:৫০'],
                     endTime: 'দুপুর ১২:০৪',
                     timeRange: 'সকাল ০৬:২১ – দুপুর ১২:০৪',
                     statusLabel: 'পরবর্তী ওয়াক্ত: ' + (isFriday ? 'জুমুআ' : 'যোহর'),
@@ -3503,7 +3517,11 @@
                                                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                                 <span data-namaj-text>${esc(nm.name)} · শেষ ${esc(nm.endTime)}</span>
                                             </span>
-                                            ${nm.additionalNamaz ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full tabular-nums">${esc(nm.additionalNamaz)}</span>` : ''}
+                                            ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? `
+                                                <div class="flex flex-wrap items-center gap-1 text-[10px] font-bold text-emerald-900 tabular-nums">
+                                                    ${nm.waqtPrayers.map(p => `<span class="bg-white/80 border border-emerald-200 px-1.5 py-0.5 rounded-md">${esc(p)}</span>`).join('')}
+                                                </div>
+                                            ` : ''}
                                             
                                         </div>`;
                                     })() : ''}
@@ -3849,7 +3867,7 @@
                             <i class="fa-solid fa-star-and-crescent text-amber-500"></i> <span>সুবহানাল্লাহ</span>
                         </button>
                         <button type="button" onclick="toggleReaction('${esc(post.id)}', 'Innalillah')" class="h-9 px-2 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1 border select-none ${myReaction === 'Innalillah' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-neutral-100'}">
-                            <i class="fa-solid fa-hands-praying text-neutral-600"></i> <span>ইন্নালিল্লাহ</span>
+                            <i class="fa-solid fa-cloud-moon text-black"></i> <span>ইন্নালিল্লাহ</span>
                         </button>
                     </div>
 
@@ -4429,6 +4447,9 @@
                 return;
             }
             const dur = item.durMs || getTvItemMs(item);
+            tvLivePaused = false;
+            tvFrameKey = '';
+            tvHlsKey = '';
             tvOverride = { idx, startedAt: now, until: now + dur };
             render();
         }
@@ -4440,6 +4461,9 @@
             const item = timeline[idx];
             const now = Date.now();
             const dur = item.durMs || getTvItemMs(item);
+            tvLivePaused = false;
+            tvFrameKey = '';
+            tvHlsKey = '';
             state.tvArchive = { dateKey, idx, list: timeline, startedAt: now, until: now + dur };
             state.activeChannelModal = null;
             tvOverride = null;
@@ -4448,6 +4472,17 @@
         }
 
         let tvLivePaused = false;
+        let tvScreenLocked = false;
+        function toggleTvScreenLock() {
+            tvScreenLocked = !tvScreenLocked;
+            render();
+            wakeTvControls();
+        }
+        function scrollTvSchedule(dir) {
+            const track = document.getElementById('tvScheduleTrack');
+            if (!track) return;
+            track.scrollBy({ left: dir * 220, behavior: 'smooth' });
+        }
         let screenWakeLock = null;
 
         async function requestScreenWakeLock() {
@@ -4606,22 +4641,28 @@
         function toggleTvFullscreen() {
             const wrap = document.getElementById('tvPlayerWrap');
             if (!wrap) return;
-            if (document.fullscreenElement) {
-                document.exitFullscreen().catch(() => {});
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
             } else if (wrap.requestFullscreen) {
                 wrap.requestFullscreen().catch(() => {});
+            } else if (wrap.webkitRequestFullscreen) {
+                wrap.webkitRequestFullscreen();
+            } else if (tvHlsVideo && tvHlsVideo.webkitEnterFullscreen) {
+                tvHlsVideo.webkitEnterFullscreen();
             }
         }
 
         function tvEmbedSrc(m, startSec, isLive = true) {
             if (!m) return '';
             const ctrl = isLive ? '&controls=0&disablekb=1' : '&controls=1';
+            const muteParam = tvMuted ? '&mute=1' : '';
+            const origParam = (window.location && window.location.origin && window.location.origin !== 'null') ? '&origin=' + encodeURIComponent(window.location.origin) : '';
             if (m.type === 'youtube_playlist') {
-                return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(m.playlistId)}&autoplay=1${ctrl}&enablejsapi=1&rel=0&playsinline=1&modestbranding=1&loop=1`;
+                return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(m.playlistId)}&autoplay=1${ctrl}${muteParam}${origParam}&enablejsapi=1&rel=0&playsinline=1&modestbranding=1&loop=1`;
             }
             const id = encodeURIComponent(m.id);
             const listParam = m.playlistId ? `&list=${encodeURIComponent(m.playlistId)}` : `&loop=1&playlist=${id}`;
-            return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1${ctrl}&enablejsapi=1&rel=0&playsinline=1&modestbranding=1${listParam}&start=${Math.max(0, Math.floor(startSec))}`;
+            return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1${ctrl}${muteParam}${origParam}&enablejsapi=1&rel=0&playsinline=1&modestbranding=1${listParam}&start=${Math.max(0, Math.floor(startSec))}`;
         }
 
         // ---------- ছোট ফ্লোটিং প্লেব্যাক উইন্ডো (সকল চ্যানেলের জন্য) ----------
@@ -4750,7 +4791,7 @@
                         mediaObj: m,
                         isHls: false,
                         key: m.playlistId || m.url,
-                        src: m.embedSrc + sep + 'autoplay=1&loop=1&controls=1&enablejsapi=1'
+                        src: m.embedSrc + sep + 'autoplay=1&loop=1&controls=1&enablejsapi=1' + (tvMuted ? '&mute=1' : '') + ((window.location && window.location.origin && window.location.origin !== 'null') ? '&origin=' + encodeURIComponent(window.location.origin) : '')
                     });
                 } else if (m.type === 'hls') {
                     sources.push({
@@ -4932,6 +4973,9 @@
                 return;
             }
             const dur = item.durMs || getTvItemMs(item);
+            tvLivePaused = false;
+            tvFrameKey = '';
+            tvHlsKey = '';
             tvOverride = { idx, startedAt: now, until: now + dur };
             render();
         }
@@ -4982,7 +5026,7 @@
                         title: selCh.name || 'টিভি চ্যানেল',
                         mediaObj: cur.mediaObj,
                         isHls: cur.isHls,
-                        isLive: true,
+                        isLive: false,
                         totalSources: sources.length,
                         slotIdx,
                         key: `ch|${selCh.id}|${slotIdx}|${cur.key}`,
@@ -5042,6 +5086,16 @@
         }
 
         function syncTvDock() {
+            const schedTrack = document.getElementById('tvScheduleTrack');
+            const activeSched = schedTrack ? schedTrack.querySelector('[data-tv-active="1"]') : null;
+            if (schedTrack && activeSched) {
+                const activeKey = activeSched.textContent.trim();
+                if (window.__lastTvSchedActiveKey !== activeKey) {
+                    window.__lastTvSchedActiveKey = activeKey;
+                    const targetLeft = Math.max(0, activeSched.offsetLeft - schedTrack.offsetLeft - 12);
+                    schedTrack.scrollTo({ left: targetLeft, behavior: 'smooth' });
+                }
+            }
             const dock = document.getElementById('tvDock');
             if (!dock) return;
             const onTv = state.currentView === 'television';
@@ -5300,19 +5354,30 @@
                                 ` : ''}
                                 ${isLiveStream ? `
                                     <div id="tvLiveControlsOverlay" class="absolute inset-0 z-40 pointer-events-none transition-opacity duration-300 opacity-100">
-                                        <div class="absolute bottom-2.5 left-2.5 pointer-events-auto flex items-center gap-1.5">
-                                            <button type="button" onclick="event.stopPropagation(); toggleTvLivePause(); wakeTvControls();" title="${tvLivePaused ? 'চালু করুন' : 'বিরতি দিন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                <i class="fa-solid ${tvLivePaused ? 'fa-play ml-0.5' : 'fa-pause'} text-sm"></i>
-                                            </button>
-                                        </div>
-                                        <div class="absolute bottom-2.5 right-2.5 pointer-events-auto flex items-center gap-1.5">
-                                            <button type="button" onclick="event.stopPropagation(); toggleTvMute(); wakeTvControls();" title="${tvMuted ? 'আনমিউট করুন' : 'মিউট করুন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                <i class="fa-solid ${tvMuted ? 'fa-volume-xmark' : 'fa-volume-high'} text-sm"></i>
-                                            </button>
-                                            <button type="button" onclick="event.stopPropagation(); toggleTvFullscreen(); wakeTvControls();" title="ফুলস্ক্রিন" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
-                                                <i class="fa-solid fa-expand text-sm"></i>
-                                            </button>
-                                        </div>
+                                        ${tvScreenLocked ? `
+                                            <div class="absolute top-2.5 right-2.5 pointer-events-auto">
+                                                <button type="button" onclick="event.stopPropagation(); toggleTvScreenLock();" title="স্ক্রিন আনলক করুন" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 border border-white/30 flex items-center justify-center shadow-lg transition">
+                                                    <i class="fa-solid fa-lock text-sm"></i>
+                                                </button>
+                                            </div>
+                                        ` : `
+                                            <div class="absolute bottom-2.5 left-2.5 pointer-events-auto flex items-center gap-1.5">
+                                                <button type="button" onclick="event.stopPropagation(); toggleTvLivePause(); wakeTvControls();" title="${tvLivePaused ? 'চালু করুন' : 'বিরতি দিন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                    <i class="fa-solid ${tvLivePaused ? 'fa-play ml-0.5' : 'fa-pause'} text-sm"></i>
+                                                </button>
+                                                <button type="button" onclick="event.stopPropagation(); toggleTvScreenLock();" title="স্ক্রিন লক করুন" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-amber-500 text-white hover:text-neutral-950 border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                    <i class="fa-solid fa-lock-open text-sm"></i>
+                                                </button>
+                                            </div>
+                                            <div class="absolute bottom-2.5 right-2.5 pointer-events-auto flex items-center gap-1.5">
+                                                <button type="button" onclick="event.stopPropagation(); toggleTvMute(); wakeTvControls();" title="${tvMuted ? 'আনমিউট করুন' : 'মিউট করুন'}" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                    <i class="fa-solid ${tvMuted ? 'fa-volume-xmark' : 'fa-volume-high'} text-sm"></i>
+                                                </button>
+                                                <button type="button" onclick="event.stopPropagation(); toggleTvFullscreen(); wakeTvControls();" title="ফুলস্ক্রিন" class="w-9 h-9 rounded-xl bg-black/75 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center shadow-lg transition">
+                                                    <i class="fa-solid fa-expand text-sm"></i>
+                                                </button>
+                                            </div>
+                                        `}
                                     </div>
                                 ` : ''}
                                 <div id="tvNextOverlay" class="hidden absolute inset-0 z-40 bg-neutral-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center pointer-events-none">
@@ -5352,7 +5417,7 @@
             return `
                 <div class="space-y-2.5">
                     ${hasEmbed ? `
-                        <div id="tvSlot" class="aspect-video w-full rounded-2xl bg-black border border-neutral-200"></div>
+                        <div id="tvSlot" class="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-neutral-200"></div>
                     ` : `
                         <div class="aspect-video w-full rounded-2xl bg-neutral-900 text-white flex flex-col items-center justify-center text-center p-4 gap-3">
                             <p class="text-xs">এই চ্যানেলের সরাসরি স্ট্রিম লিংক নিচে দেওয়া হলো:</p>
@@ -6438,14 +6503,18 @@
                                 return `
                                 <div class="clean-card p-4 space-y-2.5 lg:col-span-4">
                                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                                        <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা (${bnNum(shownList.length)})</h3>
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="text-xs font-bold text-neutral-800">অনুষ্ঠানমালা</h3>
+                                            <button type="button" onclick="scrollTvSchedule(-1)" title="বামে নিন" class="w-6 h-6 rounded-full bg-neutral-100 hover:bg-emerald-100 text-neutral-700 flex items-center justify-center text-[10px] transition"><i class="fa-solid fa-chevron-left"></i></button>
+                                            <button type="button" onclick="scrollTvSchedule(1)" title="ডানে নিন" class="w-6 h-6 rounded-full bg-neutral-100 hover:bg-emerald-100 text-neutral-700 flex items-center justify-center text-[10px] transition"><i class="fa-solid fa-chevron-right"></i></button>
+                                        </div>
                                         ${!selCh ? `
                                         <select aria-label="তারিখ সাবমেনু" onchange="state.tvBrowseDate = this.value; render();" class="px-2 py-1 rounded-lg border border-neutral-300 bg-white text-[11px] font-bold text-neutral-800 focus:outline-none focus:border-emerald-600">
                                             <option value="" ${!browseDate ? 'selected' : ''}>আজ (${esc(todayKey)})</option>
                                             ${pastDates.map(d => `<option value="${esc(d)}" ${browseDate === d ? 'selected' : ''}>গতকাল (${esc(d)})</option>`).join('')}
                                         </select>` : ''}
                                     </div>
-                                    <div class="flex items-stretch gap-2.5 overflow-x-auto pb-2">
+                                    <div id="tvScheduleTrack" class="flex items-stretch gap-2.5 overflow-x-auto pb-2">
                                         ${shownList.map((item, idx) => {
                                             const isArchivePlaying = !!(browseDate && state.tvArchive && state.tvArchive.dateKey === browseDate && state.tvArchive.idx === idx);
                                             const isLivePlaying = !browseDate && !state.tvArchive && activeInfo.mode === 'playing' && idx === activeInfo.idx;
@@ -6457,7 +6526,7 @@
                                                 ? `playCustomChannelIndex('${esc(selCh.id)}', ${idx})`
                                                 : (browseDate ? `playArchiveTv('${esc(browseDate)}', ${idx})` : `state.tvArchive = null; playTvIndex(${idx})`);
                                             return `
-                                                <button type="button" onclick="${clickFn}" class="flex-shrink-0 w-52 px-3 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : isLocked ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
+                                                <button type="button" ${isPlaying ? 'data-tv-active="1"' : ''} onclick="${clickFn}" class="flex-shrink-0 w-52 px-3 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition ${isPlaying ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-bold' : isLocked ? 'bg-neutral-50 border-neutral-200 text-neutral-400 cursor-not-allowed' : 'bg-white border-neutral-200 hover:border-emerald-400 text-neutral-800'}">
                                                     <div class="min-w-0">
                                                         <span class="block text-xs font-semibold truncate">${isLocked ? '<i class="fa-solid fa-lock text-[10px] mr-1"></i>' : ''}${bnNum(idx + 1)}. ${esc(titleLabel)}</span>
                                                         <span class="block text-[10px] mt-0.5 tabular-nums ${isPlaying ? 'text-emerald-700' : 'text-neutral-500'}">${formatClockBn(item.startMs)} – ${formatClockBn(item.endMs)}${(browseDate || isPastToday) ? ' · ▶ দেখুন' : ''}</span>
@@ -7281,9 +7350,9 @@
             }
             const shuffled = seededShuffle(collected, String(Date.now()));
             // Auto-detect real video duration & title for YouTube videos (in batches of 4)
-            const toProbe = shuffled.slice(0, 12);
-            for (let i = 0; i < toProbe.length; i += 4) {
-                const batch = toProbe.slice(i, i + 4);
+            const toProbe = shuffled.slice(0, 30);
+            for (let i = 0; i < toProbe.length; i += 5) {
+                const batch = toProbe.slice(i, i + 5);
                 await Promise.all(batch.map(async item => {
                     const m = parseMediaUrl(item.link);
                     if (m && m.type === 'youtube' && m.id) {
