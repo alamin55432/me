@@ -1632,6 +1632,29 @@
         }
 
         // ---------- ৫. বর্তমান নামাজের সময় ও বিস্তারিত ফজিলত ----------
+
+        if (!window.__waqtRotatorInterval) {
+            window.__waqtPrayerIdx = 0;
+            window.__waqtRotatorInterval = setInterval(() => {
+                const el = document.getElementById('waqtPrayerRotator');
+                if (!el) return;
+                try {
+                    const list = JSON.parse(el.getAttribute('data-prayers') || '[]');
+                    if (list.length <= 1) return;
+                    el.classList.remove('opacity-100');
+                    el.classList.add('opacity-0');
+                    setTimeout(() => {
+                        const cur = document.getElementById('waqtPrayerRotator');
+                        if (!cur) return;
+                        window.__waqtPrayerIdx = ((window.__waqtPrayerIdx || 0) + 1) % list.length;
+                        cur.textContent = list[window.__waqtPrayerIdx];
+                        cur.classList.remove('opacity-0');
+                        cur.classList.add('opacity-100');
+                    }, 300);
+                } catch (e) {}
+            }, 4500);
+        }
+
         function getCurrentNamajInfo(d = getBangladeshDateObj()) {
             const mins = d.getHours() * 60 + d.getMinutes();
             const isFriday = d.getDay() === 5;
@@ -3517,11 +3540,13 @@
                                                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                                 <span data-namaj-text>${esc(nm.name)} · শেষ ${esc(nm.endTime)}</span>
                                             </span>
-                                            ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? `
-                                                <div class="flex flex-wrap items-center gap-1 text-[10px] font-bold text-emerald-900 tabular-nums">
-                                                    ${nm.waqtPrayers.map(p => `<span class="bg-white/80 border border-emerald-200 px-1.5 py-0.5 rounded-md">${esc(p)}</span>`).join('')}
-                                                </div>
-                                            ` : ''}
+                                            ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? (() => {
+                                                const wIdx = (window.__waqtPrayerIdx || 0) % nm.waqtPrayers.length;
+                                                return `
+                                                <div class="min-h-[24px] flex items-center">
+                                                    <span id="waqtPrayerRotator" data-prayers="${esc(JSON.stringify(nm.waqtPrayers))}" class="inline-flex items-center text-[10px] font-bold text-emerald-900 bg-white/85 border border-emerald-200 px-2 py-0.5 rounded-md tabular-nums transition-opacity duration-300 opacity-100">${esc(nm.waqtPrayers[wIdx])}</span>
+                                                </div>`;
+                                            })() : ''}
                                             
                                         </div>`;
                                     })() : ''}
@@ -4973,7 +4998,9 @@
                 return;
             }
             const dur = item.durMs || getTvItemMs(item);
+            state.tvArchive = null;
             tvLivePaused = false;
+            tvScreenLocked = false;
             tvFrameKey = '';
             tvHlsKey = '';
             tvOverride = { idx, startedAt: now, until: now + dur };
@@ -5325,8 +5352,15 @@
             const ch = (state.tvChannels || []).find(c => c.id === channelId);
             if (!ch) return;
             stopAllMediaExcept('tv');
+            tvOverride = null;
+            tvLivePaused = false;
+            tvScreenLocked = false;
+            tvFrameKey = '';
+            tvHlsKey = '';
+            state.tvArchive = null;
             state.activeChannelModal = ch;
             render();
+            wakeTvControls();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -5341,9 +5375,9 @@
                     const ad = PUBLIC_AWARENESS_ADS[customAdState.adIdx % PUBLIC_AWARENESS_ADS.length];
                     return `
                         <div class="space-y-3">
-                            <div id="tvPlayerWrap" class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-neutral-200 select-none">
+                            <div id="tvPlayerWrap" onmousemove="wakeTvControls()" onmouseenter="wakeTvControls()" class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-neutral-200 select-none">
                                 <div id="tvSlot" class="w-full h-full ${isLiveStream ? 'pointer-events-none' : ''}"></div>
-                                ${isLiveStream ? `<div class="absolute inset-0 z-35 pointer-events-auto" onpointerdown="wakeTvControls()" ontouchstart="wakeTvControls()" onclick="wakeTvControls()" oncontextmenu="return false;"></div>` : ''}
+                                ${isLiveStream ? `<div class="absolute inset-0 z-35 pointer-events-auto" onmousemove="wakeTvControls()" onmouseenter="wakeTvControls()" onpointerdown="wakeTvControls()" ontouchstart="wakeTvControls()" onclick="wakeTvControls()" oncontextmenu="return false;"></div>` : ''}
                                 ${isLiveStream && tvLivePaused ? `
                                     <div class="absolute inset-0 z-38 bg-neutral-950/75 flex flex-col items-center justify-center gap-2.5 text-white p-4 text-center">
                                         <button type="button" onclick="toggleTvLivePause()" class="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xl transition">
@@ -5430,6 +5464,11 @@
         }
 
         function closeOtherChannelModal() {
+            tvOverride = null;
+            tvLivePaused = false;
+            tvScreenLocked = false;
+            tvFrameKey = '';
+            tvHlsKey = '';
             state.activeChannelModal = null;
             render();
         }
