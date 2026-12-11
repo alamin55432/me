@@ -465,10 +465,10 @@
 
         const STORY_DEFAULTS = [
             { id: 'st1', title: 'আজকের তারিখ, সময় ও নামাজ', text: '', syncHours: 1 },
-            { id: 'st2', title: 'আজকের কুরআন আয়াত', text: DEFAULT_QURAN_LIST[0], syncHours: 6 },
-            { id: 'st3', title: 'আজকের হাদিস', text: DEFAULT_HADITH_LIST[0], syncHours: 6 },
+            { id: 'st2', title: 'আজকের কুরআন আয়াত', text: DEFAULT_QURAN_LIST[0], syncHours: 24 },
+            { id: 'st3', title: 'আজকের হাদিস', text: DEFAULT_HADITH_LIST[0], syncHours: 24 },
             { id: 'st4', title: 'কবিতা', text: '', syncHours: 24 },
-            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 1, news: [] }
+            { id: 'st5', title: 'সর্বশেষ সংবাদ', text: '• দেশের সর্বশেষ গুরুত্বপূর্ণ সংবাদ ও সমসাময়িক আপডেট\n• বিশ্ব পরিস্থিতির সর্বশেষ খবরাখবর\n• দেশ ও বিদেশের খেলার মাঠের সর্বশেষ আপডেট\n— সূত্র: বাংলা সংবাদ ডেস্ক', syncHours: 5, news: [] }
         ];
         const storyOpen = {};
 
@@ -1711,7 +1711,7 @@
             const h24 = d.getHours();
             const h12 = h24 % 12 || 12;
             const pad2 = n => String(n).padStart(2, '0');
-            return `${getSmartTimePeriodBD(d)} ${bnNum(pad2(h12))}:${bnNum(pad2(d.getMinutes()))}:${bnNum(pad2(d.getSeconds()))}`;
+            return `${bnNum(pad2(h12))}:${bnNum(pad2(d.getMinutes()))}:${bnNum(pad2(d.getSeconds()))}`;
         }
 
         function getNamajSmartDetails(d = getBangladeshDateObj()) {
@@ -1738,37 +1738,42 @@
             return { ...nm, remainText, nextName: next.name, nextStart: next.start };
         }
 
-        function todayStoryText() {
-            const d = getBangladeshDateObj();
+        function todayStoryRows(d = getBangladeshDateObj()) {
             const weekdaysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
             const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
             const wd = weekdaysBn[d.getDay()];
             const en = `${bnNum(d.getDate())} ${monthsBn[d.getMonth()]} ${bnNum(d.getFullYear())} খ্রিস্টাব্দ`;
             const bn = banglaDate(d);
             const ar = hijriDateBD(d);
-            const namaj = getNamajSmartDetails(d);
+            const namaj = getCurrentNamajInfo(d);
             const mins = d.getHours() * 60 + d.getMinutes();
             const isTahajjudNow = mins >= 90 && mins < 5 * 60 + 2;
-            const namajTimeLines = [
-                `নামাজ: ${namaj.name} (${namaj.timeRange}) · বাকি ${namaj.remainText}`,
-                `পরবর্তী ওয়াক্ত: ${namaj.nextName} (${namaj.nextStart})`
+            const rows = [
+                { k: 'বার', v: wd },
+                { k: 'ইংরেজি', v: en },
+                { k: 'বাংলা', v: bn },
+                { k: 'আরবি', v: ar }
             ];
             if (namaj.key === 'isha') {
-                namajTimeLines.push(`তাহাজ্জুদ: রাত ০১:৩০ – ভোর ০৫:০০${isTahajjudNow ? ' (এখন উত্তম সময়)' : ''}`);
+                rows.push({ k: 'তাহাজ্জুদ', v: `রাত ০১:৩০ – ভোর ০৫:০০${isTahajjudNow ? ' (এখন উত্তম সময়)' : ''}` });
             }
+            return { rows, namaj };
+        }
+
+        function todayStoryText() {
+            const d = getBangladeshDateObj();
+            const { rows, namaj } = todayStoryRows(d);
             return [
-                `বার: ${wd} · ${getSmartTimePeriodBD(d)}`,
-                `ইংরেজি: ${en}`,
-                `বাংলা: ${bn}`,
-                `আরবি: ${ar}`,
-                ...namajTimeLines,
+                ...rows.map(r => `${r.k}: ${r.v}`),
                 ``,
-                `📖 চলতি নামাজের ফজিলত (${namaj.name}): ${namaj.fozilot}`
+                `📖 ফজিলত (${namaj.name}): ${namaj.fozilot}`
             ].join('\n');
         }
 
         function getCardSyncMs(idx) {
-            const hrs = Math.max(0.25, Number(fixedStories[idx]?.syncHours) || (idx === 0 || idx === 4 ? 1 : 6));
+            if (idx === 4) return 5 * 3600 * 1000;
+            if (idx === 1 || idx === 2 || idx === 3) return 24 * 3600 * 1000;
+            const hrs = Math.max(0.25, Number(fixedStories[idx]?.syncHours) || 1);
             return hrs * 3600 * 1000;
         }
 
@@ -1817,18 +1822,7 @@
                 refreshOtherStoriesEvery6Hours(true);
                 render();
             }
-            const d = getBangladeshDateObj();
-            const clockEl = document.getElementById('liveStoryClock');
-            if (clockEl) {
-                const cTxt = getBangladeshClockStr(d);
-                if (clockEl.textContent !== cTxt) clockEl.textContent = cTxt;
-            }
-            const nm = getNamajSmartDetails(d);
-            const remainEl = document.getElementById('liveNamajRemain');
-            if (remainEl) {
-                const rTxt = `বাকি ${nm.remainText} · এরপর ${nm.nextName}`;
-                if (remainEl.textContent !== rTxt) remainEl.textContent = rTxt;
-            }
+            const nm = getCurrentNamajInfo();
             const namajEl = document.getElementById('liveNamajBadge');
             if (namajEl) {
                 const txt = `${nm.name} · শেষ ${nm.endTime}`;
@@ -1895,7 +1889,7 @@
         async function fetchFeedItems(src) {
             const directTry = (async () => {
                 const c0 = new AbortController();
-                const t0 = setTimeout(() => c0.abort(), 3500);
+                const t0 = setTimeout(() => c0.abort(), 5500);
                 try {
                     const r0 = await fetch(src.rss, { signal: c0.signal });
                     if (!r0.ok) throw new Error(r0.status);
@@ -1905,7 +1899,7 @@
                 } finally { clearTimeout(t0); }
             })();
             const rss2jTry = (async () => {
-                const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 3800);
+                const f = await fetchJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.rss), 5500);
                 if (f.status && f.status !== 'ok') throw new Error('rss2json');
                 const feedTitle = (f.feed && f.feed.title ? String(f.feed.title).trim() : '') || src.name;
                 const items = (f.items || []).slice(0, 12).map(i => ({
@@ -2028,17 +2022,22 @@
                     ...fixedStories[4],
                     id: 'st5',
                     title: 'সর্বশেষ সংবাদ',
+                    syncHours: 5,
                     text,
                     news
                 };
                 newsUpdatedAt = Date.now();
                 saveLocalStoriesCache();
-                if (state.currentUser?.isEditor) {
-                    db.collection('config').doc('stories').set({
+                try {
+                    await db.collection('config').doc('stories').set({
                         items: fixedStories,
                         newsUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true }).catch(() => {});
+                    }, { merge: true });
+                    synced.stories = JSON.stringify(fixedStories);
+                    window.__pendingNewsCloudSave = false;
+                } catch (errCloud) {
+                    window.__pendingNewsCloudSave = true;
                 }
                 render();
                 if (force) showToast('সর্বশেষ সংবাদ আপডেট হয়েছে!');
@@ -2358,13 +2357,13 @@
                 fixedStories = next;
                 otherUpdatedAt = Date.now();
                 saveLocalStoriesCache();
-                if (state.currentUser?.isEditor) {
-                    db.collection('config').doc('stories').set({
-                        items: fixedStories,
-                        otherUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true }).catch(() => {});
-                }
+                db.collection('config').doc('stories').set({
+                    items: fixedStories,
+                    otherUpdatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).then(() => {
+                    synced.stories = JSON.stringify(fixedStories);
+                }).catch(() => {});
                 render();
                 if (force) showToast('কুরআন, হাদিস ও বই আপডেট হয়েছে!');
                 return true;
@@ -2586,6 +2585,12 @@
         }
 
         function applyMe() {
+            setTimeout(() => {
+                if (window.__pendingNewsCloudSave && state.currentUser?.isEditor) {
+                    window.__pendingNewsCloudSave = false;
+                    pushStoriesToCloud({ newsUpdatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                }
+            }, 300);
             const au = auth.currentUser;
             if (!au) return false;
             const emailMatchEditor = (au.email || '').toLowerCase() === EDITOR_EMAIL;
@@ -2734,16 +2739,21 @@
             unsubs.push(db.collection('config').doc('stories').onSnapshot(d => {
                 if (d.exists && Array.isArray(d.data().items)) {
                     const cloudItems = d.data().items;
+                    const nTs = d.data().newsUpdatedAt || d.data().updatedAt;
+                    const oTs = d.data().otherUpdatedAt || d.data().updatedAt;
+                    const cloudNewsMs = (nTs && nTs.toMillis) ? nTs.toMillis() : 0;
+                    const cloudOtherMs = (oTs && oTs.toMillis) ? oTs.toMillis() : 0;
                     cloudItems.forEach((item, idx) => {
                         if (idx < STORY_DEFAULTS.length && validStory(item, idx)) {
+                            if (idx === 4 && newsUpdatedAt > cloudNewsMs && Array.isArray(fixedStories[4]?.news) && fixedStories[4].news.length > 0 && item.mode !== 'manual') {
+                                return;
+                            }
                             fixedStories[idx] = { ...STORY_DEFAULTS[idx], ...item };
                         }
                     });
                     synced.stories = JSON.stringify(fixedStories);
-                    const nTs = d.data().newsUpdatedAt || d.data().updatedAt;
-                    const oTs = d.data().otherUpdatedAt || d.data().updatedAt;
-                    if (nTs && nTs.toMillis) newsUpdatedAt = nTs.toMillis();
-                    if (oTs && oTs.toMillis) otherUpdatedAt = oTs.toMillis();
+                    if (cloudNewsMs > newsUpdatedAt) newsUpdatedAt = cloudNewsMs;
+                    if (cloudOtherMs > otherUpdatedAt) otherUpdatedAt = cloudOtherMs;
                     saveLocalStoriesCache();
                 }
                 renderSoon();
@@ -3496,7 +3506,7 @@
                                     ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? (() => {
                                         const nm = getCurrentNamajInfo();
                                         return `
-                                        <div class="flex flex-col items-start gap-1">
+                                        <div class="flex flex-col items-start gap-1 my-1.5 py-0.5">
                                             <span id="liveNamajBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-xs tabular-nums">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                                 <span data-namaj-text>${esc(nm.name)} · শেষ ${esc(nm.endTime)}</span>
@@ -3704,21 +3714,8 @@
                 }).join('')}</ul>${st.news.length > 3 ? '<p class="text-xs font-bold text-emerald-800 mt-1 tracking-widest">...</p>' : ''}`;
             }
             const txt = String(st.text || '');
-            const big = st.id !== 'st4' && (txt.length > 260 || txt.split('\n').length > 7);
-            const liveStrip = (st.id === 'st1' && st.mode !== 'manual') ? (() => {
-                const d = getBangladeshDateObj();
-                const nm = getNamajSmartDetails(d);
-                return `
-                    <div class="mt-2 mb-1 flex flex-wrap items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full tabular-nums">
-                            <i class="fa-regular fa-clock text-emerald-600"></i>
-                            <span id="liveStoryClock">${esc(getBangladeshClockStr(d))}</span>
-                        </span>
-                        <span id="liveNamajRemain" class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full tabular-nums">বাকি ${esc(nm.remainText)} · এরপর ${esc(nm.nextName)}</span>
-                    </div>
-                `;
-            })() : '';
-            return `${liveStrip}<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>`;
+            const big = txt.length > 260 || txt.split('\n').length > 7;
+            return `<p class="text-sm font-medium text-neutral-800 leading-relaxed mt-1.5 whitespace-pre-line break-words ${big ? 'story-clamp' : ''}">${esc(txt)}</p>${big ? '<p class="text-xs font-bold text-emerald-800 mt-1 tracking-widest">...</p>' : ''}`;
         }
 
         function goStory(i) {
@@ -5399,43 +5396,128 @@
             }
         }
 
+        window.__pdfReaderDoc = null;
+        window.__pdfReaderBlobUrl = '';
+
+        async function mountCustomPdfReader(book, startPage = 1) {
+            const canvas = document.getElementById('customPdfCanvas');
+            const statusEl = document.getElementById('customPdfStatus');
+            if (!canvas) return;
+            if (statusEl) statusEl.textContent = 'PDF লোড হচ্ছে...';
+            ensurePdfJsLib(async () => {
+                if (!window.pdfjsLib) {
+                    if (statusEl) statusEl.textContent = 'PDF রিডার লোড হয়নি।';
+                    return;
+                }
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                try {
+                    let src = null;
+                    const blob = await getBookPdfBlob(book.id);
+                    if (blob) {
+                        if (window.__pdfReaderBlobUrl) URL.revokeObjectURL(window.__pdfReaderBlobUrl);
+                        window.__pdfReaderBlobUrl = URL.createObjectURL(blob);
+                        if (state.activeBookViewer && state.activeBookViewer.id === book.id) {
+                            state.activeBookViewer.downloadUrl = window.__pdfReaderBlobUrl;
+                        }
+                        src = { data: await blob.arrayBuffer() };
+                    } else if (book.dataUrl) {
+                        if (state.activeBookViewer && state.activeBookViewer.id === book.id) {
+                            state.activeBookViewer.downloadUrl = book.dataUrl;
+                        }
+                        src = book.dataUrl;
+                    } else if (book.url) {
+                        src = { url: book.url, withCredentials: false };
+                    }
+                    if (!src) {
+                        if (statusEl) statusEl.textContent = 'PDF ফাইল পাওয়া যায়নি।';
+                        return;
+                    }
+                    const pdfDoc = await window.pdfjsLib.getDocument(src).promise;
+                    window.__pdfReaderDoc = pdfDoc;
+                    if (state.activeBookViewer && state.activeBookViewer.id === book.id) {
+                        state.activeBookViewer.totalPages = pdfDoc.numPages;
+                        state.activeBookViewer.customReady = true;
+                        const safeP = Math.max(1, Math.min(pdfDoc.numPages, startPage || 1));
+                        state.activeBookViewer.page = safeP;
+                        await renderCustomPdfPage(safeP);
+                        const totEl = document.getElementById('customPdfTotalPages');
+                        if (totEl) totEl.textContent = '/ ' + bnNum(pdfDoc.numPages);
+                        const dlEl = document.getElementById('customPdfDownloadBtn');
+                        if (dlEl && state.activeBookViewer.downloadUrl) dlEl.href = state.activeBookViewer.downloadUrl;
+                    }
+                } catch (e) {
+                    if (state.activeBookViewer && state.activeBookViewer.id === book.id && book.url) {
+                        state.activeBookViewer.customFallbackIframe = true;
+                        render();
+                    } else if (statusEl) {
+                        statusEl.textContent = 'PDF প্রদর্শন করা যায়নি। ডাউনলোড করে পড়ুন।';
+                    }
+                }
+            });
+        }
+
+        async function renderCustomPdfPage(pageNum) {
+            const pdfDoc = window.__pdfReaderDoc;
+            const canvas = document.getElementById('customPdfCanvas');
+            const statusEl = document.getElementById('customPdfStatus');
+            const v = state.activeBookViewer;
+            if (!pdfDoc || !canvas || !v) return;
+            const pNum = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageNum, 10) || 1));
+            v.page = pNum;
+            saveBookProgress(v.id, { page: pNum });
+            const inp = document.getElementById('pdfBookPageInput');
+            if (inp) inp.value = String(pNum);
+            try {
+                const page = await pdfDoc.getPage(pNum);
+                const zoom = v.zoom || 1.25;
+                const containerW = canvas.parentElement?.clientWidth ? Math.max(280, canvas.parentElement.clientWidth - 24) : 640;
+                const baseVp = page.getViewport({ scale: 1 });
+                const fitScale = (containerW / baseVp.width) * (zoom / 1.25);
+                const vp = page.getViewport({ scale: Math.max(0.6, Math.min(2.8, fitScale)) });
+                canvas.width = vp.width;
+                canvas.height = vp.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                if (statusEl) statusEl.textContent = '';
+            } catch (e) {
+                if (statusEl) statusEl.textContent = 'পৃষ্ঠা রেন্ডার করা যায়নি।';
+            }
+        }
+
+        function setCustomPdfZoom(delta) {
+            const v = state.activeBookViewer;
+            if (!v) return;
+            v.zoom = Math.max(0.75, Math.min(2.5, (v.zoom || 1.25) + delta));
+            renderCustomPdfPage(v.page || 1);
+        }
+
         function openDriveBookBelow(bookId) {
             const b = (state.driveBooks || []).find(x => x.id === bookId);
             if (!b) return;
-            const kind = detectBookKind(b.url);
+            const isLocal = !!(b.isUploadedPdf || b.dataUrl);
+            const kind = isLocal ? 'pdf' : detectBookKind(b.url);
             const prog = getBookProgress(b.id);
             const page = Math.max(1, parseInt(prog.page, 10) || 1);
-            if (kind === 'webpage') {
-                state.activeBookViewer = {
-                    id: b.id,
-                    title: b.title,
-                    kind: 'webpage',
-                    activeKind: '',
-                    loading: true,
-                    extracted: [],
-                    selectedUrl: '',
-                    page,
-                    cfi: prog.cfi || '',
-                    embedUrl: '',
-                    rawUrl: b.url
-                };
-                render();
-                extractPdfsFromBookPage(b.id, b.url);
-                return;
-            }
+            const did = getDriveFileId(b.url);
+            const downloadUrl = b.dataUrl || (did ? 'https://drive.google.com/uc?export=download&id=' + did : b.url);
             state.activeBookViewer = {
                 id: b.id,
                 title: b.title,
                 kind,
                 activeKind: kind,
+                isCustomPdf: kind === 'pdf',
+                customFallbackIframe: false,
                 page,
+                totalPages: 0,
+                zoom: 1.25,
                 cfi: prog.cfi || '',
                 embedUrl: kind === 'drive' ? toGoogleDriveEmbedUrl(b.url) : buildPdfPageUrl(b.url, page),
-                rawUrl: b.url
+                rawUrl: b.url,
+                downloadUrl,
+                fileName: b.fileName || (b.title + '.pdf')
             };
             render();
-            if (kind === 'epub') {
-                setTimeout(() => mountEpubReader(b.id, b.url, prog.cfi || ''), 40);
+            if (kind === 'pdf') {
+                setTimeout(() => mountCustomPdfReader(b, page), 40);
             }
         }
 
@@ -5443,6 +5525,10 @@
             const v = state.activeBookViewer;
             if (!v) return;
             const nextP = Math.max(1, isAbsolute ? (parseInt(deltaOrAbs, 10) || 1) : ((v.page || 1) + deltaOrAbs));
+            if (window.__pdfReaderDoc && v.isCustomPdf && !v.customFallbackIframe) {
+                renderCustomPdfPage(nextP);
+                return;
+            }
             v.page = nextP;
             v.embedUrl = buildPdfPageUrl(v.selectedUrl || v.rawUrl, nextP);
             saveBookProgress(v.id, { page: nextP });
@@ -5815,25 +5901,45 @@
                     ${tab === 'books' && state.activeBookViewer ? (() => {
                         const bv = state.activeBookViewer;
                         const effKind = bv.activeKind || bv.kind;
+                        const useCustom = bv.isCustomPdf && !bv.customFallbackIframe;
+                        const dlHref = bv.downloadUrl || bv.rawUrl || '';
                         return `
                         <div class="clean-card p-3 sm:p-4">
                             <div class="border border-neutral-200 rounded-2xl overflow-hidden bg-neutral-50">
                                 <div class="px-4 py-2.5 bg-white border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
                                     <span class="text-xs font-bold text-neutral-900 truncate">${esc(bv.title)}</span>
-                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                    <div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
                                         ${effKind === 'pdf' ? `
-                                            <div class="flex items-center gap-1 bg-neutral-100 px-2 py-0.5 rounded-lg text-[11px]">
-                                                <button type="button" onclick="setPdfBookPage(-1)" class="px-1 font-bold text-emerald-700">‹</button>
+                                            <div class="flex items-center gap-1 bg-neutral-100 px-2 py-1 rounded-lg text-[11px]">
+                                                <button type="button" onclick="setPdfBookPage(-1)" class="px-1.5 font-bold text-emerald-700 hover:bg-emerald-100 rounded">‹</button>
                                                 <span>পৃষ্ঠা</span>
-                                                <input id="pdfBookPageInput" type="number" min="1" value="${bv.page || 1}" onchange="setPdfBookPage(this.value, true)" class="w-11 text-center bg-white border border-neutral-300 rounded px-1 py-0.5 text-[11px] font-bold">
-                                                <button type="button" onclick="setPdfBookPage(1)" class="px-1 font-bold text-emerald-700">›</button>
+                                                <input id="pdfBookPageInput" type="number" min="1" value="${bv.page || 1}" onchange="setPdfBookPage(this.value, true)" class="w-11 text-center bg-white border border-neutral-300 rounded px-1 py-0.5 text-[11px] font-bold tabular-nums">
+                                                <span id="customPdfTotalPages" class="text-neutral-500 font-semibold">${bv.totalPages ? '/ ' + bnNum(bv.totalPages) : ''}</span>
+                                                <button type="button" onclick="setPdfBookPage(1)" class="px-1.5 font-bold text-emerald-700 hover:bg-emerald-100 rounded">›</button>
                                             </div>
+                                            ${useCustom ? `
+                                                <div class="flex items-center gap-1 bg-neutral-100 px-1.5 py-1 rounded-lg text-[11px]">
+                                                    <button type="button" onclick="setCustomPdfZoom(-0.2)" class="px-1.5 font-bold text-neutral-700 hover:bg-neutral-200 rounded">-</button>
+                                                    <button type="button" onclick="setCustomPdfZoom(0.2)" class="px-1.5 font-bold text-neutral-700 hover:bg-neutral-200 rounded">+</button>
+                                                </div>
+                                            ` : ''}
                                         ` : ''}
-                                        <a href="${safeUrl(bv.selectedUrl || bv.rawUrl)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">নতুন ট্যাবে খুলুন</a>
+                                        ${dlHref ? `
+                                            <a id="customPdfDownloadBtn" href="${dlHref}" download="${esc(bv.fileName || 'book.pdf')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg">
+                                                <i class="fa-solid fa-download text-[10px]"></i> ডাউনলোড
+                                            </a>
+                                        ` : ''}
                                         <button type="button" onclick="closeDriveBookViewer()" class="text-xs text-neutral-500 hover:text-neutral-900 px-1.5"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
                                 </div>
-                                <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 75vh; min-height: 520px;" allow="autoplay"></iframe>
+                                ${useCustom ? `
+                                    <div id="customPdfReaderBox" class="w-full bg-neutral-100 p-3 overflow-auto flex flex-col items-center gap-2" style="max-height: 78vh; min-height: 460px;">
+                                        <p id="customPdfStatus" class="text-xs font-semibold text-neutral-600"></p>
+                                        <canvas id="customPdfCanvas" class="bg-white shadow-md rounded-lg max-w-full"></canvas>
+                                    </div>
+                                ` : `
+                                    <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 75vh; min-height: 520px;" allow="autoplay"></iframe>
+                                `}
                             </div>
                         </div>
                     `; })() : ''}
@@ -6253,11 +6359,19 @@
                             </div>
                         </summary>
                         <div class="p-5 space-y-3 border-t border-neutral-100">
-                            <form onsubmit="handleAddDriveBook(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                                <input type="text" id="driveBookTitle" required placeholder="বইয়ের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                <div class="flex gap-2">
-                                    <input type="url" id="driveBookUrl" required placeholder="PDF / Google Drive লিংক" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ</button>
+                            <form onsubmit="handleAddDriveBook(event)" class="space-y-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <input type="text" id="driveBookTitle" required placeholder="বইয়ের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <input type="url" id="driveBookUrl" placeholder="PDF / Google Drive লিংক (অথবা নিচে ফাইল দিন)" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <label class="flex items-center gap-2 text-xs font-semibold text-neutral-700 cursor-pointer bg-white border border-neutral-300 px-3 py-1.5 rounded-xl hover:border-emerald-500">
+                                        <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                                        <span>PDF ফাইল আপলোড</span>
+                                        <input type="file" id="driveBookFile" accept=".pdf,application/pdf" onchange="onSelectBookPdfFile(this)" class="hidden">
+                                        <span id="driveBookFileName" class="text-[11px] text-emerald-700 font-bold"></span>
+                                    </label>
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex-shrink-0">যোগ করুন</button>
                                 </div>
                             </form>
                             ${(state.driveBooks || []).length > 0 ? `
@@ -6285,18 +6399,14 @@
                             </div>
                         </summary>
                         <div class="p-5 space-y-3 border-t border-neutral-100">
-                            <div class="flex gap-2 flex-wrap">
-                                <button type="button" onclick="refreshNewsEveryHour(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold">সংবাদ রিফ্রেশ</button>
-                                <button type="button" onclick="refreshOtherStoriesEvery6Hours(true)" class="bg-neutral-900 hover:bg-neutral-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold">কুরআন ও হাদিস রিফ্রেশ</button>
-                                <button type="button" onclick="refreshKobitaFromEditor()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">কবিতা অটো আপডেট</button>
-                            </div>
+                            <p class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">কুরআন, হাদিস ও কবিতা প্রতি ২৪ ঘণ্টা পরপর এবং সংবাদ প্রতি ৫ ঘণ্টা পরপর স্বয়ংক্রিয়ভাবে আপডেট হয়।</p>
                             <p class="text-[11px] text-neutral-500">
                                 সংবাদ Sync: ${newsUpdatedAt ? timeAgo(newsUpdatedAt) : 'এখনো হয়নি'} · কুরআন ও হাদিস Sync: ${otherUpdatedAt ? timeAgo(otherUpdatedAt) : 'এখনো হয়নি'}
                             </p>
                             ${fixedStories.map((st, i) => {
                                 const ls = liveStory(st);
                                 const manual = st.mode === 'manual';
-                                const syncHrs = st.syncHours || (i === 0 || i === 4 ? 1 : 6);
+                                const syncHrs = (i === 4 ? 5 : (i === 1 || i === 2 || i === 3 ? 24 : (st.syncHours || 1)));
                                 return `
                                 <div class="rounded-xl border ${manual ? 'border-amber-300 bg-amber-50/50' : 'border-neutral-200 bg-neutral-50'} p-3 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
@@ -6771,23 +6881,123 @@
             } catch (e) { showToast('মুছে ফেলা যায়নি।', true); }
         }
 
+        function openBookPdfDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('no-idb'));
+                const req = indexedDB.open('boithokkhana_pdfs', 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveBookPdfBlob(bookId, blob) {
+            try {
+                const idb = await openBookPdfDB();
+                await new Promise((res, rej) => {
+                    const tx = idb.transaction('pdfs', 'readwrite');
+                    tx.objectStore('pdfs').put(blob, bookId);
+                    tx.oncomplete = () => res();
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (e) {}
+        }
+
+        async function getBookPdfBlob(bookId) {
+            try {
+                const idb = await openBookPdfDB();
+                return await new Promise((res, rej) => {
+                    const tx = idb.transaction('pdfs', 'readonly');
+                    const r = tx.objectStore('pdfs').get(bookId);
+                    r.onsuccess = () => res(r.result || null);
+                    r.onerror = () => rej(r.error);
+                });
+            } catch (e) { return null; }
+        }
+
+        function onSelectBookPdfFile(inp) {
+            const f = inp?.files?.[0];
+            const nameEl = document.getElementById('driveBookFileName');
+            if (nameEl) nameEl.textContent = f ? clip(f.name, 22) : '';
+            const titleEl = document.getElementById('driveBookTitle');
+            if (f && titleEl && !titleEl.value.trim()) {
+                titleEl.value = f.name.replace(/\.pdf$/i, '').trim();
+            }
+        }
+
+        async function renderPdfFirstPageThumbDataUrl(src) {
+            return new Promise((resolve) => {
+                ensurePdfJsLib(() => {
+                    if (!window.pdfjsLib) return resolve('');
+                    try {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                        window.pdfjsLib.getDocument(src).promise
+                            .then(pdf => pdf.getPage(1))
+                            .then(page => {
+                                const vp = page.getViewport({ scale: 0.45 });
+                                const c = document.createElement('canvas');
+                                c.width = vp.width;
+                                c.height = vp.height;
+                                return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(() => {
+                                    resolve(c.toDataURL('image/jpeg', 0.72));
+                                });
+                            })
+                            .catch(() => resolve(''));
+                    } catch (e) { resolve(''); }
+                });
+            });
+        }
+
         async function handleAddDriveBook(event) {
             event.preventDefault();
             if (!state.currentUser?.isEditor) return;
             const title = (document.getElementById('driveBookTitle')?.value || '').trim();
             const url = (document.getElementById('driveBookUrl')?.value || '').trim();
-            if (!title || !url) return;
-            const isPdfOrDrive = /\.pdf(\?|#|$)/i.test(url) || /drive\.google\.com|docs\.google\.com/i.test(url);
-            if (!isPdfOrDrive) {
-                showToast('কেবল PDF বা Google Drive লিংক দিন।', true);
+            const file = document.getElementById('driveBookFile')?.files?.[0] || null;
+            if (!title) return;
+            if (!file && !url) {
+                showToast('PDF ফাইল আপলোড করুন অথবা PDF / Google Drive লিংক দিন।', true);
                 return;
             }
-            const nextBooks = [...(state.driveBooks || []), { id: 'book_' + Date.now(), title, url, addedAt: Date.now() }];
+            const bookId = 'book_' + Date.now();
+            let bookObj = { id: bookId, title, url, addedAt: Date.now() };
+            if (file) {
+                showToast('PDF প্রসেস হচ্ছে...');
+                await saveBookPdfBlob(bookId, file);
+                const ab = await file.arrayBuffer();
+                const thumb = await renderPdfFirstPageThumbDataUrl({ data: ab.slice(0) });
+                if (thumb) bookObj.coverUrl = thumb;
+                bookObj.isUploadedPdf = true;
+                bookObj.fileName = file.name;
+                if (file.size <= 650 * 1024) {
+                    const dataUrl = await new Promise(res => {
+                        const fr = new FileReader();
+                        fr.onload = () => res(fr.result || '');
+                        fr.onerror = () => res('');
+                        fr.readAsDataURL(file);
+                    });
+                    if (dataUrl) bookObj.dataUrl = dataUrl;
+                }
+            } else {
+                const isPdfOrDrive = /\.pdf(\?|#|$)/i.test(url) || /drive\.google\.com|docs\.google\.com/i.test(url);
+                if (!isPdfOrDrive) {
+                    showToast('কেবল PDF বা Google Drive লিংক দিন।', true);
+                    return;
+                }
+            }
+            const nextBooks = [...(state.driveBooks || []), bookObj];
             try {
                 await db.collection('config').doc('television').set({ driveBooks: nextBooks, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.driveBooks = nextBooks;
                 document.getElementById('driveBookTitle').value = '';
                 document.getElementById('driveBookUrl').value = '';
+                const fEl = document.getElementById('driveBookFile');
+                if (fEl) fEl.value = '';
+                const fnEl = document.getElementById('driveBookFileName');
+                if (fnEl) fnEl.textContent = '';
                 showToast('বই যুক্ত হয়েছে!');
                 render();
             } catch (e) { showToast('বই যুক্ত করা যায়নি।', true); }
