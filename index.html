@@ -76,6 +76,12 @@
             animation: fcReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
     </style>
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body class="bg-neutral-50 text-neutral-900 antialiased min-h-screen">
 
@@ -9622,6 +9628,12 @@
             if (state.currentView === 'television' && !tvMini) syncTvDock();
             syncPostMediaLayer();
         }, { passive: true });
+    
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
     </script>
 
     <!-- সেটআপ নোট: সব এক ফাইলে। নিচের অংশ ব্রাউজারে চলে না, শুধু কপি করে ব্যবহারের জন্য। -->
