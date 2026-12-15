@@ -459,7 +459,7 @@
 
         // ---------- রিফ্রেশের পরও একই পেজে থাকার জন্য ----------
         const UI_KEY = 'boithokkhana_ui_state';
-        const RESTORABLE_VIEWS = ['home', 'blog', 'feed', 'chat', 'television', 'notifications', 'profile', 'all_members', 'editor_panel'];
+        const RESTORABLE_VIEWS = ['home', 'blog', 'feed', 'chat', 'television', 'islamic_learning', 'notifications', 'profile', 'all_members', 'editor_panel'];
         let lastUiSaved = '';
         function loadUiState() {
             try { return JSON.parse(sessionStorage.getItem(UI_KEY) || 'null') || {}; } catch (e) { return {}; }
@@ -541,6 +541,16 @@
             activeBookViewer: null,
             flashcardIdx: 0,
             flashcardFlipped: false,
+            learningTab: 'aqidah',
+            learningCourseModuleIdx: 0,
+            learningCourseTrack: 'islam',
+            learningCourseLessonId: 'm1_l1',
+            tvMasterDay: 'all',
+            tvAutoFetching: false,
+            tvAutoAttempted: {},
+            learningSearchQuery: '',
+            learningLetterIdx: 0,
+            learningOpenIds: { 'iman_6': true, 'namaz_rakat': true, 'surah_fatiha_learn': true },
             flashcardMode: 'iman_amol',
 
             editorOpenSections: { tv: true, channels: false, sites: false, books: false, stories: false, popup: false, users: false },
@@ -1850,6 +1860,8 @@
                 const txt = `${nm.name} · শেষ ${nm.endTime}`;
                 const span = namajEl.querySelector('[data-namaj-text]');
                 if (span && span.textContent !== txt) span.textContent = txt;
+                const rng = document.querySelector('[data-namaj-range]');
+                if (rng && nm.timeRange && rng.textContent !== nm.timeRange) rng.textContent = nm.timeRange;
             }
             tvTick();
         }, 1000);
@@ -3335,12 +3347,15 @@
                                 <button onclick="toggleSubmenu(event)" aria-label="মেনু" class="flex items-center justify-center w-9 h-9 rounded-xl border border-neutral-200 hover:bg-neutral-100 text-neutral-800 focus:outline-none relative transition">
                                     <i class="fa-solid fa-bars text-base"></i>
                                 </button>
-                                <div id="navSubmenu" class="absolute right-0 mt-2 w-52 bg-white text-neutral-800 rounded-2xl shadow-xl py-2 hidden border border-neutral-200 z-50">
+                                <div id="navSubmenu" class="absolute right-0 mt-2 w-60 bg-white text-neutral-800 rounded-2xl shadow-xl py-2 hidden border border-neutral-200 z-50">
                                     <button onclick="switchView('home')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold ${state.currentView === 'home' ? 'text-emerald-800 bg-emerald-50' : ''}">
                                         <i class="fa-solid fa-house text-emerald-600 w-4"></i> <span>হোম</span>
                                     </button>
                                     <button onclick="switchView('blog')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold ${isBlogView ? 'text-emerald-800 bg-emerald-50' : ''}">
                                         <i class="fa-regular fa-window-maximize text-emerald-600 w-4"></i> <span>খোলা জানালা</span>
+                                    </button>
+                                    <button onclick="switchView('islamic_learning')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold ${state.currentView === 'islamic_learning' ? 'text-emerald-800 bg-emerald-50' : ''}">
+                                        <i class="fa-solid fa-book-quran text-emerald-600 w-4"></i> <span>ইসলাম ও কুরআন শিক্ষা</span>
                                     </button>
                                     ${isLoggedIn && state.currentUser.isEditor ? `
                                         <button onclick="switchView('editor_panel')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 flex items-center space-x-2 text-xs font-semibold border-t border-neutral-100 mt-1 pt-2 ${state.currentView === 'editor_panel' ? 'text-emerald-800 bg-emerald-50' : ''}">
@@ -3661,29 +3676,30 @@
                                 <i class="fa-solid ${storyIcons[currentStory.id] || 'fa-star'} text-base"></i>
                             </div>
                             <div class="flex-grow min-w-0">
-                                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-emerald-900">
                                         ${esc(currentStory.title)}${currentStory.id === 'st5' && currentStory.mode !== 'manual' && newsUpdatedAt ? ' · ' + timeAgo(newsUpdatedAt) : ''}
                                     </span>
-                                    ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? (() => {
-                                        const nm = getCurrentNamajInfo();
-                                        return `
-                                        <div class="flex flex-col items-start gap-1 my-1.5 py-0.5">
-                                            <span id="liveNamajBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-xs tabular-nums">
+                                    ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? `<span class="text-[10px] font-bold text-emerald-800 bg-white/80 border border-emerald-200 px-2 py-0.5 rounded-full flex-shrink-0"><i class="fa-solid fa-location-dot mr-1"></i>ঢাকা, বাংলাদেশ</span>` : ''}
+                                </div>
+                                ${currentStory.id === 'st1' && currentStory.mode !== 'manual' ? (() => {
+                                    const nm = getCurrentNamajInfo();
+                                    const wIdx = (Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length) ? ((window.__waqtPrayerIdx || 0) % nm.waqtPrayers.length) : 0;
+                                    return `
+                                    <div class="mt-2 p-2.5 rounded-xl bg-white/90 border border-emerald-200 space-y-1.5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span id="liveNamajBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-xs tabular-nums flex-shrink-0">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                                 <span data-namaj-text>${esc(nm.name)} · শেষ ${esc(nm.endTime)}</span>
                                             </span>
-                                            ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? (() => {
-                                                const wIdx = (window.__waqtPrayerIdx || 0) % nm.waqtPrayers.length;
-                                                return `
-                                                <div class="min-h-[24px] flex items-center">
-                                                    <span id="waqtPrayerRotator" data-prayers="${esc(JSON.stringify(nm.waqtPrayers))}" class="inline-flex items-center text-[10px] font-bold text-emerald-900 bg-white/85 border border-emerald-200 px-2 py-0.5 rounded-md tabular-nums transition-opacity duration-300 opacity-100">${esc(nm.waqtPrayers[wIdx])}</span>
-                                                </div>`;
-                                            })() : ''}
-                                            
-                                        </div>`;
-                                    })() : ''}
-                                </div>
+                                            <span data-namaj-range class="text-[11px] font-bold text-emerald-900 tabular-nums">${esc(nm.timeRange || '')}</span>
+                                        </div>
+                                        ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? `
+                                        <div class="h-6 flex items-center overflow-hidden">
+                                            <span id="waqtPrayerRotator" data-prayers="${esc(JSON.stringify(nm.waqtPrayers))}" class="inline-block max-w-full truncate text-[10px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md tabular-nums transition-opacity duration-300 opacity-100">${esc(nm.waqtPrayers[wIdx])}</span>
+                                        </div>` : ''}
+                                    </div>`;
+                                })() : ''}
                                 ${renderStoryBody(currentStory)}
                             </div>
                         </div>
@@ -3845,6 +3861,21 @@
                         </li>
                     `;
                 }).join('')}</ul>`;
+            } else if (st.id === 'st1' && st.mode !== 'manual') {
+                const nm = getCurrentNamajInfo();
+                bodyHtml = `
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 mb-3 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full tabular-nums">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                ${esc(nm.name)} · শেষ ${esc(nm.endTime)}
+                            </span>
+                            <span class="text-xs font-bold text-emerald-900 tabular-nums">${esc(nm.timeRange || '')} (ঢাকা)</span>
+                        </div>
+                        ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? `<div class="text-[11px] font-semibold text-emerald-950">${nm.waqtPrayers.map(p => `<span class="inline-block mr-2">• ${esc(p)}</span>`).join('')}</div>` : ''}
+                    </div>
+                    <p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>
+                `;
             } else {
                 bodyHtml = `<p class="text-sm font-medium text-neutral-800 leading-relaxed whitespace-pre-line break-words">${esc(st.text || '')}</p>`;
             }
@@ -4590,7 +4621,226 @@
             return baseInfo;
         }
 
-        function tvSig(info) {
+        
+        const BOITHOK_TV_MASTER_SCHEDULE = [
+            { day: 'শুক্রবার', time: 'বাদ জুমা / সকাল ০৭:০০', start24: '07:00', dept: '১৫. ইসলাম ও জীবন', name: 'নূরের পথে / আলোর পথ', format: 'আলোচনা ও তাফসীর', ytQuery: 'বাংলা কুরআন তাফসীর ও ইসলামিক আলোচনা', segments: ['তাফসীরে কুরআন', 'সহীহ হাদিসের আলো', 'দৈনন্দিন মাসয়ালা ও প্রশ্নোত্তর', 'নবি-রাসূল ও সাহাবায়ে কেরামের জীবনী', 'সকাল-সন্ধ্যার মাসনূন দোয়া'] },
+            { day: 'শুক্রবার', time: 'সকাল ১০:০০', start24: '10:00', dept: '১২. শিশু-কিশোর', name: 'রংধনু / ইচ্ছেডানা', format: 'অ্যানিমেশন ও শো', ytQuery: 'ছোটদের শিক্ষণীয় ইসলামিক গল্প অ্যানিমেশন বাংলা', segments: ['নৈতিক গল্প ও অ্যানিমেশন', 'বিজ্ঞান ও মজার পরীক্ষা', 'ছোটদের চিত্রাঙ্কন ও আবৃত্তি', 'ইসলামিক কুইজ ও সাধারণ জ্ঞান', 'সৃজনশীল হাতের কাজ'] },
+            { day: 'শুক্রবার', time: 'বিকেল ০৪:০০', start24: '16:00', dept: '১৪. কৃষি', name: 'মাটি ও মানুষ', format: 'অন-মাঠ ও স্টুডিও', ytQuery: 'বাংলাদেশ আধুনিক কৃষি প্রতিবেদন সফল কৃষক', segments: ['আধুনিক চাষাবাদ ও প্রযুক্তি', 'মাঠপর্যায়ের সফল কৃষকের গল্প', 'ছাদবাগান ও জৈব সার', 'মৎস্য, পশুপালন ও পোল্ট্রি', 'কৃষি বিশেষজ্ঞের পরামর্শ'] },
+            { day: 'শুক্রবার', time: 'রাত ০৮:০০', start24: '20:00', dept: '৮. মুসলিম বিশ্ব', name: 'উম্মাহর খবর / উম্মাহ', format: 'আন্তর্জাতিক নিউজ', ytQuery: 'মুসলিম বিশ্ব ও মধ্যপ্রাচ্যের খবর বাংলা বিশ্লেষণ', segments: ['মুসলিম বিশ্বের শীর্ষ সংবাদ', 'মধ্যপ্রাচ্য ও ওআইসি আপডেট', 'ইসলামিক ইতিহাস ও ঐতিহ্যের নগরী', 'বিশ্বব্যাপী মুসলিম কমিউনিটির অবদান', 'মানবিক সহায়তা ও সংকট বিশ্লেষণ'] },
+            { day: 'শুক্রবার', time: 'রাত ০৯:০০', start24: '21:00', dept: '১. বাংলাদেশ', name: 'সপ্তাহের বাংলাদেশ', format: 'স্টুডিও + রিপোর্ট', ytQuery: 'বাংলাদেশের আজকের তাজা খবর ও উন্নয়ন প্রতিবেদন', segments: ['সপ্তাহের শীর্ষ জাতীয় খবর', 'জনসেবা ও নগর জীবন', 'গ্রামের বাংলাদেশ ও জেলা সংবাদ', 'উন্নয়ন ও মেগা প্রজেক্ট', 'পজিটিভ বাংলাদেশ ও তরুণ উদ্যোক্তা'] },
+            { day: 'শনিবার', time: 'বিকেল ০৫:০০', start24: '17:00', dept: '৯. পরিবেশ ও জলবায়ু', name: 'সবুজ বাংলা / সবুজ পৃথিবী', format: 'ডকু-ম্যাগাজিন', ytQuery: 'বাংলাদেশ পরিবেশ ও জলবায়ু পরিবর্তন ডকুমেন্টারি', segments: ['জলবায়ু পরিবর্তন ও উপকূলীয় জীবন', 'নদী, বন ও জীববৈচিত্র্য রক্ষা', 'প্লাস্টিক বর্জন ও রিসাইক্লিং', 'নবায়নযোগ্য জ্বালানি ও সোলার', 'পরিবেশ সচেতনতা ক্যাম্পেইন'] },
+            { day: 'শনিবার', time: 'রাত ০৮:০০', start24: '20:00', dept: '১৩. ইতিহাস', name: 'অতীতের পাতা / ইতিহাসের পাতা', format: 'ডকুড্রামা ও ম্যাপ', ytQuery: 'ইসলামের ইতিহাস ও বাংলার ঐতিহ্য ডকুমেন্টারি বাংলা', segments: ['বাংলার প্রাচীন ও মধ্যযুগের ইতিহাস', 'ইসলামের সোনালী যুগ ও বিজয়গাথা', 'মুক্তিযুদ্ধ ও ভাষার সংগ্রাম', 'ঐতিহাসিক স্থাপত্য ও প্রত্নতত্ত্ব', 'বিশ্বসভ্যতার অজানা অধ্যায়'] },
+            { day: 'শনিবার', time: 'রাত ০৯:০০', start24: '21:00', dept: '২. আন্তর্জাতিক', name: 'বিশ্ব দর্পণ / বিশ্বমঞ্চ', format: 'ভার্চুয়াল ম্যাপ শো', ytQuery: 'আজকের আন্তর্জাতিক বিশ্ব সংবাদ ও ভূরাজনীতি বাংলা', segments: ['বিশ্বের শীর্ষ সংবাদ ও কূটনীতি', 'বৈশ্বিক ভূ-রাজনীতি বিশ্লেষণ', 'প্রবাসী বাংলাদেশিদের সাফল্য', 'আন্তর্জাতিক সংস্থা ও চুক্তি', 'ভিনদেশি সংস্কৃতি ও জীবনযাত্রা'] },
+            { day: 'রবিবার', time: 'সকাল ১০:০০', start24: '10:00', dept: '১০. স্বাস্থ্য ও লাইফস্টাইল', name: 'সুস্থ জীবন', format: 'স্টুডিও ও ডেমো', ytQuery: 'সুস্থ জীবনযাপন পুষ্টি ও চিকিৎসকের পরামর্শ বাংলা', segments: ['বিশেষজ্ঞ চিকিৎসকের পরামর্শ', 'সুষম খাদ্য ও পুষ্টিবিজ্ঞান', 'মানসিক স্বাস্থ্য ও স্ট্রেস ম্যানেজমেন্ট', 'মা ও শিশুর যত্ন', 'ব্যায়াম ও দৈনন্দিন সুস্থ অভ্যাস'] },
+            { day: 'রবিবার', time: 'সন্ধ্যা ০৬:৩০', start24: '18:30', dept: '১৪. কৃষি (পুনঃ)', name: 'কৃষি ও কৃষকের বাংলাদেশ', format: 'মাঠের রিপোর্ট', ytQuery: 'ছাদবাগান জৈব সার ও আধুনিক কৃষি বাংলা', segments: ['মৌসুমি ফসলের বাজারদর ও সংরক্ষণ', 'উন্নত বীজ ও সেচ ব্যবস্থাপনা', 'ক্ষুদ্র খামারিদের সফলতা'] },
+            { day: 'রবিবার', time: 'রাত ০৮:৩০', start24: '20:30', dept: '৩. অর্থনীতি ও ব্যবসা', name: 'অর্থ-বাণিজ্য সপ্তাহ', format: 'মার্কেট চার্ট ও ডেক', ytQuery: 'বাংলাদেশ অর্থনীতি ব্যবসা ও উদ্যোক্তা উন্নয়ন বাংলা', segments: ['শেয়ারবাজার, ব্যাংকিং ও রেমিট্যান্স', 'নিত্যপণ্যের বাজার বিশ্লেষণ', 'এসএমই ও তরুণ উদ্যোক্তা গাইড', 'রপ্তানি খাত ও বৈদেশিক বিনিয়োগ', 'ব্যক্তিগত সঞ্চয় ও আর্থিক পরিকল্পনা'] },
+            { day: 'সোমবার', time: 'সন্ধ্যা ০৭:০০', start24: '19:00', dept: '১১. শিক্ষা ও ক্যারিয়ার', name: 'ভবিষ্যৎ গড়ি / আগামী', format: 'টেড-টক ফরম্যাট', ytQuery: 'শিক্ষা ক্যারিয়ার গাইডলাইন ও দক্ষতা উন্নয়ন বাংলা', segments: ['চাকরি ও বিসিএস/ব্যাংক প্রস্তুতি', 'উচ্চশিক্ষা ও স্কলারশিপ গাইডলাইন', 'দক্ষতা উন্নয়ন ও ফ্রিল্যান্সিং', 'বই পরিচিতি ও পাঠাভ্যাস', 'শিক্ষার্থী ও শিক্ষকের অনুপ্রেরণার গল্প'] },
+            { day: 'সোমবার', time: 'রাত ১০:০০', start24: '22:00', dept: '৪. অপরাধ ও আদালত', name: 'আইনের চোখে', format: 'ক্রাইম স্টুডিও ও ডক', ytQuery: 'বাংলাদেশ আইন সচেতনতা নাগরিক অধিকার ও সাইবার নিরাপত্তা', segments: ['আইনি সচেতনতা ও নাগরিক অধিকার', 'সাইবার ক্রাইম ও অনলাইন নিরাপত্তা', 'আলোচিত মামলার রায় ও বিশ্লেষণ', 'দুর্নীতি প্রতিরোধ ও ন্যায়বিচার'] },
+            { day: 'মঙ্গলবার', time: 'রাত ০৯:৩০', start24: '21:30', dept: '৫. খেলাধুলা', name: 'মাঠের খবর / স্পোর্টস জোন', format: 'হাইলাইটস ও টার্ফ', ytQuery: 'বাংলাদেশ ক্রিকেট ও খেলার খবর আজকের আপডেট', segments: ['ক্রিকেট ও ফুটবলের সর্বশেষ খবর', 'বাংলাদেশ দলের ম্যাচ বিশ্লেষণ', 'আন্তর্জাতিক ক্রীড়াঙ্গন', 'গ্রামীণ ও ঐতিহ্যবাহী খেলাধুলা'] },
+            { day: 'বুধবার', time: 'রাত ০৯:০০', start24: '21:00', dept: '৬. বিনোদন ও সংস্কৃতি', name: 'রঙ্গমঞ্চ / সংস্কৃতি ক্যাফে', format: 'স্টুডিও আড্ডা ও আনপ্লাগড', ytQuery: 'বাংলা সাহিত্য কবিতা আবৃত্তি ও ইসলামিক নাশিদ হামদ', segments: ['সাহিত্য, কবিতা ও বইয়ের আড্ডা', 'সুস্থধারার সংগীত ও হামদ-নাত', 'লোকসংস্কৃতি ও মঞ্চনাটক', 'গুণী শিল্পী ও লেখকের সাক্ষাৎকার'] },
+            { day: 'বৃহস্পতিবার', time: 'রাত ০৮:৩০', start24: '20:30', dept: '৭. বিজ্ঞান ও প্রযুক্তি', name: 'প্রযুক্তি প্রহর / টেক ট্রেন্ডস', format: 'গ্যাজেট ডেমো ও ল্যাব', ytQuery: 'বিজ্ঞান ও প্রযুক্তি AI গ্যাজেট রিভিউ বাংলা', segments: ['এআই (AI) ও ভবিষ্যতের প্রযুক্তি', 'স্মার্টফোন ও গ্যাজেট রিভিউ', 'সাইবার নিরাপত্তা ও ডিজিটাল টিপস', 'মহাকাশ ও আধুনিক বিজ্ঞান আবিষ্কার'] }
+        ];
+
+        function setTvMasterDay(day) {
+            state.tvMasterDay = day || 'all';
+            render();
+        }
+
+        function getBanglaWeekdayFromKey(dateKey) {
+            const weekdaysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            try {
+                const [y, m, d] = String(dateKey || getTodayKeyBD()).split('-').map(Number);
+                const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+                return weekdaysBn[dt.getUTCDay()] || 'শুক্রবার';
+            } catch (e) {
+                return 'শুক্রবার';
+            }
+        }
+
+        function parseYouTubeDurationText(txt) {
+            const parts = String(txt || '').trim().split(':').map(n => parseInt(n, 10));
+            if (parts.some(isNaN)) return 900;
+            if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+            if (parts.length === 2) return (parts[0] * 60) + parts[1];
+            return 900;
+        }
+
+        async function searchYouTubeVideosByQuery(query, maxResults = 2) {
+            const results = [];
+            const seen = new Set();
+            const addItem = (vid, title, durSec) => {
+                if (!vid || seen.has(vid) || results.length >= maxResults) return;
+                seen.add(vid);
+                results.push({
+                    videoId: vid,
+                    link: 'https://www.youtube.com/watch?v=' + vid,
+                    title: String(title || '').trim(),
+                    durationSec: Math.max(120, Math.min(5400, Number(durSec) || 900))
+                });
+            };
+
+            // ১) YouTube Search HTML (ytInitialData) প্রক্সির মাধ্যমে
+            try {
+                const searchUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+                const rawHtml = await fetchHtmlViaProxy(searchUrl);
+                if (rawHtml) {
+                    const m = rawHtml.match(/var ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s) || rawHtml.match(/ytInitialData"\s*:\s*(\{.+?\})\s*,\s*"/);
+                    if (m && m[1]) {
+                        try {
+                            const data = JSON.parse(m[1]);
+                            const sections = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+                            for (const sec of sections) {
+                                const items = sec?.itemSectionRenderer?.contents || [];
+                                for (const it of items) {
+                                    const vr = it?.videoRenderer;
+                                    if (!vr || !vr.videoId) continue;
+                                    const title = (vr.title?.runs || []).map(r => r.text).join('') || vr.title?.simpleText || '';
+                                    const durTxt = vr.lengthText?.simpleText || '';
+                                    addItem(vr.videoId, title, durTxt ? parseYouTubeDurationText(durTxt) : 900);
+                                    if (results.length >= maxResults) break;
+                                }
+                                if (results.length >= maxResults) break;
+                            }
+                        } catch (e) {}
+                    }
+                    if (!results.length) {
+                        const re = /"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]{3,140})"/g;
+                        let rm;
+                        while ((rm = re.exec(rawHtml)) && results.length < maxResults) {
+                            addItem(rm[1], rm[2], 900);
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            // ২) Piped API fallback
+            if (!results.length) {
+                for (const host of ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de']) {
+                    if (results.length) break;
+                    try {
+                        const res = await fetchJson(`${host}/search?q=${encodeURIComponent(query)}&filter=videos`, 5500);
+                        const arr = Array.isArray(res?.items) ? res.items : [];
+                        arr.forEach(v => {
+                            const vid = extractYouTubeId(v.url || '') || (String(v.url || '').match(/v=([a-zA-Z0-9_-]{11})/) || [])[1];
+                            if (vid && (!v.duration || v.duration > 60)) {
+                                addItem(vid, v.title || '', v.duration || 900);
+                            }
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            // ৩) Invidious API fallback
+            if (!results.length) {
+                try {
+                    const arr = await fetchJson(`https://invidious.fdn.fr/api/v1/search?q=${encodeURIComponent(query)}&type=video`, 5500);
+                    if (Array.isArray(arr)) {
+                        arr.forEach(v => {
+                            if (v.videoId && (!v.lengthSeconds || v.lengthSeconds > 60)) {
+                                addItem(v.videoId, v.title || '', v.lengthSeconds || 900);
+                            }
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            return results;
+        }
+
+        function hydrateCachedAutoTv(dateKey = getTodayKeyBD()) {
+            try {
+                const raw = localStorage.getItem('boithok_auto_tv_' + dateKey);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || !parsed.length) return false;
+                const cur = (state.tvSchedulesByDate || {})[dateKey];
+                if (Array.isArray(cur) && cur.length > 0) return true;
+                state.tvSchedulesByDate = pruneTvMap({ ...(state.tvSchedulesByDate || {}), [dateKey]: sortTvScheduleByTime(dateKey, parsed) });
+                state.tvPlaylist = resolveTvDayPlaylist(state.tvSchedulesByDate);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function autoCatchBoithokTvFromSchedule(force = false, targetDateKey = getTodayKeyBD()) {
+            const dateKey = targetDateKey || getTodayKeyBD();
+            if (state.tvAutoFetching) return;
+            if (!force) {
+                const existing = (state.tvSchedulesByDate || {})[dateKey];
+                if (Array.isArray(existing) && existing.length > 0) return;
+                if (hydrateCachedAutoTv(dateKey)) {
+                    renderSoon();
+                    return;
+                }
+                if (state.tvAutoAttempted[dateKey]) return;
+            }
+
+            state.tvAutoAttempted[dateKey] = true;
+            state.tvAutoFetching = true;
+            renderSoon();
+
+            try {
+                const dayName = getBanglaWeekdayFromKey(dateKey);
+                let slots = BOITHOK_TV_MASTER_SCHEDULE.filter(s => s.day === dayName)
+                    .map(s => ({ ...s, slotStart: s.start24 || '09:00', isRepeat: false }));
+
+                // যেসব দিনে ৪টির কম স্লট আছে (যেমন বুধ/বৃহস্পতি/মঙ্গল), সেগুলোতে দিনের বেলায় অন্যান্য বিভাগ থেকে পূরণ করা হয়
+                if (slots.length < 4) {
+                    const fillerTimes = ['08:00', '12:00', '16:00', '18:00'];
+                    const usedDepts = new Set(slots.map(s => s.dept));
+                    const others = BOITHOK_TV_MASTER_SCHEDULE.filter(s => !usedDepts.has(s.dept));
+                    let fi = 0;
+                    for (const o of others) {
+                        if (slots.length >= 4 || fi >= fillerTimes.length) break;
+                        slots.push({ ...o, slotStart: fillerTimes[fi++], isRepeat: true });
+                    }
+                }
+
+                const caughtItems = [];
+                const usedVideoIds = new Set();
+                await Promise.all(slots.map(async (slot, idx) => {
+                    const vids = await searchYouTubeVideosByQuery(slot.ytQuery, 3);
+                    const picked = vids.find(v => !usedVideoIds.has(v.videoId)) || vids[0];
+                    if (picked) {
+                        usedVideoIds.add(picked.videoId);
+                        const durSec = picked.durationSec || 900;
+                        caughtItems.push({
+                            id: 'tv_auto_' + dateKey + '_' + idx + '_' + picked.videoId,
+                            dateKey,
+                            description: `${slot.name}${slot.isRepeat ? ' (বিশেষ পর্ব)' : ''} · ${slot.dept}`,
+                            subtitle: picked.title || slot.format,
+                            duration: Math.max(1, Math.round(durSec / 60)),
+                            durationSec: durSec,
+                            startTime: slot.slotStart,
+                            link: picked.link,
+                            autoCaught: true
+                        });
+                    }
+                }));
+
+                if (caughtItems.length > 0) {
+                    const sorted = sortTvScheduleByTime(dateKey, caughtItems);
+                    try { localStorage.setItem('boithok_auto_tv_' + dateKey, JSON.stringify(sorted)); } catch (e) {}
+                    state.tvSchedulesByDate = pruneTvMap({ ...(state.tvSchedulesByDate || {}), [dateKey]: sorted });
+                    state.tvPlaylist = resolveTvDayPlaylist(state.tvSchedulesByDate);
+                    if (state.currentUser?.isEditor) {
+                        ensureTvDraft();
+                        state.tvDraftByDate = pruneTvMap({ ...(state.tvDraftByDate || {}), [dateKey]: sorted });
+                        await saveTvSchedulesToCloud(state.tvDraftByDate, state.tvDraftStartByDate).catch(() => {});
+                        state.tvDraftDirty = false;
+                    }
+                    showToast(`অনুষ্ঠানসূচি অনুযায়ী YouTube থেকে ${bnNum(sorted.length)}টি ভিডিও অটো যুক্ত হয়েছে!`);
+                } else if (force) {
+                    showToast('এই মুহূর্তে YouTube থেকে নতুন ভিডিও আনা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।', true);
+                }
+            } finally {
+                state.tvAutoFetching = false;
+                renderSoon();
+            }
+        }
+
+                function tvSig(info) {
             return [info.mode, info.key || '', info.idx ?? '', info.allEnded ? 'e' : 's', info.override ? 'o' : ''].join('|');
         }
 
@@ -6368,7 +6618,17 @@
                             <p class="text-xs text-neutral-400">পরবর্তী কোনো অনুষ্ঠান নির্ধারিত নেই। পাশের অনুষ্ঠানমালা থেকে পুরাতন ভিডিও দেখতে পারেন।</p>
                         </div>`;
                 } else {
-                    main = '<div class="py-10 text-center text-neutral-500 text-sm">এখন কোনো অনুষ্ঠান চালু নেই।</div>';
+                    if (!state.tvAutoFetching && !state.tvAutoAttempted[getTodayKeyBD()]) {
+                        setTimeout(() => autoCatchBoithokTvFromSchedule(false, getTodayKeyBD()), 50);
+                    }
+                    main = state.tvAutoFetching
+                        ? '<div class="py-10 text-center text-emerald-700 text-sm font-semibold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>অনুষ্ঠানসূচি অনুযায়ী YouTube থেকে ভিডিও আনা হচ্ছে...</div>'
+                        : `<div class="py-10 text-center text-neutral-500 text-sm space-y-2.5">
+                            <p>এখন কোনো অনুষ্ঠান চালু নেই।</p>
+                            <button type="button" onclick="autoCatchBoithokTvFromSchedule(true, getTodayKeyBD())" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                <i class="fa-brands fa-youtube"></i> অনুষ্ঠানসূচি অনুযায়ী YouTube থেকে ভিডিও আনুন
+                            </button>
+                           </div>`;
                 }
             }
 
@@ -6616,6 +6876,50 @@
                                 </div>`;
                             })()}
                         </div>
+                        ${!selCh ? (() => {
+                            const weekDays = ['সব দিন', 'শুক্রবার', 'শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার'];
+                            const selDay = state.tvMasterDay || 'all';
+                            const filtered = selDay === 'all' ? BOITHOK_TV_MASTER_SCHEDULE : BOITHOK_TV_MASTER_SCHEDULE.filter(x => x.day === selDay);
+                            return `
+                            <div class="clean-card p-4 sm:p-5 space-y-3 mt-4">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div>
+                                        <h3 class="text-sm sm:text-base font-bold text-neutral-900 flex items-center gap-2">
+                                            <i class="fa-solid fa-calendar-week text-emerald-600"></i> বৈঠকখানা টেলিভিশন — সাপ্তাহিক অনুষ্ঠানসূচি
+                                        </h3>
+                                        <p class="text-[11px] text-neutral-500">১৫টি বিষয়ভিত্তিক বিভাগ · সাপ্তাহিক সম্প্রচার তালিকা</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <button type="button" onclick="autoCatchBoithokTvFromSchedule(true, getTodayKeyBD())" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                                            <i class="fa-brands fa-youtube"></i> ${state.tvAutoFetching ? 'খোঁজা হচ্ছে...' : 'YouTube থেকে অটো ভিডিও আনুন'}
+                                        </button>
+                                        <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">${bnNum(filtered.length)}টি অনুষ্ঠান</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                                    ${weekDays.map(d => {
+                                        const val = d === 'সব দিন' ? 'all' : d;
+                                        const act = selDay === val;
+                                        return `<button type="button" onclick="setTvMasterDay('${val}')" class="px-3 py-1 rounded-xl text-xs font-bold flex-shrink-0 border transition ${act ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-emerald-50'}">${d}</button>`;
+                                    }).join('')}
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                    ${filtered.map(item => `
+                                        <div class="p-3 rounded-xl border border-neutral-200 bg-neutral-50/60 space-y-1.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">${esc(item.day)} · ${esc(item.time)}</span>
+                                                <span class="text-[10px] font-semibold text-neutral-500">${esc(item.format)}</span>
+                                            </div>
+                                            <div class="text-xs sm:text-sm font-bold text-neutral-900">${esc(item.name)}</div>
+                                            <div class="text-[11px] font-semibold text-emerald-700">${esc(item.dept)}</div>
+                                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                                ${item.segments.map(seg => `<span class="text-[10px] bg-white border border-neutral-200 text-neutral-700 px-2 py-0.5 rounded-md">${esc(seg)}</span>`).join('')}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>`;
+                        })() : ''}
                     ` : ''}
 
                     ${tab === 'books' && state.activeBookViewer ? (() => {
@@ -6677,6 +6981,684 @@
                             })()}
                         </div>
                     ` : ''}
+                </main>
+            `;
+        }
+
+
+        // ---------- ইসলামের মৌলিক শিক্ষা ও কুরআন শিক্ষা (বিশ্বমানের কোর্স প্ল্যাটফর্ম) ----------
+        const LEARNING_DONE_KEY = 'boithokkhana_learning_done_v2';
+        const LEARNING_BOOKMARK_KEY = 'boithokkhana_learning_bm_v1';
+        let learningAudioEl = null;
+        let learningSpeechGen = 0;
+
+        function getLearningDoneMap() {
+            try { return JSON.parse(localStorage.getItem(LEARNING_DONE_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function getLearningBookmarkMap() {
+            try { return JSON.parse(localStorage.getItem(LEARNING_BOOKMARK_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function toggleLessonDone(id, goNextId = '') {
+            const map = getLearningDoneMap();
+            map[id] = !map[id];
+            try { localStorage.setItem(LEARNING_DONE_KEY, JSON.stringify(map)); } catch (e) {}
+            if (goNextId && map[id]) {
+                selectCourseLesson(goNextId);
+                return;
+            }
+            render();
+        }
+        function toggleLessonBookmark(id) {
+            const map = getLearningBookmarkMap();
+            map[id] = !map[id];
+            try { localStorage.setItem(LEARNING_BOOKMARK_KEY, JSON.stringify(map)); } catch (e) {}
+            render();
+        }
+        function getActiveCourse() {
+            return ISLAMIC_COURSES[state.learningCourseTrack] || ISLAMIC_COURSES.islam;
+        }
+        function selectCourseTrack(track) {
+            stopLearningAudio();
+            state.learningCourseTrack = ISLAMIC_COURSES[track] ? track : 'islam';
+            const course = getActiveCourse();
+            state.learningCourseModuleIdx = 0;
+            if (course.modules[0] && course.modules[0].lessons.length) {
+                state.learningCourseLessonId = course.modules[0].lessons[0].id;
+            }
+            render();
+        }
+        function selectCourseModule(mIdx) {
+            stopLearningAudio();
+            const mods = getActiveCourse().modules;
+            const mod = mods[mIdx] || mods[0];
+            state.learningCourseModuleIdx = mIdx;
+            if (mod && mod.lessons.length) state.learningCourseLessonId = mod.lessons[0].id;
+            render();
+        }
+        function selectCourseLesson(lessonId) {
+            stopLearningAudio();
+            const mods = getActiveCourse().modules;
+            for (let i = 0; i < mods.length; i++) {
+                if (mods[i].lessons.some(l => l.id === lessonId)) {
+                    state.learningCourseModuleIdx = i;
+                    break;
+                }
+            }
+            state.learningCourseLessonId = lessonId;
+            render();
+            try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        }
+        function setLearningSearch(val) {
+            state.learningSearchQuery = String(val || '');
+            render();
+        }
+        function selectArabicLetter(idx) {
+            state.learningLetterIdx = idx;
+            render();
+            const item = ARABIC_ALPHABET_29[idx];
+            if (item) playLearningSpeech(item.ar, item.name + '। উচ্চারণের স্থান: ' + item.makhraj);
+        }
+        function stopLearningAudio() {
+            learningSpeechGen++;
+            try {
+                if (learningAudioEl) {
+                    learningAudioEl.onended = null;
+                    learningAudioEl.onerror = null;
+                    learningAudioEl.pause();
+                    learningAudioEl.src = '';
+                    learningAudioEl = null;
+                }
+            } catch (e) {}
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (e) {}
+        }
+        function playLearningSpeech(arText, bnText, surahNum = null) {
+            try {
+                stopAllMediaExcept('learning');
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                const gen = ++learningSpeechGen;
+                syncMediaSession('ইসলাম ও কুরআন শিক্ষা', 'বৈঠকখানা একাডেমি');
+
+                const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+                const bnVoices = voices.filter(v => /^bn/i.test(v.lang));
+                const maleBn = bnVoices.find(v => /pradeep|bashkar|hemant|male|man/i.test(v.name)) || bnVoices[0];
+                const arVoices = voices.filter(v => /^ar/i.test(v.lang));
+                const maleAr = arVoices.find(v => /hamed|tarik|maged|male|man/i.test(v.name)) || arVoices.find(v => /sa|eg/i.test(v.lang)) || arVoices[0];
+
+                const speakBn = () => {
+                    if (gen !== learningSpeechGen || !bnText || !('speechSynthesis' in window)) return;
+                    const u = new SpeechSynthesisUtterance(formatPureBengaliForSpeech(bnText));
+                    if (maleBn) u.voice = maleBn;
+                    u.lang = (maleBn && maleBn.lang) || 'bn-BD';
+                    u.pitch = 0.86;
+                    u.rate = 0.96;
+                    window.speechSynthesis.speak(u);
+                };
+
+                if (surahNum) {
+                    const audio = new Audio(`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surahNum}.mp3`);
+                    learningAudioEl = audio;
+                    audio.onended = () => { if (learningAudioEl === audio) learningAudioEl = null; speakBn(); };
+                    audio.onerror = () => { if (learningAudioEl === audio) learningAudioEl = null; speakBn(); };
+                    const p = audio.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => speakBn());
+                    return;
+                }
+
+                if (arText && ('speechSynthesis' in window)) {
+                    const ua = new SpeechSynthesisUtterance(arText);
+                    if (maleAr) ua.voice = maleAr;
+                    ua.lang = (maleAr && maleAr.lang) || 'ar-SA';
+                    ua.rate = 0.82;
+                    ua.pitch = 0.92;
+                    ua.onend = () => speakBn();
+                    ua.onerror = () => speakBn();
+                    window.speechSynthesis.speak(ua);
+                } else {
+                    speakBn();
+                }
+            } catch (e) {}
+        }
+
+        const ARABIC_ALPHABET_29 = [
+            { ar: 'ا', name: 'আলিফ', group: 'হলক ও জওফ', makhraj: 'মুখের খালি জায়গা (জওফ) থেকে হালকাভাবে উচ্চারিত হয়।' },
+            { ar: 'ب', name: 'বা', group: 'দুই ঠোঁট', makhraj: 'দুই ঠোঁটের ভেজা অংশ একসাথে মিলিয়ে উচ্চারিত হয়।' },
+            { ar: 'ت', name: 'তা', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা সামনের উপরের দুই দাঁতের গোড়ায় লাগিয়ে।' },
+            { ar: 'ث', name: 'ছা', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা সামনের উপরের দুই দাঁতের আগায় লাগিয়ে নরমভাবে।' },
+            { ar: 'ج', name: 'জীম', group: 'জিহ্বার মধ্যভাগ', makhraj: 'জিহ্বার মাঝখান উপরের তালুর সাথে লাগিয়ে স্পষ্টভাবে।' },
+            { ar: 'ح', name: 'হা (বড় হা)', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর মাঝখান থেকে চাপ দিয়ে বাতাস বের করে।' },
+            { ar: 'خ', name: 'খ', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর উপরের অংশ (মুখের দিক) থেকে ভারী করে।' },
+            { ar: 'د', name: 'দাল', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উপরের দুই দাঁতের গোড়ায় লাগিয়ে।' },
+            { ar: 'ذ', name: 'যাল', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উপরের দুই দাঁতের আগায় লাগিয়ে নরমভাবে।' },
+            { ar: 'ر', name: 'রা', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উল্টিয়ে উপরের মাড়িতে লাগিয়ে।' },
+            { ar: 'ز', name: 'যা', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা নিচের দুই দাঁতের ভেতরের দিকে রেখে শিসের মতো।' },
+            { ar: 'س', name: 'সীন', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা নিচের দুই দাঁতের আগায় রেখে পাতলা শিসসহ।' },
+            { ar: 'ش', name: 'শীন', group: 'জিহ্বার মধ্যভাগ', makhraj: 'জিহ্বার মাঝখান উপরের তালুর কাছে নিয়ে বাতাস ছড়িয়ে।' },
+            { ar: 'ص', name: 'ছদ', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা নিচের দাঁতের কাছে রেখে মুখ ভরে মোটা স্বরে।' },
+            { ar: 'ض', name: 'দোয়াদ', group: 'জিহ্বার কিনারা', makhraj: 'জিহ্বার কিনারা উপরের মাড়ির দাঁতের গোড়ায় লাগিয়ে মোটা স্বরে।' },
+            { ar: 'ط', name: 'ত্ব', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উপরের দুই দাঁতের গোড়ায় লাগিয়ে মোটা স্বরে।' },
+            { ar: 'ظ', name: 'য্ব', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উপরের দুই দাঁতের আগায় লাগিয়ে মোটা স্বরে।' },
+            { ar: 'ع', name: 'আইন', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর মাঝখান চেপে গভীর স্বরে উচ্চারিত হয়।' },
+            { ar: 'غ', name: 'গাইন', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর উপরের অংশ থেকে গরগরে মোটা স্বরে।' },
+            { ar: 'ف', name: 'ফা', group: 'ঠোঁট ও দাঁত', makhraj: 'উপরের দুই দাঁতের আগা নিচের ঠোঁটের পেটে লাগিয়ে।' },
+            { ar: 'ق', name: 'ক্বফ', group: 'জিহ্বার গোড়া', makhraj: 'জিহ্বার গোড়া উপরের নরম তালুতে লাগিয়ে মোটা ও গভীর করে।' },
+            { ar: 'ك', name: 'কাফ', group: 'জিহ্বার গোড়া', makhraj: 'জিহ্বার গোড়া শক্ত তালুতে লাগিয়ে পাতলাভাবে।' },
+            { ar: 'ل', name: 'লাম', group: 'জিহ্বার কিনারা', makhraj: 'জিহ্বার আগার কিনারা সামনের দাঁতের মাড়িতে লাগিয়ে।' },
+            { ar: 'م', name: 'মীম', group: 'দুই ঠোঁট', makhraj: 'দুই ঠোঁটের শুকনো অংশ বন্ধ করে নাকের সুরসহ।' },
+            { ar: 'ن', name: 'নূন', group: 'জিহ্বার আগা', makhraj: 'জিহ্বার আগা উপরের দাঁতের মাড়িতে লাগিয়ে নাকের সুরসহ।' },
+            { ar: 'و', name: 'ওয়াও', group: 'দুই ঠোঁট', makhraj: 'দুই ঠোঁট গোল করে সামনে বাড়িয়ে উচ্চারিত হয়।' },
+            { ar: 'ه', name: 'হা (গোল হা)', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর একেবারে নিচ (বুকের দিক) থেকে হালকাভাবে।' },
+            { ar: 'ء', name: 'হামযা', group: 'কণ্ঠনালী', makhraj: 'কণ্ঠনালীর নিচ থেকে ঝটকা দিয়ে উচ্চারিত হয়।' },
+            { ar: 'ي', name: 'ইয়া', group: 'জিহ্বার মধ্যভাগ', makhraj: 'জিহ্বার মাঝখান উপরের তালুর কাছে তুলে উচ্চারিত হয়।' }
+        ];
+
+        const ISLAMIC_COURSES = {
+            islam: {
+                id: 'islam',
+                title: 'কোর্স ১: ইসলামী জ্ঞান কোর্স',
+                subtitle: 'আকীদা, কুরআন-হাদিস, সীরাত, ফিক্বাহ ও দৈনন্দিন আমল',
+                modules: [
+                    {
+                        id: 'is_m1',
+                        num: 'মডিউল ১',
+                        title: 'ইমান, আকীদা ও তাওহীদ',
+                        lessons: [
+                            {
+                                id: 'm1_l1',
+                                title: 'তাওহীদ, শিরক ও বিদআতের মৌলিক পরিচয়',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'তাওহীদ হলো ইসলামের মূল ভিত্তি—সৃষ্টি, রিজিক, বিধান ও ইবাদতে আল্লাহকে এক ও অদ্বিতীয় জানা; এর বিপরীত হলো শিরক।',
+                                arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ',
+                                sections: [
+                                    { heading: '১. তাওহীদের ৩টি প্রকার', body: 'তাওহীদুর রুবুবিয়্যাহ (সৃষ্টিকর্তা ও প্রতিপালক হিসেবে আল্লাহ এক), তাওহীদুল উলূহিয়্যাহ (নামাজ, দোয়া, মানত, কুরবানিসহ সব ইবাদত একমাত্র আল্লাহর জন্য) এবং তাওহীদুল আসমা ওয়াস সিফাত (আল্লাহর ৯৯টি সুন্দর নাম ও গুণাবলিতে কোনো সৃষ্টির তুলনা না করা)।' },
+                                    { heading: '২. শিরক ও বিদআত থেকে সতর্কতা', body: 'আল্লাহর সত্তা, গুণ বা ইবাদতে অন্য কাউকে শরিক করা সবচেয়ে বড় গুনাহ (শিরক)। আর ইসলামের নামে কুরআন-সুন্নাহ বহির্ভূত নতুন ইবাদত তৈরি করাই বিদআত, যা পরিত্যাজ্য।' }
+                                ],
+                                ref: 'সূরা আল-ইখলাস: ১-২ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (১–৪৫)'
+                            },
+                            {
+                                id: 'm1_l2',
+                                title: 'ইমানের ৬টি স্তম্ভ ও ইসলামের ৫টি স্তম্ভ',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'ইমানের ৬টি বিষয়ে আন্তরিক বিশ্বাস এবং ইসলামের ৫টি মৌলিক আমলের মাধ্যমে পূর্ণাঙ্গ মুসলিম জীবন গড়ে ওঠে।',
+                                arabic: 'بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ',
+                                sections: [
+                                    { heading: '১. আরকানুল ইমান (ইমানের ৬ স্তম্ভ)', body: '১) আল্লাহর প্রতি বিশ্বাস, ২) ফেরেশতাগণের প্রতি বিশ্বাস (জিবরাইল, মীকাঈল, ইসরাফীল, মালাকুল মাউত প্রমুখ), ৩) আসমানি কিতাবসমূহ (তাওরাত, যাবূর, ইঞ্জিল ও কুরআন), ৪) নবি-রাসূলগণ, ৫) আখিরাত (কবর, কিয়ামত, মীযান, জান্নাত-জাহান্নাম) এবং ৬) তাকদীরের ভালো-মন্দ আল্লাহর পক্ষ থেকে হওয়ার বিশ্বাস।' },
+                                    { heading: '২. আরকানুল ইসলাম (ইসলামের ৫ স্তম্ভ)', body: '১) কালিমায়ে শাহাদাত (আল্লাহ এক ও মুহাম্মদ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম তাঁর বান্দা ও রাসূল), ২) পাঁচ ওয়াক্ত সালাত কায়েম করা, ৩) যাকাত প্রদান করা, ৪) রমযানের সিয়াম পালন করা এবং ৫) সামর্থ্য থাকলে বাইতুল্লাহর হজ পালন করা।' }
+                                ],
+                                ref: 'সহিহ বুখারি: ৮ ও সহিহ মুসলিম: ৮'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'is_m2',
+                        num: 'মডিউল ২',
+                        title: 'সীরাত, নবি-রাসূল ও সাহাবায়ে কেরাম',
+                        lessons: [
+                            {
+                                id: 'is_m2_l1',
+                                title: 'নবি মুহাম্মদ (সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম)-এর জীবনচরিত',
+                                duration: '৭ মিনিট',
+                                keyTakeaway: '৫৭০ খ্রিস্টাব্দে মক্কায় জন্ম, ৪০ বছর বয়সে হেরা গুহায় ওহি লাভ, ৬২২ খ্রিস্টাব্দে মদিনায় হিজরত এবং ৬৩২ খ্রিস্টাব্দে বিদায় হজের মাধ্যমে দ্বীন পূর্ণতা পায়।',
+                                arabic: 'وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ',
+                                sections: [
+                                    { heading: '১. মক্কী জীবন ও নবুয়ত', body: 'পিতা আব্দুল্লাহ ও মাতা আমিনার ঘরে কুরাইশ বংশের হাশেমী গোত্রে জন্ম। সত্যবাদিতা ও আমানতদারিতার জন্য তিনি "আল-আমীন" উপাধি পান। ৪০ বছর বয়সে হেরা গুহায় প্রথম ওহি "ইক্বরা" নাযিল হয়।' },
+                                    { heading: '২. হিজরত, মদিনার রাষ্ট্র ও বিদায় হজ', body: 'মদিনায় হিজরতের পর মদিনা সনদ প্রণয়ন, বদর (২ হিজরি), উহুদ (৩ হিজরি), খন্দক (৫ হিজরি), হুদায়বিয়ার সন্ধি (৬ হিজরি) ও ৮ম হিজরিতে রক্তপাতহীন মক্কা বিজয় সংঘটিত হয়। ১০ম হিজরিতে বিদায় হজে লক্ষাধিক সাহাবির সামনে ঐতিহাসিক ভাষণ দেন।' }
+                                ],
+                                ref: 'সূরা আম্বিয়া: ১০৭ ও সীরাতে রাসূল (সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম)'
+                            },
+                            {
+                                id: 'is_m2_l2',
+                                title: '২৫ নবি-রাসূল, উলুল আযম ও সাহাবায়ে কেরাম',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'কুরআনে ২৫ জন নবি-রাসূলের নাম এসেছে; তাঁদের মধ্যে ৫ জন শ্রেষ্ঠ "উলুল আযম" এবং সাহাবাদের মধ্যে ১০ জন জান্নাতের সুসংবাদপ্রাপ্ত।',
+                                arabic: 'مُّحَمَّدٌ رَّسُولُ اللَّهِ ۚ وَالَّذِينَ مَعَهُ أَشِدَّاءُ عَلَى الْكُفَّارِ رُحَمَاءُ بَيْنَهُمْ',
+                                sections: [
+                                    { heading: '১. উলুল আযম ৫ জন শ্রেষ্ঠ রাসূল', body: 'নূহ (আ.), ইবরাহীম (আ.), মূসা (আ.), ঈসা (আ.) এবং সর্বশেষ ও শ্রেষ্ঠ নবি মুহাম্মদ (সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম)।' },
+                                    { heading: '২. খোলাফায়ে রাশেদীন ও আশারায়ে মুবাশশারা', body: 'চার খলীফা—আবু বকর সিদ্দীক (রা.), উমর ইবনুল খাত্তাব (রা.), উসমান ইবনু আফফান (রা.) ও আলী ইবনু আবি তালিব (রা.)। এঁরাসহ ১০ জন সাহাবিকে দুনিয়াতেই জান্নাতের সুসংবাদ দেওয়া হয়েছিল।' }
+                                ],
+                                ref: 'সূরা আল-ফাতহ: ২৯ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (৩৭০–৫৯৫)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'is_m3',
+                        num: 'মডিউল ৩',
+                        title: 'পবিত্র কুরআন ও হাদিস পরিচিতি',
+                        lessons: [
+                            {
+                                id: 'is_m3_l1',
+                                title: 'পবিত্র কুরআনের সংক্ষিপ্ত ইতিহাস ও পরিসংখ্যান',
+                                duration: '৫ মিনিট',
+                                keyTakeaway: 'কুরআনে ৩০ পারা, ১১৪টি সূরা (৮৬ মাক্কী, ২৮ মাদানী), ৫৪০ রুকু এবং ১৪টি (মতান্তরে ১৫টি) তিলাওয়াতের সিজদাহ রয়েছে।',
+                                arabic: 'إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ',
+                                sections: [
+                                    { heading: '১. নাযিল ও সংকলন', body: 'প্রায় ২৩ বছরে জিবরাইল (আ.)-এর মাধ্যমে কুরআন নাযিল হয়। হযরত আবু বকর (রা.)-এর যুগে প্রথম গ্রন্থাকারে সংকলিত হয় এবং হযরত উসমান (রা.)-এর যুগে কুরাইশ ভাষায় অভিন্ন কপি সর্বত্র প্রেরিত হয়।' },
+                                    { heading: '২. বিশেষ সূরা ও আয়াত', body: 'সবচেয়ে বড় সূরা: আল-বাক্বারাহ (২৮৬ আয়াত), সবচেয়ে ছোট সূরা: আল-কাওসার (৩ আয়াত), শ্রেষ্ঠ আয়াত: আয়াতুল কুরসী (আল-বাক্বারাহ: ২৫৫)। হযরত হাজ্জাজ বিন ইউসুফের সময় পঠন সুবিধার জন্য নকতা ও হরকত যুক্ত হয়।' }
+                                ],
+                                ref: 'সূরা আল-হিজর: ৯ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (১০০–১৯০)'
+                            },
+                            {
+                                id: 'is_m3_l2',
+                                title: 'হাদিস শরীফ ও সিহাহ সিত্তাহ পরিচিতি',
+                                duration: '৫ মিনিট',
+                                keyTakeaway: 'নবি মুহাম্মদ (সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম)-এর বাণী, কর্ম ও মৌন সম্মতিই হাদিস; বিশুদ্ধ ৬টি হাদিস গ্রন্থকে সিহাহ সিত্তাহ বলা হয়।',
+                                arabic: 'تَرَكْتُ فِيكُمْ أَمْرَيْنِ لَنْ تَضِلُّوا مَا تَمَسَّكْتُمْ بِهِمَا كِتَابَ اللَّهِ وَسُنَّةَ نَبِيِّهِ',
+                                sections: [
+                                    { heading: 'সিহাহ সিত্তাহ (৬টি বিশুদ্ধ গ্রন্থ)', body: '১) সহিহ বুখারি (ইমাম বুখারি রহ.), ২) সহিহ মুসলিম (ইমাম মুসলিম রহ.), ৩) সুনানে আবু দাউদ, ৪) জামে তিরমিযী, ৫) সুনানে নাসাঈ এবং ৬) সুনানে ইবনে মাজাহ। সর্বাধিক হাদিস বর্ণনাকারী সাহাবি হযরত আবু হুরায়রা (রা.)।' }
+                                ],
+                                ref: 'মুওয়াত্তা ইমাম মালিক ও প্রশ্নোত্তরে ইসলামী জ্ঞান (১৯১–২৩৬)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'is_m4',
+                        num: 'মডিউল ৪',
+                        title: 'ফিক্বাহ: পবিত্রতা, সালাত, যাকাত, সিয়াম ও হজ',
+                        lessons: [
+                            {
+                                id: 'is_m4_l1',
+                                title: 'পবিত্রতা (ওজু-গোসল-তায়াম্মুম) ও সালাতের আহকাম-আরকান',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'ওজুর ফরজ ৪টি, গোসলের ফরজ ৩টি এবং নামাজের ভেতরে-বাইরে মোট ১৩টি ফরজ রয়েছে।',
+                                arabic: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ',
+                                sections: [
+                                    { heading: '১. ওজু ও তায়াম্মুম', body: 'ওজুর ৪ ফরজ: ১) সমস্ত মুখ ধোয়া, ২) কনুইসহ দুই হাত ধোয়া, ৩) মাথার এক-চতুর্থাংশ মাসেহ করা, ৪) টাখনুসহ দুই পা ধোয়া। পানি না থাকলে বা ব্যবহারে ক্ষতির আশঙ্কা থাকলে পবিত্র মাটি দিয়ে তায়াম্মুম করতে হয় (নিয়ত করে মুখ ও কনুইসহ দুই হাত মাসেহ)।' },
+                                    { heading: '২. সালাতের আহকাম ও আরকান', body: 'নামাজের আগে ৭ ফরজ (আহকাম): শরীর, কাপড় ও জায়গা পাক, সতর ঢাকা, কেবলামুখী হওয়া, ওয়াক্ত হওয়া ও নিয়ত করা। ভেতরে ৬ ফরজ (আরকান): তাকবীরে তাহরীমা, কিয়াম, ক্বিরআত, রুকু, দুই সিজদা ও শেষ বৈঠক।' }
+                                ],
+                                ref: 'সূরা আনকাবূত: ৪৫ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (৫৯৬–৭২৯)'
+                            },
+                            {
+                                id: 'is_m4_l2',
+                                title: 'যাকাত, সিয়াম ও হজের জরুরি মাসয়ালা',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'সাহেবে নিসাবের ওপর ২.৫% যাকাত ফরজ, রমযানের রোজা তাকওয়া অর্জনের মাধ্যম এবং সামর্থ্যবানের ওপর জীবনে একবার হজ ফরজ।',
+                                arabic: 'وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ',
+                                sections: [
+                                    { heading: '১. যাকাতের নিসাব ও ৮টি খাত', body: 'সাড়ে সাত ভরি (৮৫ গ্রাম) স্বর্ণ বা সাড়ে বায়ান্ন তোলা (৫৯৫ গ্রাম) রৌপ্য বা সমমূল্যের সম্পদ এক বছর পূর্ণ হলে ২.৫% যাকাত দিতে হয়। সূরা তাওবার ৬০ নং আয়াতে যাকাতের ৮টি খাত নির্ধারিত: ফকির, মিসকিন, যাকাত কর্মচারী, নওমুসলিম/হৃদয় জয়, দাসমুক্তি, ঋণগ্রস্ত, আল্লাহর পথে ও মুসাফির।' },
+                                    { heading: '২. সিয়াম ও হজ', body: 'রমযানের রোজা ফরজ; ইচ্ছাকৃত পানাহার বা স্ত্রী-সহবাসে রোজা ভেঙে কাযা ও কাফফারা ওয়াজিব হয়। হজের ৩ ফরজ: ইহরাম বাঁধা, ৯ই জিলহজ আরাফাতে অবস্থান ও তাওয়াফে যিয়ারত।' }
+                                ],
+                                ref: 'সূরা তাওবাহ: ৬০ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (৭৩০–৮৩৪)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'is_m5',
+                        num: 'মডিউল ৫',
+                        title: 'দোয়া, আখলাক ও কবীরা গুনাহ সতর্কতা',
+                        lessons: [
+                            {
+                                id: 'is_m5_l1',
+                                title: 'দৈনন্দিন মাসনূন দোয়া ও আখলাকে হাসানা',
+                                duration: '৫ মিনিট',
+                                keyTakeaway: 'মা-বাবার সেবা, সত্যবাদিতা, আমানত রক্ষা ও কবীরা গুনাহ (শিরক, সুদ, ঘুষ, গীবত, জিনা) বর্জনই প্রকৃত মুমিনের পরিচয়।',
+                                arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+                                sections: [
+                                    { heading: '১. দৈনন্দিন দোয়া ও জিকির', body: 'সকাল-সন্ধ্যায় আয়াতুল কুরসী, তিন ক্বুল, দরূদ শরীফ ও ইস্তিগফার (আস্তাগফিরুল্লাহ) পাঠ করা। ঘুমানোর আগে "আল্লাহুম্মা বিসমিকা আমূতু ওয়া আহইয়া" এবং ঘুম থেকে উঠে "আলহামদুলিল্লাহিল্লাযী আহইয়ানা..." পড়া।' },
+                                    { heading: '২. আখলাক ও কবীরা গুনাহ বর্জন', body: 'মা-বাবার সাথে নম্র আচরণ, প্রতিবেশীর হক আদায়, সত্য কথা বলা এবং শিরক, হত্যা, সুদ, এতিমের মাল ভক্ষণ, মিথ্যা অপবাদ ও গীবত-চোগলখোরি থেকে সম্পূর্ণ বিরত থাকা।' }
+                                ],
+                                ref: 'সূরা বাক্বারাহ: ২০১ ও প্রশ্নোত্তরে ইসলামী জ্ঞান (৮৩৫–১০০৭)'
+                            }
+                        ]
+                    }
+                ]
+            },
+            quran: {
+                id: 'quran',
+                title: 'কোর্স ২: কুরআন শিক্ষা ও তাজবীদ কোর্স',
+                subtitle: 'হুরুফে হিজা, ১৭ মাখরাজ, নূন-মীম সাকিন, মাদ্দ, ওয়াকফ ও সূরা মশক',
+                modules: [
+                    {
+                        id: 'qr_m1',
+                        num: 'মডিউল ১',
+                        title: 'হুরুফে হিজা, নুকতা ও স্বরচিহ্ন',
+                        hasAlphabetLab: true,
+                        lessons: [
+                            {
+                                id: 'qr_m1_l1',
+                                title: '২৯টি হুরুফে হিজা ও নুকতার বিভাজন',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'আরবি বর্ণমালা ২৯টি হরফ নিয়ে গঠিত—এর মধ্যে ১৪টি নুকতাহীন ও ১৫টি নুকতাযুক্ত; হুরুফে ইল্লাত ৩টি (ا و ي) ও সহীহ ২৬টি।',
+                                arabic: 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن و ه ء ي',
+                                sections: [
+                                    { heading: '১. নুকতার হিসাব (১৪ + ১৫ = ২৯)', body: 'নুকতাহীন ১৪টি হরফ: ا ح د ر س ص ط ع ك ل م و ه ء। এক নুকতাযুক্ত ১০টি: ب ج خ ذ ز ض ظ غ ف ن। দুই নুকতাযুক্ত ৩টি: ت ق ي। তিন নুকতাযুক্ত ২টি: ث ش।' },
+                                    { heading: '২. শব্দের শুরু, মাঝ ও শেষে রূপান্তর', body: '২৯ হরফের মধ্যে ২০টি হরফ শব্দের শুরুতে, মাঝে ও শেষে পরের হরফের সাথে যুক্ত হয়ে রূপ বদলায়; আর ৯টি হরফ (ا د ذ ر ز و ء এবং গায়রে মুত্তাসিলা হরফসমূহ) পরের হরফের সাথে মিলে না।' }
+                                ],
+                                ref: 'পবিত্র কুরআন শিক্ষা পদ্ধতি — মুফতী সুলতান মাহমুদ'
+                            },
+                            {
+                                id: 'qr_m1_l2',
+                                title: 'হরকত, তানভীন, সাকিন ও তাশদীদ',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'হরকত (যবর, যের, পেশ) এক আলিফ না টেনে দ্রুত পড়তে হয়; সাকিন ডানের হরকতের সাথে মিলে এবং তাশদীদ দুইবার উচ্চারিত হয়।',
+                                arabic: 'بَ بِ بُ ۝ بً بٍ بٌ ۝ اَبْ اِبْ اُبْ ۝ اَبَّ اِبِّ اُبُّ',
+                                sections: [
+                                    { heading: '১. হরকত ও খাড়া হরকত', body: 'যবর (আ-কার), যের (ই-কার), পেশ (উ-কার) — দ্রুত পড়তে হয়। তবে খাড়া যবর, খাড়া যের এবং উল্টা পেশ থাকলে ১ আলিফ পরিমাণ টেনে পড়তে হয়।' },
+                                    { heading: '২. তানভীন, সাকিন (জযম) ও তাশদীদ', body: 'দুই যবর, দুই যের ও দুই পেশকে তানভীন বলে—এর শেষে নূন সাকিনের ন্যায় "ন" ধ্বনি উচ্চারিত হয়। জযমযুক্ত হরফ ডানের হরকতের সাথে একত্রে পড়া হয়; আর তাশদীদযুক্ত হরফ প্রথমে ডানের সাথে সাকিন হয়ে এবং পরে নিজের হরকতসহ দুইবার পড়া হয়।' }
+                                ],
+                                ref: 'পবিত্র কুরআন শিক্ষা পদ্ধতি (১ম খণ্ড)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'qr_m2',
+                        num: 'মডিউল ২',
+                        title: 'মুখের ৫ অঙ্গ, ৩২ দাঁত ও ১৭ মাখরাজ',
+                        hasAlphabetLab: true,
+                        lessons: [
+                            {
+                                id: 'qr_m2_l1',
+                                title: 'মুখের ৫ প্রধান অঙ্গ ও ৩২ দাঁতের পরিচয়',
+                                duration: '৫ মিনিট',
+                                keyTakeaway: 'সব আরবি হরফ মুখের ৫টি মূল জায়গা থেকে বের হয়: জাউফ, হাল্ক্ব, লিসান, শাফাতান ও খাইশূম।',
+                                arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+                                sections: [
+                                    { heading: '১. মাখরাজের ৫টি মূল অঙ্গ', body: '১) আল-জাউফ (মুখ ও গলার খালি জায়গা), ২) আল-হাল্ক্ব (কণ্ঠনালীর নিচ, মাঝ ও ওপর), ৩) আল-লিসান (জিহ্বার গোড়া, মধ্য, কিনারা ও আগা), ৪) আশ-শাফাতান (দুই ঠোঁট) এবং ৫) আল-খাইশূম (নাকের বাঁশি—গুন্নাহ)।' },
+                                    { heading: '২. ৩২ দাঁতের শ্রেণিবিভাগ', body: 'সামনের ৪টি ছানাইয়া (উপরে ২, নিচে ২), পাশে ৪টি রাবাইয়া, তার পাশে ৪টি আন্‌ইয়াব, এরপর ৪টি ধাওয়াহিক, ১২টি তাওয়াহিন (মাড়ির দাঁত) এবং শেষে ৪টি নাওয়াজিয (আক্কেল দাঁত)।' }
+                                ],
+                                ref: 'সহজ তাজ্‌ওয়ীদ — মুজিবুর রহমান আযাদ'
+                            },
+                            {
+                                id: 'qr_m2_l2',
+                                title: '১৭টি মাখরাজ (সম্পূর্ণ নির্ভুল চার্ট)',
+                                duration: '৮ মিনিট',
+                                keyTakeaway: 'প্রতিটি হরফ তার নির্ধারিত মাখরাজ থেকে উচ্চারণ না করলে অর্থ বিকৃত হয়ে নামাজ নষ্ট হওয়ার আশঙ্কা থাকে।',
+                                arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+                                sections: [
+                                    { heading: 'মাখরাজ ১–৬ (হাল্ক্ব ও জিহ্বার গোড়া-মধ্য)', body: '১) হলকের শুরু (বুক): ء ه • ২) হলকের মধ্য: ع ح • ৩) হলকের শেষ (মুখের দিক): غ خ • ৪) জিহ্বার গোড়া ও নরম তালু: ق • ৫) জিহ্বার গোড়া ও শক্ত তালু: ك • ৬) জিহ্বার মধ্য ও উপরের তালু: ج ش ي।' },
+                                    { heading: 'মাখরাজ ৭–১৩ (জিহ্বার কিনারা ও আগা)', body: '৭) জিহ্বার কিনারা ও উপরের মাড়ির দাঁত: ض • ৮) জিহ্বার আগার কিনারা ও সামনের মাড়ি: ل • ৯) জিহ্বার আগা ও সামনের মাড়ি: ن • ১০) জিহ্বার আগার পিঠ ও মাড়ি: ر • ১১) জিহ্বার আগা ও ছানাইয়া উলিয়ার গোড়া: ط د ت • ১২) জিহ্বার আগা ও নিচের দাঁতের পেট: ص ز س • ১৩) জিহ্বার আগা ও ছানাইয়া উলিয়ার আগা: ظ ذ ث।' },
+                                    { heading: 'মাখরাজ ১৪–১৭ (ঠোঁট, জাউফ ও নাক)', body: '১৪) নিচের ঠোঁটের পেট ও উপরের দুই দাঁতের আগা: ف • ১৫) দুই ঠোঁট: ب (ভেজা), م (শুকনো), و (গোল) • ১৬) মুখের খালি জায়গা (জাউফ): ৩টি মাদ্দের হরফ (ا و ي) • ১৭) নাকের বাঁশি (খাইশূম): গুন্নাহ।' }
+                                ],
+                                table: {
+                                    headers: ['অঙ্গ', 'মাখরাজ নং', 'উচ্চারিত হরফ'],
+                                    rows: [
+                                        ['হাল্ক্ব (কণ্ঠনালী)', '১, ২, ৩', 'ء ه / ع ح / غ خ'],
+                                        ['জিহ্বার গোড়া ও মধ্য', '৪, ৫, ৬', 'ق / ك / ج ش ي'],
+                                        ['জিহ্বার কিনারা ও আগা', '৭–১৩', 'ض / ل / ن / ر / ط د ت / ص ز س / ظ ذ ث'],
+                                        ['ঠোঁট, জাউফ ও খাইশূম', '১৪–১৭', 'ف / ب م و / মাদ্দ / গুন্নাহ']
+                                    ]
+                                },
+                                ref: 'সহিহ বুখারি: ৫০২৭ ও সহজ তাজ্‌ওয়ীদ'
+                            },
+                            {
+                                id: 'qr_m2_l3',
+                                title: 'তাফখীম (মোটা হরফ ৭টি) ও লাহান সতর্কতা',
+                                duration: '৫ মিনিট',
+                                keyTakeaway: '৭টি হরফ (خُصَّ ضَغْطٍ قِظْ) সর্বদা মোটা স্বরে পড়তে হয়; আর লাহানে জালী (বড় ভুল) থেকে বাঁচা ফরজ।',
+                                arabic: 'خ ص ض غ ط ق ظ',
+                                sections: [
+                                    { heading: '১. ৭টি তাফখীম (মোটা) হরফ', body: 'خ ص ض غ ط ق ظ — এই ৭টি হরফ যবর, যের বা পেশ যে অবস্থায়ই থাকুক, মুখ ভরে ভারী ও মোটা স্বরে উচ্চারণ করতে হয়।' },
+                                    { heading: '২. লাহানে জালী ও লাহানে খাতী', body: 'এক হরফের বদলে অন্য হরফ পড়া বা হরকত বদলে অর্থ পরিবর্তন করাকে লাহানে জালী বলে—এতে নামাজ ফাসেদ হতে পারে। আর মাদ্দ বা গুন্নাহর সূক্ষ্ম ত্রুটি হলো লাহানে খাতী।' }
+                                ],
+                                ref: 'সহজ তাজ্‌ওয়ীদ — মুজিবুর রহমান আযাদ'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'qr_m3',
+                        num: 'মডিউল ৩',
+                        title: 'নূন সাকিন, মীম সাকিন, ক্বলক্বলাহ ও গুন্নাহ',
+                        lessons: [
+                            {
+                                id: 'qr_m3_l1',
+                                title: 'নূন সাকিন ও তানভীনের ৪টি নিয়ম',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'নূন সাকিন (نْ) বা তানভীনের পরের হরফ অনুযায়ী ৪টি নিয়ম প্রযোজ্য: ইযহার, ইদগাম, ইক্বলাব ও ইখফা।',
+                                arabic: 'مَنْ آمَنَ ۝ مِنْ رَّبِّهِمْ ۝ مَنْ يَّقُولُ ۝ مِنْ بَعْدِ ۝ مِنْ شَرِّ',
+                                sections: [
+                                    { heading: '১. ইযহার (৬ হরফ) ও ইক্বলাব (১ হরফ)', body: 'হলকের ৬ হরফ (ء ه ع ح غ خ) আসলে গুন্নাহ ছাড়া স্পষ্ট পড়তে হয় (ইযহার)। আর ب আসলে নূন সাকিনকে م-এ বদলে ১ আলিফ গুন্নাহসহ পড়তে হয় (ইক্বলাব)।' },
+                                    { heading: '২. ইদগাম (৬ হরফ) ও ইখফা (১৫ হরফ)', body: 'ي ر م ل و ن (ইয়ারমালূন)-এর ৬ হরফ আসলে মিলিয়ে পড়তে হয়: ي م و ن-এ গুন্নাহসহ (বা-গুন্নাহ), আর ل র-এ গুন্নাহ ছাড়া (বে-গুন্নাহ)। বাকি ১৫ হরফে নাকের ভেতর ১ আলিফ গুন্নাহসহ গোপন করে পড়তে হয় (ইখফা)।' }
+                                ],
+                                ref: 'পবিত্র কুরআন শিক্ষা পদ্ধতি (২য় খণ্ড)'
+                            },
+                            {
+                                id: 'qr_m3_l2',
+                                title: 'মীম সাকিন, ওয়াজিব গুন্নাহ ও ক্বলক্বলাহ',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'নূন ও মীমে তাশদীদ হলে ওয়াজিব গুন্নাহ করতে হয়, আর ق ط ب ج د সাকিন হলে প্রতিধ্বনিসহ ক্বলক্বলাহ করতে হয়।',
+                                arabic: 'إِنَّ اللَّهَ ۝ ثُمَّ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ',
+                                sections: [
+                                    { heading: '১. মীম সাকিনের ৩ নিয়ম ও ওয়াজিব গুন্নাহ', body: 'মীম সাকিনের পর ب আসলে ইখফা, م আসলে ইদগাম (১ আলিফ গুন্নাহসহ) এবং বাকি সব হরফে স্পষ্ট (ইযহার)। এছাড়া নূন বা মীমে তাশদীদ (نّ / مّ) থাকলে ১ আলিফ ওয়াজিব গুন্নাহ করা আবশ্যক।' },
+                                    { heading: '২. ক্বলক্বলাহ, রা পুর-বারীক ও আল্লাহ শব্দের লাম', body: 'ق ط ب ج د — এই ৫ হরফে সাকিন বা ওয়াকফ হলে ধাক্কা বা প্রতিধ্বনিসহ পড়তে হয় (ক্বলক্বলাহ)। ر-এ যবর/পেশ থাকলে পুর (মোটা) ও যের থাকলে বারীক (পাতলা) হয়। অনুরূপ আল্লাহ শব্দের লামের আগে যবর/পেশ থাকলে মোটা ও যের থাকলে পাতলা উচ্চারিত হয়।' }
+                                ],
+                                ref: 'পবিত্র কুরআন শিক্ষা পদ্ধতি ও সহজ তাজ্‌ওয়ীদ'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'qr_m4',
+                        num: 'মডিউল ৪',
+                        title: 'মাদ্দ, ওয়াকফ ও তিলাওয়াতের বিশেষ নিয়ম',
+                        lessons: [
+                            {
+                                id: 'qr_m4_l1',
+                                title: 'মাদ্দ (আসলী ও ফারঈ) এবং টানের পরিমাণ',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'মাদ্দ অর্থ দীর্ঘ করা—মাদ্দে আসলী ১ আলিফ, মাদ্দে মুনফাসিল ৩ আলিফ এবং মাদ্দে মুত্তাসিল ও লাযিম ৪ আলিফ টেনে পড়তে হয়।',
+                                arabic: 'قَالُوا ۝ جَاءَ ۝ بِمَا أُنزِلَ ۝ وَلَا الضَّالِّينَ',
+                                sections: [
+                                    { heading: '১. মাদ্দে আসলী (১ আলিফ)', body: 'যবরের বামে খালি আলিফ, যেরের বামে ইয়া সাকিন ও পেশের বামে ওয়াও সাকিন—হামযা বা সাকিন না থাকলে ১ আলিফ টান হয়।' },
+                                    { heading: '২. মাদ্দে ফারঈ (৩–৪ আলিফ)', body: 'মাদ্দের হরফের পর একই শব্দে হামযা থাকলে মাদ্দে মুত্তাসিল (৪ আলিফ), ভিন্ন শব্দে থাকলে মাদ্দে মুনফাসিল (৩ আলিফ), আর তাশদীদ/মূল সাকিন থাকলে মাদ্দে লাযিম (৪ আলিফ, যেমন الضَّالِّينَ)।' }
+                                ],
+                                ref: 'সহজ তাজ্‌ওয়ীদ — মুজিবুর রহমান আযাদ'
+                            },
+                            {
+                                id: 'qr_m4_l2',
+                                title: 'আলিফ-লাম, সাকতা, ওয়াকফ চিহ্ন ও তিলাওয়াত পদ্ধতি',
+                                duration: '৬ মিনিট',
+                                keyTakeaway: 'কুরআনের ৪ স্থানে দম না ছেড়ে সাকতা করতে হয়, এবং ওয়াকফের বিরাম চিহ্ন মেনে তিলাওয়াত করা সুন্নাহ।',
+                                arabic: 'مَرْقَدِنَا ۜ هَٰذَا ۝ كَلَّا ۖ بَلْ ۜ رَانَ',
+                                sections: [
+                                    { heading: '১. আলিফ-লাম (ক্বামারী ও শামসী) ও সাকতা', body: 'ال-এর পর ক্বামারী হরফ থাকলে লাম উচ্চারিত হয় (যেমন الْحَمْدُ), আর শামসী হরফ থাকলে লাম বাদ পড়ে পরের হরফে তাশদীদ হয় (যেমন الرَّحْمَٰن)। কুরআনে সাকতা ৪টি স্থানে: সূরা কাহাফ:১, ইয়াসীন:৫২, ক্বিয়ামাহ:২৭ এবং মুতাফফিফীন:১৪।' },
+                                    { heading: '২. ওয়াকফ চিহ্ন ও তিলাওয়াতের ৩ পদ্ধতি', body: 'مـ (ওয়াকফে লাযিম—থামা জরুরি), ط (মুতলাক), ج (জায়িয), لا (থামা নিষেধ—তবে আয়াত শেষে থামা যাবে), ∴ (মুআনাক্বা—যেকোনো এক স্থানে থামতে হবে)। তিলাওয়াতের ৩ পদ্ধতি: তারতীল (ধীরে-সুস্থে), তাদবীর (মধ্যম গতি) ও হাদার (দ্রুত কিন্তু তাজবীদ ঠিক রেখে)।' }
+                                ],
+                                ref: 'পবিত্র কুরআন শিক্ষা পদ্ধতি ও সহজ তাজ্‌ওয়ীদ'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'qr_m5',
+                        num: 'মডিউল ৫',
+                        title: 'সূরা ও নামাজের কিরাত মশক (অডিওসহ)',
+                        lessons: [
+                            {
+                                id: 'qr_m5_l1',
+                                title: 'সূরা আল-ফাতিহা — তাজবীদ ও অর্থসহ মশক',
+                                duration: '৫ মিনিট',
+                                surahNum: 1,
+                                keyTakeaway: 'প্রতি রাকাতে সূরা ফাতিহা পড়া ফরজ/ওয়াজিব; "শুনুন" বোতামে ক্বারী আল-আফাসীর তিলাওয়াতসহ অনুশীলন করুন।',
+                                arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+                                sections: [
+                                    { heading: 'তিলাওয়াত নির্দেশনা', body: 'আয়াত ৭-এ وَلَا الضَّالِّينَ পড়ার সময় ض মোটা করে এবং ৪ আলিফ মাদ্দে লাযিম টেনে শেষে ن-এ ওয়াকফ করবেন।' }
+                                ],
+                                ref: 'সূরা আল-ফাতিহা (আয়াত ১–৭)'
+                            },
+                            {
+                                id: 'qr_m5_l2',
+                                title: 'সূরা আল-ইখলাস ও আল-আসর — মশক',
+                                duration: '৪ মিনিট',
+                                surahNum: 112,
+                                keyTakeaway: 'সূরা ইখলাস কুরআনের এক-তৃতীয়াংশের সমতুল্য এবং এতে ক্বলক্বলাহ ও তাওহীদের মূল বাণী রয়েছে।',
+                                arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+                                sections: [
+                                    { heading: 'তাজবীদ নির্দেশনা', body: 'প্রতিটি আয়াতের শেষে د হরফে ওয়াকফ করলে ক্বলক্বলাহ (ধাক্কা) করতে হবে এবং يَكُن لَّهُ-তে নূন সাকিনের পর ل আসায় গুন্নাহ ছাড়া ইদগাম হবে।' }
+                                ],
+                                ref: 'সূরা আল-ইখলাস (আয়াত ১–৪)'
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function renderIslamicLearning() {
+            const doneMap = getLearningDoneMap();
+            const course = getActiveCourse();
+            const mods = course.modules || [];
+            const allLessons = mods.flatMap((m, mi) => m.lessons.map(l => ({ ...l, mIdx: mi, modNum: m.num, modTitle: m.title })));
+            const totalCount = allLessons.length;
+            const doneCount = allLessons.filter(l => !!doneMap[l.id]).length;
+            const pct = Math.round((doneCount / Math.max(1, totalCount)) * 100);
+
+            const foundIdx = allLessons.findIndex(l => l.id === state.learningCourseLessonId);
+            const activeIdx = Math.max(0, Math.min(allLessons.length - 1, foundIdx === -1 ? 0 : foundIdx));
+            const currentLesson = allLessons[activeIdx] || allLessons[0];
+            const prevLesson = activeIdx > 0 ? allLessons[activeIdx - 1] : null;
+            const nextLesson = activeIdx < allLessons.length - 1 ? allLessons[activeIdx + 1] : null;
+            const activeMod = mods[currentLesson.mIdx] || mods[0];
+            const activeLetter = ARABIC_ALPHABET_29[state.learningLetterIdx || 0] || ARABIC_ALPHABET_29[0];
+
+            const isDone = !!doneMap[currentLesson.id];
+            const speakText = currentLesson.speakText || (currentLesson.title + '। ' + currentLesson.keyTakeaway + ' ' + currentLesson.sections.map(s => s.heading + '। ' + s.body).join(' '));
+
+            const islamLessons = ISLAMIC_COURSES.islam.modules.flatMap(m => m.lessons);
+            const quranLessons = ISLAMIC_COURSES.quran.modules.flatMap(m => m.lessons);
+            const islamDone = islamLessons.filter(l => !!doneMap[l.id]).length;
+            const quranDone = quranLessons.filter(l => !!doneMap[l.id]).length;
+
+            return `
+                ${renderNavbar()}
+                <main class="max-w-3xl mx-auto px-4 py-6 flex-grow w-full space-y-4">
+                    <div class="clean-card p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <h1 class="text-lg font-bold text-neutral-900">ইসলাম ও কুরআন শিক্ষা</h1>
+                                <p class="text-xs text-neutral-500">${esc(course.title)} · অগ্রগতি: ${bnNum(doneCount)} / ${bnNum(totalCount)} পাঠ (${bnNum(pct)}%)</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="playLearningSpeech(${JSON.stringify(currentLesson.arabic || '')}, ${JSON.stringify(speakText)}, ${currentLesson.surahNum ? Number(currentLesson.surahNum) : 'null'})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-volume-high"></i> <span>শুনুন</span>
+                                </button>
+                                <button type="button" onclick="stopLearningAudio()" class="px-2.5 py-1.5 rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-100 text-xs font-bold">
+                                    <i class="fa-solid fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ২টি আলাদা কোর্স বাছাই -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" onclick="selectCourseTrack('islam')" class="p-3 rounded-xl border text-left transition ${course.id === 'islam' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-neutral-50 text-neutral-800 border-neutral-200 hover:bg-emerald-50'}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold"><i class="fa-solid fa-star-and-crescent mr-1.5"></i>কোর্স ১: ইসলামী জ্ঞান</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${course.id === 'islam' ? 'bg-white/20 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}">${bnNum(islamDone)}/${bnNum(islamLessons.length)}</span>
+                                </div>
+                                <p class="text-[11px] mt-0.5 ${course.id === 'islam' ? 'text-emerald-50' : 'text-neutral-500'}">আকীদা, সীরাত, কুরআন-হাদিস ও ফিক্বাহ</p>
+                            </button>
+                            <button type="button" onclick="selectCourseTrack('quran')" class="p-3 rounded-xl border text-left transition ${course.id === 'quran' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-neutral-50 text-neutral-800 border-neutral-200 hover:bg-emerald-50'}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold"><i class="fa-solid fa-book-quran mr-1.5"></i>কোর্স ২: কুরআন শিক্ষা ও তাজবীদ</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${course.id === 'quran' ? 'bg-white/20 text-white' : 'bg-white text-emerald-800 border border-emerald-200'}">${bnNum(quranDone)}/${bnNum(quranLessons.length)}</span>
+                                </div>
+                                <p class="text-[11px] mt-0.5 ${course.id === 'quran' ? 'text-emerald-50' : 'text-neutral-500'}">হরফ, ১৭ মাখরাজ, তাজবীদ ও সূরা মশক</p>
+                            </button>
+                        </div>
+
+                        <div class="w-full h-1.5 rounded-full bg-neutral-100 overflow-hidden">
+                            <div class="h-full rounded-full bg-emerald-600 transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+
+                        <!-- মডিউল বাছাই -->
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+                            ${mods.map((m, mi) => {
+                                const isAct = currentLesson.mIdx === mi;
+                                return `
+                                    <button type="button" onclick="selectCourseModule(${mi})" class="px-3 py-1.5 rounded-xl text-xs font-bold flex-shrink-0 border transition ${isAct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:bg-emerald-50'}">
+                                        ${esc(m.num)}: ${esc(m.title)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- এই মডিউলের পাঠসমূহ -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            ${activeMod.lessons.map((l, li) => {
+                                const isActL = l.id === currentLesson.id;
+                                const lDone = !!doneMap[l.id];
+                                return `
+                                    <button type="button" onclick="selectCourseLesson('${esc(l.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex-shrink-0 border flex items-center gap-1.5 transition ${isActL ? 'bg-emerald-50 text-emerald-900 border-emerald-400 font-bold' : 'bg-white text-neutral-600 border-neutral-200 hover:bg-neutral-50'}">
+                                        <i class="fa-solid ${lDone ? 'fa-circle-check text-emerald-600' : 'fa-book-open text-neutral-400'} text-[11px]"></i>
+                                        <span>পাঠ ${bnNum(li + 1)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${activeMod.hasAlphabetLab ? `
+                        <div class="clean-card p-4 space-y-3">
+                            <p class="text-xs font-bold text-emerald-800">২৯টি আরবি হরফ (ক্লিক করে উচ্চারণ ও মাখরাজ শুনুন)</p>
+                            <div class="grid grid-cols-7 sm:grid-cols-10 gap-1.5" dir="rtl">
+                                ${ARABIC_ALPHABET_29.map((item, idx) => `
+                                    <button type="button" onclick="selectArabicLetter(${idx})" class="py-2 rounded-xl border text-base sm:text-lg font-bold transition ${(state.learningLetterIdx || 0) === idx ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-neutral-50 hover:bg-emerald-50 text-neutral-900 border-neutral-200'}">${esc(item.ar)}</button>
+                                `).join('')}
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2.5 flex-wrap">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xl font-bold flex items-center justify-center">${esc(activeLetter.ar)}</span>
+                                    <div>
+                                        <p class="text-xs font-bold text-neutral-900">${esc(activeLetter.name)} <span class="text-emerald-700">(${esc(activeLetter.group)})</span></p>
+                                        <p class="text-xs text-neutral-700">${esc(activeLetter.makhraj)}</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="selectArabicLetter(${state.learningLetterIdx || 0})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">শুনুন</button>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <article class="clean-card p-4 sm:p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-bold text-emerald-700">${esc(currentLesson.modNum)} · পাঠ ${bnNum(activeIdx + 1)} / ${bnNum(totalCount)} · ${esc(currentLesson.duration)}</span>
+                            <h2 class="text-base sm:text-lg font-bold text-neutral-900">${esc(currentLesson.title)}</h2>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm font-semibold text-emerald-950 leading-relaxed">
+                            ${esc(currentLesson.keyTakeaway)}
+                        </div>
+
+                        ${currentLesson.arabic ? `
+                            <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-center space-y-1.5">
+                                <p class="text-lg sm:text-xl font-bold text-neutral-900 leading-loose" dir="rtl">${esc(currentLesson.arabic)}</p>
+                                <p class="text-[11px] text-neutral-500">${esc(currentLesson.ref)}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-2.5">
+                            ${currentLesson.sections.map(sec => `
+                                <div class="p-3.5 rounded-xl bg-neutral-50/70 border border-neutral-200/80 space-y-1">
+                                    <h3 class="text-xs sm:text-sm font-bold text-neutral-900">${esc(sec.heading)}</h3>
+                                    <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed">${esc(sec.body)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        ${currentLesson.table ? `
+                            <div class="overflow-x-auto rounded-xl border border-neutral-200">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-emerald-50 text-emerald-950 border-b border-neutral-200">
+                                            ${currentLesson.table.headers.map(h => `<th class="px-3 py-2 font-bold whitespace-nowrap">${esc(h)}</th>`).join('')}
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-neutral-100">
+                                        ${currentLesson.table.rows.map(row => `
+                                            <tr class="bg-white">
+                                                ${row.map((cell, ci) => `<td class="px-3 py-2 ${ci === 0 ? 'font-bold text-neutral-900' : 'text-neutral-700'}">${esc(cell)}</td>`).join('')}
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-100">
+                            <button type="button" ${!prevLesson ? 'disabled' : ''} onclick="${prevLesson ? `selectCourseLesson('${esc(prevLesson.id)}')` : ''}" class="px-3 py-1.5 rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-50 text-xs font-bold disabled:opacity-40">
+                                <i class="fa-solid fa-arrow-left mr-1"></i>আগের পাঠ
+                            </button>
+                            <button type="button" onclick="toggleLessonDone('${esc(currentLesson.id)}', '${nextLesson ? esc(nextLesson.id) : ''}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${isDone ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                                ${isDone ? 'সম্পন্ন হয়েছে' : (nextLesson ? 'সম্পন্ন ও পরের পাঠ →' : 'কোর্স সম্পন্ন')}
+                            </button>
+                        </div>
+                    </article>
                 </main>
             `;
         }
@@ -6975,6 +7957,7 @@
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <button type="button" onclick="copyPreviousTvSchedule('${esc(selectedDate)}')" class="text-[11px] font-bold text-emerald-800 hover:underline">আগের দিনের কপি</button>
+                                            <button type="button" onclick="autoCatchBoithokTvFromSchedule(true, '${esc(selectedDate)}')" class="text-[11px] font-bold text-rose-700 hover:underline ml-2"><i class="fa-brands fa-youtube mr-0.5"></i>অটো ভিডিও আনুন</button>
                                         ${dateVideos.length > 0 ? `<button type="button" onclick="clearTvDaySchedule('${esc(selectedDate)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-bold">সব মুছুন</button>` : ''}
                                     </div>
                                 </div>
@@ -9140,6 +10123,9 @@
             if (kind !== 'flashcard') {
                 stopFlashcardVoice();
             }
+            if (kind !== 'learning') {
+                stopLearningAudio();
+            }
             if (kind !== 'tv') {
                 tvMini = false;
                 tvMinimized = false;
@@ -9546,6 +10532,7 @@
                     case 'feed': contentHTML = renderBlog(); break;
                     case 'chat': contentHTML = renderChat(); break;
                     case 'television': contentHTML = renderTelevision(); break;
+                    case 'islamic_learning': contentHTML = renderIslamicLearning(); break;
                     case 'notifications': contentHTML = renderNotifications(); break;
                     case 'profile': contentHTML = renderProfile(state.viewingProfilePhone); break;
                     case 'all_members': contentHTML = renderAllMembers(); break;
