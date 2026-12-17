@@ -26,7 +26,7 @@
         body {
             font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
             line-height: 1.65;
-            background-color: #fafafa;
+            background-color: #ffffff;
             color: #171717;
             overflow-x: hidden;
         }
@@ -75,8 +75,13 @@
             animation: fcReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
     </style>
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
 </head>
-<body class="bg-neutral-50 text-neutral-900 antialiased min-h-screen">
+<body class="bg-white text-neutral-900 antialiased min-h-screen">
 
     <div id="app" class="min-h-screen flex flex-col"></div>
     <div id="tvDock" style="position:absolute;display:none;z-index:30;top:0;left:0" class="rounded-2xl overflow-hidden bg-black"></div>
@@ -3733,7 +3738,7 @@
                     <div class="clean-card p-4">
                         <div class="flex items-start gap-3 overflow-x-auto no-scrollbar py-1">
                             ${kholaItems.map(item => `
-                                <button type="button" onclick="openKholaJanalaTab('${item.tab}')" class="flex flex-col items-center gap-1 flex-shrink-0 w-[62px] group focus:outline-none">
+                                <button type="button" onclick="openKholaJanalaTab('${item.tab}')" class="flex flex-col items-center gap-1 flex-shrink-0 min-w-[74px] max-w-[116px] group focus:outline-none">
                                     <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 overflow-hidden flex items-center justify-center shadow-xs group-hover:ring-2 group-hover:ring-emerald-400 group-focus:ring-2 group-focus:ring-emerald-500 ${state.currentView === 'television' && state.windowTab === item.tab ? 'ring-2 ring-emerald-500' : ''} group-hover:scale-105 transition">
                                         <i class="fa-solid ${item.icon} text-sm"></i>
                                     </div>
@@ -5075,7 +5080,7 @@
             { title: 'পুষ্টিকর খাবার বনাম জাঙ্ক ফুড', msg: 'অতিরিক্ত ভাজাপোড়া ও জাঙ্ক ফুড এড়িয়ে চলুন; তাজা শাকসবজি, ফলমূল ও পুষ্টিকর খাবার গ্রহণ করুন।', icon: 'fa-apple-whole' },
             { title: 'দাঁত ও ব্যক্তিগত পরিচ্ছন্নতা: প্রতিদিন দুইবার দাঁত ব্রাশ করা, নিয়মিত গোসল করা এবং নখ ছোট রাখা', msg: 'সুস্থ থাকতে প্রতিদিন সকালে ও রাতে ঘুমানোর আগে দাঁত ব্রাশ করুন, নিয়মিত গোসল করুন এবং নখ ছোট ও পরিষ্কার রাখুন।', icon: 'fa-tooth' },
             { title: 'পানি ও বিদ্যুৎ সাশ্রয়', msg: 'কাজ শেষে পানির কল ও বৈদ্যুতিক সুইচ বন্ধ রাখুন; অপচয় রোধ করে দেশের সম্পদ বাঁচান।', icon: 'fa-faucet-drip' },
-            { title: 'সততা ও শ্রদ্ধাবোধ', msg: 'সর্বদা সত্য কথা বলুন, বড়দের শ্রদ্ধা ও ছোটদের স্নেহ করুন; সততাই প্রকৃত সম্মানের ভিত্তি।', icon: 'fa-handshake' },
+            { title: 'সততা ও শ্রদ্ধাবোধ', msg: 'সর্বদা সত্য কথা বলুন, বড়দের শ্রদ্ধা ও ছোটদের স্নেহ করুন; সততাই প্রকৃত সম্মানের ভিত্তি।', icon: 'fa-users' },
             { title: 'গুড টাচ ও ব্যাড টাচ', msg: 'ভালো স্পর্শ ও অনিরাপদ স্পর্শ সম্পর্কে সচেতন থাকুন; কেউ অস্বস্তিকরভাবে স্পর্শ করলে সাথে সাথে বাবা-মা বা শিক্ষককে জানান।', icon: 'fa-shield-heart' }
         ];
 
@@ -6739,19 +6744,19 @@
                         ${tab === 'tv' ? `
                             <div class="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
                                 ${state.mainTvHidden ? '' : `
-                                <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1 flex-shrink-0 w-[62px] group focus:outline-none">
+                                <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1 flex-shrink-0 min-w-[74px] max-w-[116px] group focus:outline-none">
                                     <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${!selCh ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-sm">
                                         বৈ
                                     </div>
-                                    <span class="text-[10px] font-bold text-emerald-950 truncate w-full text-center">বৈঠকখানা</span>
+                                    <span class="text-[10px] font-bold text-emerald-950 w-full text-center whitespace-normal break-words leading-snug">বৈঠকখানা</span>
                                 </button>
                                 `}
                                 ${extraChannels.map(ch => `
-                                    <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1 flex-shrink-0 w-[62px] group focus:outline-none">
+                                    <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1 flex-shrink-0 min-w-[74px] max-w-[116px] group focus:outline-none">
                                         <div class="w-11 h-11 rounded-full ${selCh && selCh.id === ch.id ? 'ring-2 ring-emerald-500' : ''} bg-white overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
                                             <img src="${safeUrl(ch.logoUrl || getAutoAvatar())}" alt="${esc(ch.name)}" class="w-full h-full object-cover">
                                         </div>
-                                        <span class="text-[10px] font-bold text-neutral-900 truncate w-full text-center">${esc(ch.name)}</span>
+                                        <span class="text-[10px] font-bold text-neutral-900 w-full text-center whitespace-normal break-words leading-snug">${esc(ch.name)}</span>
                                     </button>
                                 `).join('')}
                             </div>
@@ -6760,23 +6765,23 @@
                         ${tab === 'flashcard' ? `
                             <div class="flex items-start gap-3 overflow-x-auto no-scrollbar py-1">
                                 ${[
-                                    { id: 'iman_amol', label: 'ইমান ও আমল', sub: '১১টি কার্ড', icon: 'fa-star-and-crescent' },
-                                    { id: 'muamalat', label: 'মুআমালাত ও মুআশারাত', sub: '১১টি কার্ড', icon: 'fa-handshake' },
-                                    { id: 'namaj', label: 'অর্থসহ নামাজ', sub: '১৫টি কার্ড (ফিক্সড)', icon: 'fa-mosque' },
-                                    { id: 'namaj_por_doa', label: 'নামাজের পরের দোয়া', sub: '১৫টি দোয়া', icon: 'fa-hand-holding-heart' },
-                                    { id: 'doinondin_doa', label: 'দৈনন্দিন দোয়া', sub: '১২টি কার্ড', icon: 'fa-hands-praying' },
+                                    { id: 'iman_amol', label: 'ইমান ও আমল', sub: '১১টি কার্ড', icon: 'fa-heart' },
+                                    { id: 'muamalat', label: 'মুআমালাত ও মুআশারাত', sub: '১১টি কার্ড', icon: 'fa-users' },
+                                    { id: 'namaj', label: 'অর্থসহ নামাজ', sub: '১৫টি কার্ড (ফিক্সড)', icon: 'fa-book' },
+                                    { id: 'namaj_por_doa', label: 'নামাজের পরের দোয়া', sub: '১৫টি দোয়া', icon: 'fa-sun' },
+                                    { id: 'doinondin_doa', label: 'দৈনন্দিন দোয়া', sub: '১২টি কার্ড', icon: 'fa-leaf' },
                                     ...(state.customFlashcards || []).map(cf => ({
                                         id: 'custom_' + cf.id,
                                         label: cf.title || 'নতুন রাউন্ড',
                                         sub: bnNum((cf.cards || []).length) + 'টি কার্ড',
-                                        icon: cf.category === 'general' ? 'fa-globe' : 'fa-book-open'
+                                        icon: cf.category === 'general' ? 'fa-circle-dot' : 'fa-bookmark'
                                     }))
                                 ].map(fc => `
-                                    <button type="button" onclick="setFlashcardMode('${fc.id}')" class="flex flex-col items-center gap-1 flex-shrink-0 w-[62px] group focus:outline-none">
+                                    <button type="button" onclick="setFlashcardMode('${fc.id}')" class="flex flex-col items-center gap-1 flex-shrink-0 min-w-[74px] max-w-[116px] group focus:outline-none">
                                         <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${fcMode === fc.id ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
                                             <i class="fa-solid ${fc.icon} text-sm"></i>
                                         </div>
-                                        <span class="text-[10px] font-bold text-neutral-900 text-center leading-tight w-full">${fc.label}</span>
+                                        <span class="text-[10px] font-bold text-neutral-900 text-center leading-snug whitespace-normal break-words w-full">${fc.label}</span>
                                     </button>
                                 `).join('')}
                             </div>
@@ -6791,12 +6796,12 @@
                                         const isSelected = state.activeBookViewer && state.activeBookViewer.id === b.id;
                                         const thumb = getBookFirstPageThumb(b);
                                         return `
-                                            <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 w-[62px] group focus:outline-none">
+                                            <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 min-w-[74px] max-w-[116px] group focus:outline-none">
                                                 <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${isSelected ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center relative">
                                                     <i class="fa-solid fa-file-pdf text-sm"></i>
                                                     <img data-book-thumb="${esc(b.id)}" src="${thumb ? safeUrl(thumb) : ''}" alt="${esc(b.title)}" onerror="this.classList.add('hidden')" class="${thumb ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover">
                                                 </div>
-                                                <span class="text-[10px] font-bold text-neutral-900 truncate w-full text-center">${esc(b.title)}</span>
+                                                <span class="text-[10px] font-bold text-neutral-900 w-full text-center whitespace-normal break-words leading-snug">${esc(b.title)}</span>
                                             </button>
                                         `;
                                     }).join('')}
@@ -6814,7 +6819,7 @@
                                             try { sHost = new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) {}
                                             const su = safeUrl(s.url);
                                             return `
-                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="flex flex-col items-center gap-1 w-[62px] group focus:outline-none">
+                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(s.name)}')" class="flex flex-col items-center gap-1 min-w-[74px] max-w-[116px] group focus:outline-none">
                                                     <div class="w-11 h-11 rounded-full bg-emerald-50 overflow-hidden shadow-xs group-hover:scale-105 group-focus:ring-2 group-focus:ring-emerald-500 transition flex items-center justify-center p-1">
                                                         <img src="${safeUrl(logo)}" data-social-fav="1" data-host="${esc(sHost)}" onerror="handleFaviconError(this)" alt="${esc(s.name)}" class="w-full h-full object-cover rounded-full">
                                                     </div>
@@ -6827,7 +6832,7 @@
                                             const su = safeUrl(b.url);
                                             const logo = b.photoUrl || getSiteFaviconUrl(b.url);
                                             return `
-                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(b.name)}')" class="flex flex-col items-center gap-1 w-[62px] group focus:outline-none">
+                                                <button type="button" onclick="openLinkViewer('${su}', '${esc(b.name)}')" class="flex flex-col items-center gap-1 min-w-[74px] max-w-[116px] group focus:outline-none">
                                                     <div class="w-11 h-11 rounded-full bg-emerald-50 overflow-hidden shadow-xs group-hover:scale-105 group-focus:ring-2 group-focus:ring-emerald-500 transition flex items-center justify-center p-1">
                                                         <img src="${safeUrl(logo)}" alt="${esc(b.name)}" class="w-full h-full object-cover rounded-full">
                                                     </div>
@@ -6940,26 +6945,54 @@
                     ${tab === 'books' && state.activeBookViewer ? (() => {
                         const bv = state.activeBookViewer;
                         const dlHref = bv.downloadUrl || bv.rawUrl || '';
+                        const isPdf = bv.kind === 'pdf' || /\.pdf(\?|#|$)/i.test(String(bv.rawUrl || ''));
+                        const curPage = Math.max(1, parseInt(bv.page, 10) || 1);
+                        const totalPages = Math.max(0, parseInt(bv.totalPages, 10) || 0);
                         return `
                         <div class="clean-card p-3 sm:p-4 bg-white">
                             <div class="border border-neutral-200 rounded-2xl overflow-hidden bg-white shadow-sm">
-                                <div class="px-4 py-2.5 bg-white text-neutral-900 border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
+                                <div class="px-3.5 py-2.5 bg-white text-neutral-900 border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap">
                                     <div class="flex items-center gap-2 min-w-0">
-                                        <i class="fa-solid fa-book-open text-emerald-600 text-xs flex-shrink-0"></i>
-                                        <span class="text-xs font-bold truncate">${esc(bv.title)}</span>
+                                        <i class="fa-solid fa-file-pdf text-emerald-600 text-sm flex-shrink-0"></i>
+                                        <span class="text-xs font-bold whitespace-normal break-words leading-snug">${esc(bv.title)}</span>
+                                        ${bv.cachedOffline ? '<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full flex-shrink-0">অফলাইন সেভ</span>' : ''}
                                     </div>
-                                    <div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
+                                    <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap">
                                         ${dlHref ? `
                                             <a href="${safeUrl(dlHref)}" download="${esc(bv.fileName || 'book.pdf')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg">
                                                 <i class="fa-solid fa-download text-[10px]"></i> ডাউনলোড
                                             </a>
                                         ` : ''}
-                                        <button type="button" onclick="closeDriveBookViewer()" class="text-xs text-neutral-500 hover:text-neutral-900 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+                                        <button type="button" onclick="closeDriveBookViewer()" class="text-xs text-neutral-500 hover:text-neutral-900 px-2 py-1 rounded-lg border border-neutral-200 bg-white"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
                                 </div>
-                                <div class="relative w-full bg-white">
-                                    <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 76vh; min-height: 520px;" allow="autoplay; fullscreen"></iframe>
-                                </div>
+                                ${isPdf ? `
+                                    <div id="bkPdfToolbar" class="px-3 py-2 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between gap-2 flex-wrap text-xs">
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="window.bkPdfChangePage(-1)" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-100 font-bold text-neutral-800">‹ পূর্ববর্তী</button>
+                                            <span class="inline-flex items-center gap-1 px-2 text-[11px] font-bold text-neutral-700">
+                                                পৃষ্ঠা
+                                                <input id="bkPdfPageInput" type="number" min="1" ${totalPages ? `max="${totalPages}"` : ''} value="${curPage}" onchange="window.bkPdfGoToPage(this.value)" class="w-14 px-1.5 py-0.5 text-center border border-neutral-300 rounded bg-white text-neutral-900 font-bold" />
+                                                <span id="bkPdfTotalLabel">${totalPages ? '/ ' + totalPages : ''}</span>
+                                            </span>
+                                            <button type="button" onclick="window.bkPdfChangePage(1)" class="px-2.5 py-1 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-100 font-bold text-neutral-800">পরবর্তী ›</button>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="window.bkPdfZoom(-0.2)" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 font-bold text-neutral-800">−</button>
+                                            <span id="bkPdfZoomLabel" class="text-[11px] font-bold text-neutral-600 tabular-nums">১০০%</span>
+                                            <button type="button" onclick="window.bkPdfZoom(0.2)" class="px-2 py-1 rounded-lg bg-white border border-neutral-300 font-bold text-neutral-800">+</button>
+                                        </div>
+                                    </div>
+                                    <div id="bkPdfStatus" class="hidden px-4 py-2 text-xs font-medium text-emerald-800 bg-emerald-50 border-b border-emerald-200 text-center"></div>
+                                    <div id="bkPdfCanvasWrap" class="w-full overflow-auto bg-neutral-100 flex flex-col items-center p-2 sm:p-4" style="min-height: 520px; max-height: 78vh;">
+                                        <canvas id="bkPdfCanvas" class="bg-white shadow-sm rounded-sm max-w-full"></canvas>
+                                        <iframe id="pdfBookIframe" src="" title="${esc(bv.title)}" class="hidden w-full border-0 bg-white block" style="height: 74vh; min-height: 500px;" allow="autoplay; fullscreen"></iframe>
+                                    </div>
+                                ` : `
+                                    <div class="relative w-full bg-white">
+                                        <iframe id="pdfBookIframe" src="${safeUrl(bv.embedUrl)}" title="${esc(bv.title)}" class="w-full border-0 bg-white block" style="height: 76vh; min-height: 520px;" allow="autoplay; fullscreen"></iframe>
+                                    </div>
+                                `}
                             </div>
                         </div>
                     `; })() : ''}
@@ -10296,5 +10329,887 @@ gcloud firestore fields ttls update expireAt --collection-group=chats --enable-t
 - Firestore এ admins/<আপনার UID> নামে একটি ডকুমেন্ট হাতে বানান (এটা ছাড়া যাচাই, TV লুকানো ইত্যাদি সেভ হবে না)
 - Firebase Console এ App Check চালু করুন এবং API key নিজের ডোমেইনে সীমাবদ্ধ করুন
     </script>
+
+    <!-- Offline-First IndexedDB Cache & Auto-Sync Engine -->
+    <style>
+        #bk-offline-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #171717;
+            border: 1px solid #e5e7eb;
+            border-radius: 9999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            max-width: calc(100vw - 24px);
+            white-space: nowrap;
+        }
+        #bk-offline-bar.show {
+            display: inline-flex;
+        }
+        .bk-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+        .bk-dot.offline { background: #d97706; }
+        .bk-dot.syncing { background: #059669; animation: bkPulse 1s infinite; }
+        .bk-dot.online  { background: #10b981; }
+        .bk-sync-btn {
+            background: #f3f4f6;
+            color: #111827;
+            border: 1px solid #e5e7eb;
+            border-radius: 9999px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bk-sync-btn:hover { background: #e5e7eb; }
+        @keyframes bkPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+    </style>
+
+    <div id="bk-offline-bar" role="status" aria-live="polite">
+        <span id="bk-offline-dot" class="bk-dot offline"></span>
+        <span id="bk-offline-text">অফলাইন · ক্যাশ থেকে দেখানো হচ্ছে</span>
+        <span id="bk-pending-badge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:700;"></span>
+        <button type="button" id="bk-sync-now-btn" class="bk-sync-btn" style="display:none;" onclick="window.BoithokOffline && window.BoithokOffline.flushQueue()">সিঙ্ক</button>
+    </div>
+
+    <script>
+    (function () {
+        const DB_NAME = 'boithokkhana_offline_db';
+        const DB_VERSION = 1;
+        const STORE_CACHE = 'cache_store';
+        const STORE_QUEUE = 'sync_queue';
+
+        let idbPromise = null;
+        let syncing = false;
+        let hideBarTimer = null;
+        let androidOnline = navigator.onLine;
+
+        function isOnlineNow() {
+            return androidOnline !== false && navigator.onLine !== false;
+        }
+
+        function openDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                if (!window.indexedDB) { reject(new Error('IndexedDB not supported')); return; }
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const d = e.target.result;
+                    if (!d.objectStoreNames.contains(STORE_CACHE)) {
+                        d.createObjectStore(STORE_CACHE, { keyPath: 'key' });
+                    }
+                    if (!d.objectStoreNames.contains(STORE_QUEUE)) {
+                        d.createObjectStore(STORE_QUEUE, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function cacheSet(key, value) {
+            try {
+                const d = await openDB();
+                return await new Promise((res, rej) => {
+                    const tx = d.transaction(STORE_CACHE, 'readwrite');
+                    tx.objectStore(STORE_CACHE).put({ key, value, updatedAt: Date.now() });
+                    tx.oncomplete = () => res(true);
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (e) { return false; }
+        }
+
+        async function cacheGet(key) {
+            try {
+                const d = await openDB();
+                return await new Promise((res, rej) => {
+                    const tx = d.transaction(STORE_CACHE, 'readonly');
+                    const req = tx.objectStore(STORE_CACHE).get(key);
+                    req.onsuccess = () => res(req.result ? req.result.value : null);
+                    req.onerror = () => rej(req.error);
+                });
+            } catch (e) { return null; }
+        }
+
+        async function queueAdd(item) {
+            try {
+                const d = await openDB();
+                const rec = {
+                    id: item.id || ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                    col: item.col,
+                    docId: item.docId,
+                    op: item.op || 'set', // 'set' | 'delete'
+                    data: item.data || null,
+                    createdAt: Date.now(),
+                    retries: 0
+                };
+                await new Promise((res, rej) => {
+                    const tx = d.transaction(STORE_QUEUE, 'readwrite');
+                    tx.objectStore(STORE_QUEUE).put(rec);
+                    tx.oncomplete = () => res(true);
+                    tx.onerror = () => rej(tx.error);
+                });
+                updateStatusBar();
+                return rec;
+            } catch (e) { return null; }
+        }
+
+        async function queueAll() {
+            try {
+                const d = await openDB();
+                return await new Promise((res, rej) => {
+                    const tx = d.transaction(STORE_QUEUE, 'readonly');
+                    const req = tx.objectStore(STORE_QUEUE).getAll();
+                    req.onsuccess = () => {
+                        const list = req.result || [];
+                        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        res(list);
+                    };
+                    req.onerror = () => rej(req.error);
+                });
+            } catch (e) { return []; }
+        }
+
+        async function queueDelete(id) {
+            try {
+                const d = await openDB();
+                return await new Promise((res, rej) => {
+                    const tx = d.transaction(STORE_QUEUE, 'readwrite');
+                    tx.objectStore(STORE_QUEUE).delete(id);
+                    tx.oncomplete = () => res(true);
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (e) { return false; }
+        }
+
+        async function updateStatusBar(flashText) {
+            const bar = document.getElementById('bk-offline-bar');
+            const dot = document.getElementById('bk-offline-dot');
+            const txt = document.getElementById('bk-offline-text');
+            const badge = document.getElementById('bk-pending-badge');
+            const btn = document.getElementById('bk-sync-now-btn');
+            if (!bar || !dot || !txt || !badge || !btn) return;
+
+            if (hideBarTimer) { clearTimeout(hideBarTimer); hideBarTimer = null; }
+
+            const pending = await queueAll();
+            const count = pending.length;
+            const online = isOnlineNow();
+
+            if (count > 0) {
+                badge.style.display = 'inline-block';
+                badge.textContent = (typeof bnNum === 'function' ? bnNum(count) : count) + 'টি অপেক্ষমাণ';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (flashText) {
+                dot.className = 'bk-dot online';
+                txt.textContent = flashText;
+                btn.style.display = 'none';
+                bar.classList.add('show');
+                hideBarTimer = setTimeout(() => { bar.classList.remove('show'); }, 3200);
+                return;
+            }
+
+            if (!online) {
+                dot.className = 'bk-dot offline';
+                txt.textContent = 'অফলাইন · ক্যাশ থেকে দেখানো হচ্ছে';
+                btn.style.display = 'none';
+                bar.classList.add('show');
+            } else if (syncing) {
+                dot.className = 'bk-dot syncing';
+                txt.textContent = 'অফলাইন ডাটা সার্ভারে পাঠানো হচ্ছে...';
+                btn.style.display = 'none';
+                bar.classList.add('show');
+            } else if (count > 0) {
+                dot.className = 'bk-dot offline';
+                txt.textContent = 'সিঙ্কের অপেক্ষায় আছে';
+                btn.style.display = 'inline-block';
+                bar.classList.add('show');
+            } else {
+                bar.classList.remove('show');
+            }
+        }
+
+        async function saveSnapshotToIDB() {
+            if (typeof state === 'undefined') return;
+            try {
+                const snap = {
+                    posts: Array.isArray(state.posts) ? state.posts.slice(0, 60) : [],
+                    users: Array.isArray(state.users) ? state.users : [],
+                    notifications: Array.isArray(state.notifications) ? state.notifications.slice(0, 40) : [],
+                    chats: Array.isArray(state.chats) ? state.chats.slice(0, 20) : [],
+                    tvChannels: Array.isArray(state.tvChannels) ? state.tvChannels : [],
+                    essentialSites: Array.isArray(state.essentialSites) ? state.essentialSites : [],
+                    driveBooks: Array.isArray(state.driveBooks) ? state.driveBooks : [],
+                    customFlashcards: Array.isArray(state.customFlashcards) ? state.customFlashcards : [],
+                    stories: typeof fixedStories !== 'undefined' ? fixedStories : null,
+                    currentUser: state.currentUser || null
+                };
+                await cacheSet('app_snapshot_v1', snap);
+            } catch (e) {}
+        }
+
+        async function hydrateFromIDB() {
+            if (typeof state === 'undefined') return false;
+            const snap = await cacheGet('app_snapshot_v1');
+            if (!snap) return false;
+            let changed = false;
+            if ((!state.posts || !state.posts.length) && Array.isArray(snap.posts) && snap.posts.length) {
+                state.posts = snap.posts; changed = true;
+            }
+            if ((!state.users || !state.users.length) && Array.isArray(snap.users) && snap.users.length) {
+                state.users = snap.users; changed = true;
+            }
+            if ((!state.notifications || !state.notifications.length) && Array.isArray(snap.notifications) && snap.notifications.length) {
+                state.notifications = snap.notifications; changed = true;
+            }
+            if ((!state.chats || !state.chats.length) && Array.isArray(snap.chats) && snap.chats.length) {
+                state.chats = snap.chats; changed = true;
+            }
+            if ((!state.tvChannels || !state.tvChannels.length) && Array.isArray(snap.tvChannels) && snap.tvChannels.length) {
+                state.tvChannels = snap.tvChannels; changed = true;
+            }
+            if ((!state.essentialSites || !state.essentialSites.length) && Array.isArray(snap.essentialSites) && snap.essentialSites.length) {
+                state.essentialSites = snap.essentialSites; changed = true;
+            }
+            if ((!state.driveBooks || !state.driveBooks.length) && Array.isArray(snap.driveBooks) && snap.driveBooks.length) {
+                state.driveBooks = snap.driveBooks; changed = true;
+            }
+            if ((!state.customFlashcards || !state.customFlashcards.length) && Array.isArray(snap.customFlashcards) && snap.customFlashcards.length) {
+                state.customFlashcards = snap.customFlashcards; changed = true;
+            }
+            if (Array.isArray(snap.stories) && typeof fixedStories !== 'undefined') {
+                snap.stories.forEach((item, idx) => {
+                    if (item && fixedStories[idx] && (!fixedStories[idx].text || !isOnlineNow())) {
+                        fixedStories[idx] = { ...fixedStories[idx], ...item };
+                    }
+                });
+            }
+            if (!state.authReady && snap.currentUser && !isOnlineNow()) {
+                state.currentUser = snap.currentUser;
+                state.authReady = true;
+                changed = true;
+            }
+            if (changed && typeof render === 'function') {
+                try { render(); } catch (e) {}
+            }
+            return changed;
+        }
+
+        async function flushQueue() {
+            if (syncing || !isOnlineNow()) return;
+            if (typeof db === 'undefined' || !db) return;
+            const items = await queueAll();
+            if (!items.length) { updateStatusBar(); return; }
+
+            syncing = true;
+            updateStatusBar();
+            let sent = 0;
+
+            for (const item of items) {
+                try {
+                    const ref = db.collection(item.col).doc(item.docId);
+                    if (item.op === 'delete') {
+                        await ref.delete();
+                    } else if (item.col === 'config' && item.docId === 'stories') {
+                        await ref.set({
+                            ...(item.data || {}),
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                    } else {
+                        await ref.set(item.data, { merge: true });
+                    }
+                    await queueDelete(item.id);
+                    sent++;
+                } catch (err) {
+                    console.warn('Sync retry later:', item.id, err);
+                    // Stop on network failure; retry automatically when online
+                    if (!isOnlineNow()) break;
+                }
+            }
+
+            syncing = false;
+            if (sent > 0) {
+                await saveSnapshotToIDB();
+                const msg = (typeof bnNum === 'function' ? bnNum(sent) : sent) + 'টি অফলাইন ডাটা সার্ভারে পাঠানো হয়েছে!';
+                if (typeof showToast === 'function') showToast(msg);
+                updateStatusBar(msg);
+            } else {
+                updateStatusBar();
+            }
+        }
+
+        // Wrap existing saveDataToCloud so offline writes go to IndexedDB queue & auto-sync later
+        function wrapSaveDataToCloud() {
+            if (typeof window.saveDataToCloud !== 'function' || window.__bkWrappedSave) return;
+            window.__bkWrappedSave = true;
+            const origSave = window.saveDataToCloud;
+
+            window.saveDataToCloud = async function () {
+                await saveSnapshotToIDB();
+
+                const queueCurrentDiff = async () => {
+                    if (typeof state === 'undefined' || typeof synced === 'undefined') return 0;
+                    let queued = 0;
+                    for (const col of ['users', 'posts', 'notifications']) {
+                        const list = Array.isArray(state[col]) ? state[col] : [];
+                        const cur = {};
+                        list.forEach(o => {
+                            const id = typeof idOf === 'function' ? idOf(col, o) : o.id;
+                            const clean = typeof strip === 'function' ? strip(col, o) : o;
+                            if (id) cur[id] = clean;
+                        });
+                        for (const id in cur) {
+                            const j = JSON.stringify(cur[id]);
+                            if (synced[col] && synced[col][id] !== j) {
+                                await queueAdd({ col, docId: id, op: 'set', data: cur[id] });
+                                synced[col][id] = j;
+                                queued++;
+                            }
+                        }
+                        if (synced[col]) {
+                            for (const id in synced[col]) {
+                                if (!(id in cur)) {
+                                    await queueAdd({ col, docId: id, op: 'delete' });
+                                    delete synced[col][id];
+                                    queued++;
+                                }
+                            }
+                        }
+                    }
+                    if (typeof fixedStories !== 'undefined' && state.currentUser && state.currentUser.isEditor) {
+                        const st = JSON.stringify(fixedStories);
+                        if (st !== synced.stories) {
+                            await queueAdd({ col: 'config', docId: 'stories', op: 'set', data: { items: fixedStories } });
+                            synced.stories = st;
+                            queued++;
+                        }
+                    }
+                    return queued;
+                };
+
+                if (!isOnlineNow()) {
+                    const qCount = await queueCurrentDiff();
+                    if (qCount > 0 && typeof showToast === 'function') {
+                        showToast('অফলাইনে সেভ করা হয়েছে — ইন্টারনেট এলেই অটোমেটিক সার্ভারে যাবে।');
+                    }
+                    updateStatusBar();
+                    return;
+                }
+
+                try {
+                    await origSave.apply(this, arguments);
+                } catch (e) {
+                    const qCount = await queueCurrentDiff();
+                    if (qCount > 0 && typeof showToast === 'function') {
+                        showToast('নেটওয়ার্ক সমস্যার কারণে অফলাইনে সেভ করা হয়েছে — পরে অটোমেটিক যাবে।');
+                    }
+                    updateStatusBar();
+                }
+            };
+        }
+
+        // Hook Android WebView native network callback
+        window.onAndroidNetworkChange = function (online) {
+            androidOnline = !!online;
+            if (androidOnline) {
+                updateStatusBar();
+                flushQueue();
+            } else {
+                updateStatusBar();
+            }
+        };
+
+        window.addEventListener('online', () => {
+            androidOnline = true;
+            updateStatusBar();
+            flushQueue();
+        });
+
+        window.addEventListener('offline', () => {
+            androidOnline = false;
+            updateStatusBar();
+        });
+
+        // Periodic cache snapshot & queue retry
+        setInterval(() => {
+            saveSnapshotToIDB();
+            if (isOnlineNow()) flushQueue();
+        }, 20000);
+
+        // Boot sequence
+        window.BoithokOffline = {
+            cacheSet,
+            cacheGet,
+            queueAdd,
+            queueAll,
+            saveSnapshotToIDB,
+            hydrateFromIDB,
+            flushQueue,
+            updateStatusBar
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            wrapSaveDataToCloud();
+            hydrateFromIDB().finally(() => {
+                updateStatusBar();
+                if (isOnlineNow()) flushQueue();
+            });
+            // Keep polling briefly in case scripts initialize asynchronously
+            setTimeout(() => { wrapSaveDataToCloud(); saveSnapshotToIDB(); }, 2500);
+        });
+
+        // Register Service Worker for offline shell caching (only on http/https)
+        if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    })();
+    </script>
+
+
+    <script id="boithokkhana-native-enhancements-v2">
+    (function () {
+        'use strict';
+
+        // ============================================================
+        // 1. BIRD CHIRP NOTIFICATION SOUND + ANDROID BRIDGE
+        // ============================================================
+        let birdAudio = null;
+        try {
+            birdAudio = new Audio('./bird_notification.wav');
+            birdAudio.preload = 'auto';
+        } catch (e) {}
+
+        function playBirdSynthFallback() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctx = new AC();
+                const now = ctx.currentTime;
+                const chirp = (t0, dur, f0, f1, f2, gainVal) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f0, t0);
+                    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.45);
+                    osc.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+                    g.gain.setValueAtTime(0.0001, t0);
+                    g.gain.exponentialRampToValueAtTime(gainVal, t0 + dur * 0.15);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + dur + 0.02);
+                };
+                chirp(now + 0.02, 0.17, 2350, 3950, 3150, 0.18);
+                chirp(now + 0.25, 0.14, 2650, 4400, 3600, 0.16);
+                chirp(now + 0.42, 0.22, 3050, 4750, 3850, 0.18);
+            } catch (e) {}
+        }
+
+        function playBirdSound() {
+            if (birdAudio) {
+                try {
+                    birdAudio.currentTime = 0;
+                    const p = birdAudio.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => playBirdSynthFallback());
+                    }
+                    return;
+                } catch (e) {}
+            }
+            playBirdSynthFallback();
+        }
+        window.playBirdSound = playBirdSound;
+
+        function notifyWithBird(title, body) {
+            playBirdSound();
+            if (window.AndroidApp && typeof window.AndroidApp.showNotification === 'function') {
+                try { window.AndroidApp.showNotification(String(title || 'বৈঠকখানা'), String(body || 'নতুন নোটিফিকেশন')); } catch (e) {}
+            } else if ('Notification' in window && Notification.permission === 'granted') {
+                try { new Notification(String(title || 'বৈঠকখানা'), { body: String(body || ''), icon: './icon-192.png' }); } catch (e) {}
+            }
+        }
+        window.BoithokNotify = notifyWithBird;
+
+        // Play bird chirp on positive notification toasts
+        setTimeout(() => {
+            if (typeof window.showToast === 'function' && !window.showToast.__birdWrapped) {
+                const origToast = window.showToast;
+                const wrapped = function (msg, isError) {
+                    const res = origToast.apply(this, arguments);
+                    const s = String(msg || '');
+                    if (!isError && /নোটিফিকেশন|বিজ্ঞপ্তি|নতুন|আপডেট|মেসেজ|বার্তা|পাঠানো|notification|alert/i.test(s)) {
+                        playBirdSound();
+                    }
+                    return res;
+                };
+                wrapped.__birdWrapped = true;
+                window.showToast = wrapped;
+            }
+        }, 1200);
+
+        // ============================================================
+        // 2. BACKGROUND MEDIA PLAYBACK + LOCK-SCREEN NOTIFICATION BAR
+        // ============================================================
+        let currentMediaEl = null;
+
+        function reportMediaState(title, artist, isPlaying, el) {
+            if (el) currentMediaEl = el;
+            const safeTitle = String(title || 'বৈঠকখানা অডিও');
+            const safeArtist = String(artist || 'বৈঠকখানা');
+            if ('mediaSession' in navigator) {
+                try {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: safeTitle,
+                        artist: safeArtist,
+                        album: 'বৈঠকখানা',
+                        artwork: [
+                            { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+                            { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+                        ]
+                    });
+                    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+                    navigator.mediaSession.setActionHandler('play', () => {
+                        if (currentMediaEl) currentMediaEl.play().catch(() => {});
+                    });
+                    navigator.mediaSession.setActionHandler('pause', () => {
+                        if (currentMediaEl) currentMediaEl.pause();
+                    });
+                    navigator.mediaSession.setActionHandler('stop', () => {
+                        if (currentMediaEl) { currentMediaEl.pause(); currentMediaEl.currentTime = 0; }
+                    });
+                } catch (e) {}
+            }
+            if (window.AndroidApp && typeof window.AndroidApp.updateMediaState === 'function') {
+                try { window.AndroidApp.updateMediaState(safeTitle, safeArtist, !!isPlaying); } catch (e) {}
+            }
+        }
+
+        function attachMediaHooks(el, fallbackTitle) {
+            if (!el || el.__bkMediaHooked) return;
+            el.__bkMediaHooked = true;
+            const getTitle = () => el.getAttribute('data-title') || el.title || fallbackTitle || 'বৈঠকখানা মিডিয়া';
+            el.addEventListener('play', () => reportMediaState(getTitle(), 'বৈঠকখানা', true, el));
+            el.addEventListener('pause', () => reportMediaState(getTitle(), 'বৈঠকখানা', false, el));
+            el.addEventListener('ended', () => reportMediaState(getTitle(), 'বৈঠকখানা', false, el));
+        }
+
+        // Capture ALL <audio>/<video> events anywhere in the document
+        document.addEventListener('play', (e) => {
+            const t = e.target;
+            if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) {
+                attachMediaHooks(t);
+                reportMediaState(t.getAttribute('data-title') || t.title || 'বৈঠকখানা মিডিয়া', 'বৈঠকখানা', true, t);
+            }
+        }, true);
+        document.addEventListener('pause', (e) => {
+            const t = e.target;
+            if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) {
+                reportMediaState(t.getAttribute('data-title') || t.title || 'বৈঠকখানা মিডিয়া', 'বৈঠকখানা', false, t);
+            }
+        }, true);
+        document.addEventListener('ended', (e) => {
+            const t = e.target;
+            if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) {
+                reportMediaState(t.getAttribute('data-title') || t.title || 'বৈঠকখানা মিডিয়া', 'বৈঠকখানা', false, t);
+            }
+        }, true);
+
+        // Hook new Audio(...) constructors (e.g. Quran recitation, Flashcard voice)
+        const OrigAudio = window.Audio;
+        if (typeof OrigAudio === 'function' && !OrigAudio.__bkWrapped) {
+            const WrappedAudio = function (src) {
+                const a = src !== undefined ? new OrigAudio(src) : new OrigAudio();
+                // Ignore the tiny notification bird sound for lock-screen media controls
+                if (!/bird_notification/i.test(String(src || ''))) {
+                    const label = /quran|alafasy/i.test(String(src || ''))
+                        ? 'কুরআন তিলাওয়াত'
+                        : /translate_tts/i.test(String(src || ''))
+                            ? 'ফ্ল্যাশকার্ড ভয়েস'
+                            : 'বৈঠকখানা অডিও';
+                    attachMediaHooks(a, label);
+                }
+                return a;
+            };
+            WrappedAudio.prototype = OrigAudio.prototype;
+            WrappedAudio.__bkWrapped = true;
+            window.Audio = WrappedAudio;
+        }
+
+        // Allow Android media notification buttons to control playback
+        window.onAndroidMediaCommand = function (cmd) {
+            if (!currentMediaEl) return;
+            if (cmd === 'play') currentMediaEl.play().catch(() => {});
+            else if (cmd === 'pause') currentMediaEl.pause();
+            else if (cmd === 'toggle') {
+                if (currentMediaEl.paused) currentMediaEl.play().catch(() => {});
+                else currentMediaEl.pause();
+            } else if (cmd === 'stop') {
+                currentMediaEl.pause();
+                try { currentMediaEl.currentTime = 0; } catch (e) {}
+            }
+        };
+
+        // ============================================================
+        // 3. CUSTOM PDF READER + AUTO-DOWNLOAD TO INDEXEDDB + LAST PAGE
+        // ============================================================
+        const PDF_DB = 'boithokkhana_pdf_db';
+        const PDF_STORE = 'pdfs';
+
+        function openPdfDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(PDF_DB, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(PDF_STORE)) db.createObjectStore(PDF_STORE);
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function pdfCacheGet(key) {
+            try {
+                const db = await openPdfDB();
+                return await new Promise((res) => {
+                    const r = db.transaction(PDF_STORE, 'readonly').objectStore(PDF_STORE).get(key);
+                    r.onsuccess = () => res(r.result || null);
+                    r.onerror = () => res(null);
+                });
+            } catch (e) { return null; }
+        }
+
+        async function pdfCachePut(key, arrayBuf) {
+            try {
+                const db = await openPdfDB();
+                await new Promise((res) => {
+                    const tx = db.transaction(PDF_STORE, 'readwrite');
+                    tx.objectStore(PDF_STORE).put(arrayBuf, key);
+                    tx.oncomplete = () => res(true);
+                    tx.onerror = () => res(false);
+                });
+            } catch (e) {}
+        }
+
+        function setPdfStatus(msg, show) {
+            const el = document.getElementById('bkPdfStatus');
+            if (!el) return;
+            el.textContent = msg || '';
+            el.classList.toggle('hidden', !show);
+        }
+
+        function loadPdfJs() {
+            return new Promise((resolve) => {
+                if (window.pdfjsLib) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                    resolve(true);
+                    return;
+                }
+                const src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+                let s = document.querySelector(`script[src="${src}"]`);
+                if (s) {
+                    s.addEventListener('load', () => {
+                        if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                        resolve(!!window.pdfjsLib);
+                    });
+                    s.addEventListener('error', () => resolve(false));
+                    return;
+                }
+                s = document.createElement('script');
+                s.src = src;
+                s.onload = () => {
+                    if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                    resolve(!!window.pdfjsLib);
+                };
+                s.onerror = () => resolve(false);
+                document.head.appendChild(s);
+            });
+        }
+
+        window.__bkPdfState = { bookId: '', pdfDoc: null, page: 1, totalPages: 0, scale: 1.0, rendering: false };
+
+        async function renderBkPdfPage(pageNum) {
+            const st = window.__bkPdfState;
+            if (!st.pdfDoc || st.rendering) return;
+            const total = st.pdfDoc.numPages;
+            const clamped = Math.max(1, Math.min(total, parseInt(pageNum, 10) || 1));
+            st.page = clamped;
+            st.totalPages = total;
+            st.rendering = true;
+
+            try {
+                const page = await st.pdfDoc.getPage(clamped);
+                const canvas = document.getElementById('bkPdfCanvas');
+                if (!canvas) { st.rendering = false; return; }
+                const wrap = document.getElementById('bkPdfCanvasWrap');
+                const containerW = wrap ? Math.max(280, wrap.clientWidth - 24) : 600;
+                const baseVp = page.getViewport({ scale: 1.0 });
+                const fitScale = (containerW / baseVp.width) * st.scale;
+                const vp = page.getViewport({ scale: Math.max(0.4, Math.min(3.0, fitScale)) });
+                canvas.width = Math.floor(vp.width);
+                canvas.height = Math.floor(vp.height);
+                canvas.classList.remove('hidden');
+                const iframe = document.getElementById('pdfBookIframe');
+                if (iframe) iframe.classList.add('hidden');
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+                // Update UI controls & save LAST PAGE for next open
+                const inp = document.getElementById('bkPdfPageInput');
+                if (inp) { inp.value = clamped; inp.max = total; }
+                const totEl = document.getElementById('bkPdfTotalLabel');
+                if (totEl) totEl.textContent = '/ ' + total;
+                const zl = document.getElementById('bkPdfZoomLabel');
+                if (zl) zl.textContent = Math.round(st.scale * 100) + '%';
+
+                if (typeof saveBookProgress === 'function' && st.bookId) {
+                    saveBookProgress(st.bookId, { page: clamped, totalPages: total });
+                } else if (st.bookId) {
+                    try { localStorage.setItem('bookProgress_' + st.bookId, JSON.stringify({ page: clamped, totalPages: total, updatedAt: Date.now() })); } catch (e) {}
+                }
+                if (typeof state !== 'undefined' && state.activeBookViewer && state.activeBookViewer.id === st.bookId) {
+                    state.activeBookViewer.page = clamped;
+                    state.activeBookViewer.totalPages = total;
+                }
+            } catch (e) {}
+            st.rendering = false;
+        }
+
+        window.bkPdfChangePage = function (delta) {
+            renderBkPdfPage((window.__bkPdfState.page || 1) + delta);
+        };
+        window.bkPdfGoToPage = function (num) {
+            renderBkPdfPage(parseInt(num, 10) || 1);
+        };
+        window.bkPdfZoom = function (delta) {
+            window.__bkPdfState.scale = Math.max(0.6, Math.min(2.4, (window.__bkPdfState.scale || 1.0) + delta));
+            renderBkPdfPage(window.__bkPdfState.page || 1);
+        };
+
+        async function openCustomOfflinePdf(bv) {
+            if (!bv) return;
+            const url = bv.downloadUrl || bv.rawUrl || '';
+            if (!url) return;
+            const cacheKey = 'pdf_' + bv.id;
+            const prog = (typeof getBookProgress === 'function')
+                ? getBookProgress(bv.id)
+                : (() => { try { return JSON.parse(localStorage.getItem('bookProgress_' + bv.id) || '{}'); } catch (e) { return {}; } })();
+            const savedPage = Math.max(1, parseInt(prog.page, 10) || 1);
+
+            window.__bkPdfState = { bookId: bv.id, pdfDoc: null, page: savedPage, totalPages: 0, scale: 1.0, rendering: false };
+            setPdfStatus('PDF লোড হচ্ছে...', true);
+
+            let bytes = await pdfCacheGet(cacheKey);
+            let fromCache = !!bytes;
+
+            if (!bytes) {
+                try {
+                    setPdfStatus('PDF অটো-ডাউনলোড হয়ে অফলাইনে সেভ হচ্ছে...', true);
+                    if (/^data:/i.test(url)) {
+                        const base64 = url.split(',')[1] || '';
+                        const bin = atob(base64);
+                        const arr = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                        bytes = arr.buffer;
+                    } else {
+                        const resp = await fetch(url);
+                        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                        bytes = await resp.arrayBuffer();
+                    }
+                    await pdfCachePut(cacheKey, bytes);
+                    fromCache = true;
+                } catch (e) {
+                    // Fallback to iframe with #page=<savedPage>
+                    setPdfStatus('কাস্টম রিডার অফলাইনে প্রস্তুত হয়নি — ব্রাউজার ভিউয়ারে খোলা হচ্ছে...', true);
+                    const canvas = document.getElementById('bkPdfCanvas');
+                    const iframe = document.getElementById('pdfBookIframe');
+                    if (canvas) canvas.classList.add('hidden');
+                    if (iframe) {
+                        iframe.classList.remove('hidden');
+                        iframe.src = (url.split('#')[0]) + '#page=' + savedPage;
+                    }
+                    setTimeout(() => setPdfStatus('', false), 2500);
+                    return;
+                }
+            }
+
+            if (fromCache && typeof state !== 'undefined' && state.activeBookViewer && state.activeBookViewer.id === bv.id) {
+                state.activeBookViewer.cachedOffline = true;
+            }
+
+            const okPdfJs = await loadPdfJs();
+            if (okPdfJs && window.pdfjsLib) {
+                try {
+                    const pdfDoc = await window.pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+                    window.__bkPdfState.pdfDoc = pdfDoc;
+                    setPdfStatus('', false);
+                    await renderBkPdfPage(savedPage);
+                    return;
+                } catch (e) {}
+            }
+
+            // Blob iframe fallback with last page hash
+            try {
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+                if (window.__pdfReaderBlobUrl) {
+                    try { URL.revokeObjectURL(window.__pdfReaderBlobUrl); } catch (e) {}
+                }
+                const blobUrl = URL.createObjectURL(blob);
+                window.__pdfReaderBlobUrl = blobUrl;
+                const canvas = document.getElementById('bkPdfCanvas');
+                const iframe = document.getElementById('pdfBookIframe');
+                if (canvas) canvas.classList.add('hidden');
+                if (iframe) {
+                    iframe.classList.remove('hidden');
+                    iframe.src = blobUrl + '#page=' + savedPage;
+                }
+                setPdfStatus('', false);
+            } catch (e) {
+                setPdfStatus('PDF ওপেন করা যায়নি।', true);
+            }
+        }
+
+        // Wrap openDriveBookBelow so every PDF click triggers auto-download + custom reader at last page
+        setTimeout(() => {
+            if (typeof window.openDriveBookBelow === 'function' && !window.openDriveBookBelow.__bkPdfWrapped) {
+                const origOpen = window.openDriveBookBelow;
+                const wrappedOpen = function (bookId) {
+                    const res = origOpen.apply(this, arguments);
+                    try {
+                        const bv = typeof state !== 'undefined' ? state.activeBookViewer : null;
+                        if (bv && (bv.kind === 'pdf' || /\.pdf(\?|#|$)/i.test(String(bv.rawUrl || '')))) {
+                            setTimeout(() => openCustomOfflinePdf(bv), 120);
+                        }
+                    } catch (e) {}
+                    return res;
+                };
+                wrappedOpen.__bkPdfWrapped = true;
+                window.openDriveBookBelow = wrappedOpen;
+            }
+        }, 800);
+    })();
+    </script>
+
 </body>
 </html>
