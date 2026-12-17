@@ -74,6 +74,81 @@
         .fc-animate {
             animation: fcReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        @keyframes fcFlipIn {
+            0% { opacity: 0.4; transform: perspective(900px) rotateY(-82deg) scale(0.96); }
+            100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+        }
+        .fc-scene {
+            perspective: 1100px;
+        }
+        .fc-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 210px;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fc-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .fc-card-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            width: 100%;
+            min-height: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            border-width: 1px;
+            border-style: solid;
+            box-sizing: border-box;
+        }
+        .fc-card-front {
+            background-color: #ffffff;
+            border-color: #e5e5e5;
+        }
+        .fc-card-back {
+            position: absolute;
+            inset: 0;
+            transform: rotateY(180deg);
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            overflow-y: auto;
+        }
+        .fc-flip-enter {
+            animation: fcFlipIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fc-arabic-text {
+            font-size: 1.45rem;
+            line-height: 2.15;
+            font-weight: 400;
+            font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+            direction: rtl;
+        }
+        @media (min-width: 640px) {
+            .fc-arabic-text {
+                font-size: 1.65rem;
+                line-height: 2.25;
+            }
+        }
+        .waqt-prayer-box {
+            height: 44px;
+            min-height: 44px;
+            max-height: 44px;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        @media (min-width: 640px) {
+            .waqt-prayer-box {
+                height: 28px;
+                min-height: 28px;
+                max-height: 28px;
+            }
+        }
     </style>
     <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
@@ -434,6 +509,100 @@
 এলো ধরায় ধরা দিতে সেই সে নবী
 ব্যথিত-মানবের ধ্যানের ছবি
 আজি মাতিল বিশ্ব-নিখিল মুক্তি-কলোরোলে॥`
+            },
+            {
+                title: 'ধনধান্য পুষ্পভরা',
+                author: 'দ্বিজেন্দ্রলাল রায়',
+                poem: `ধনধান্য পুষ্পভরা আমাদের এই বসুন্ধরা,
+তাহার মাঝে আছে দেশ এক—সকল দেশের সেরা;
+ও সে স্বপ্ন দিয়ে তৈরি সে দেশ, স্মৃতি দিয়ে ঘেরা;
+এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি,
+সকল দেশের রানি সে যে—আমার জন্মভূমি।
+
+চন্দ্র সূর্য গ্রহ তারা, কোথায় উজল এমন ধারা!
+কোথায় এমন খেলে তড়িৎ এমন কালো মেঘে!
+তার পাখির ডাকে ঘুমিয়ে উঠি, পাখির ডাকে জেগে,
+এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি,
+সকল দেশের রানি সে যে—আমার জন্মভূমি।`
+            },
+            {
+                title: 'মসজিদেরই পাশে আমার কবর দিও ভাই',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `মসজিদেরই পাশে আমার কবর দিও ভাই,
+যেন গোরে থেকেও মোয়াজ্জিনের আজান শুনতে পাই।
+আমার গোরের পাশ দিয়ে ভাই নামাজিরা যাবে,
+পবিত্র সেই পায়ের ধ্বনি এই বান্দা পাবে।
+গোর-আজাব থেকে এ গুনাহগার পাবে রেহাই!
+
+কত পরহেজগার খোদার বান্দা, এই পথেতে যায়,
+তাদের চরণ-ধূলার পরশ লাগবে আমার গায়;
+এমন সৌভাগ্য যেন আমি গোরে থেকে পাই—
+মসজিদেরই পাশে আমার কবর দিও ভাই।`
+            },
+            {
+                title: 'বাংলার মুখ আমি দেখিয়াছি',
+                author: 'জীবনানন্দ দাশ',
+                poem: `বাংলার মুখ আমি দেখিয়াছি, তাই আমি পৃথিবীর রূপ
+খুঁজিতে যাই না আর: অন্ধকারে জেগে উঠে ডুমুরের গাছে
+চেয়ে দেখি ছাতার মতন বড়ো পাতাটির নিচে বসে আছে
+ভোরের দোয়েলপাখি—চারিদিকে চেয়ে দেখি পল্লবের স্তূপ
+জাম—বট—কাঁঠালের—হিজলের—অশ্বত্থের করে আছে চুপ;
+ফণীমনসার ঝোপে শটিবনে তাহাদের ছায়া পড়িয়াছে;
+মধুকর ডিঙা থেকে না জানি সে কবে চাঁদ চম্পার কাছে
+এমনই হিজল—বট—তমালের নীল ছায়া বাংলার অপরূপ রূপ।`
+            },
+            {
+                title: 'আল্লাহ আমার প্রভু',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `আল্লাহ আমার প্রভু, আমার নাহি নাহি ভয়।
+আমার নবী মোহাম্মদ, যাহার তারিফ জগৎময়।
+আমার কিসের শঙ্কা? কোরআন আমার ডঙ্কা!
+ইসলাম আমার ধর্ম, মুসলিম আমার পরিচয়।
+
+কলেমা আমার তাবিজ, তৌহিদ আমার মুর্শিদ,
+ঈমান আমার বর্ম, হেলাল আমার খুরশিদ!
+'আল্লাহু আকবার' ধ্বনি আমার জিহাদ-বাণী,
+আখির আমার কামিয়াবি, বেহেশত আমার আলয়।`
+            },
+            {
+                title: 'কারার ঐ লৌহকপাট',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `কারার ঐ লৌহকপাট,
+ভেঙে ফেল কর রে লোপাট,
+রক্ত-জমাট শিকল-পূজার পাষাণ-বেদী!
+ওরে ও তরুণ ঈশান,
+বাজা তোর প্রলয় বিষাণ,
+ধ্বংস-নিশান উড়ুক প্রাচীর প্রাচীর ভেদি।
+
+লাথি মার ভাঙরে তালা,
+যত সব বন্দীশালায়
+আগুন জ্বালা, আগুন জ্বালা, ফেল উপাড়ি।`
+            },
+            {
+                title: 'সাত সাগরের মাঝি',
+                author: 'ফররুখ আহমদ',
+                poem: `কত যে আঁধার পেরিয়ে এলাম, তবু মেটেনি রাত,
+সাত সাগরের ঢেউয়ে ডাকে মুক্তির প্রভাত।
+হেরার আলোয় ভরে ওঠুক ঘুমন্ত এই ধরা,
+সত্যের পথে এগিয়ে চলুক কাফেলা আপন-হারা।
+
+ওগো মাঝি, হাল ধরো আজ নতুন সফর শুরু,
+আলোর নিশান উড়িয়ে চলো থেমে থাকো না ভীরু।
+মজলুমের এই আর্তনাদে জেগে উঠুক প্রাণ,
+দিকে দিকে বাজুক আবার তৌহিদেরই গান।`
+            },
+            {
+                title: 'ও মন রমজানের ঐ রোজার শেষে',
+                author: 'কাজী নজরুল ইসলাম',
+                poem: `ও মন রমজানের ঐ রোজার শেষে এল খুশির ঈদ,
+তুই আপনাকে আজ বিলিয়ে দে, শোন আসমানি তাগিদ।
+তোর সোনা-দানা, বালাখানা সব রাহে লিল্লাহ
+দে যাকাত, মুর্দা মুসলিমের আজ ভাঙাইতে নিদ!
+
+তুই পড়বি ঈদের নামাজ রে মন সেই সে ঈদগাহে,
+যে ময়দানে সব গাজী মুসলিম হয়েছে শহীদ।
+আজ ভুলে যা তোর দোস্ত-দুশমন, হাত মেলাও হাতে,
+তোর প্রেম দিয়ে কর বিশ্ব নিখিল ইসলামে মুরিদ।`
             }
         ];
 
@@ -536,6 +705,10 @@
             driveBooks: [],
             jobAllowedPhones: [],
             activeBookCategory: null,
+            activeBookSubmenu: '',
+            activeTvSubmenu: '',
+            activeBookmarkSubmenu: '',
+            flashcardSubmenuOpen: false,
             activeBookViewer: null,
             flashcardIdx: 0,
             flashcardFlipped: false,
@@ -543,6 +716,7 @@
             selectedImanIdx: null,
             selectedMuamalatIdx: null,
             flashcardSpeaking: false,
+            flashcardAutoPlay: false,
             customFlashcards: [],
             fcDraftRound: { title: '', category: 'islamic', topic: '', cards: [], loading: false },
             flashcardQuizIdx: 0,
@@ -2051,6 +2225,17 @@
                     if (items.length) return items;
                 }
             } catch (e) {}
+            try {
+                const c1 = new AbortController();
+                const t1 = setTimeout(() => c1.abort(), 4500);
+                try {
+                    const r1 = await fetch('https://corsproxy.io/?' + encodeURIComponent(src.rss), { signal: c1.signal });
+                    if (r1.ok) {
+                        const items1 = parseFeedXml(await r1.text(), src.name);
+                        if (items1.length) return items1;
+                    }
+                } finally { clearTimeout(t1); }
+            } catch (e) {}
             return [];
         }
 
@@ -3372,6 +3557,32 @@
             render();
         }
 
+        function toggleTabSubmenu(e, menuId) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById(menuId || 'tabSubmenu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function toggleFlashcardSubmenu(e) {
+            toggleTabSubmenu(e, 'tabSubmenu');
+        }
+
+        function selectFlashcardSubmenuItem(modeId) {
+            const menu = document.getElementById('tabSubmenu');
+            if (menu) menu.classList.add('hidden');
+            state.flashcardSubmenuOpen = false;
+            setFlashcardMode(modeId);
+        }
+
+        function selectTabSubmenuValue(tabKey, val) {
+            const menu = document.getElementById('tabSubmenu');
+            if (menu) menu.classList.add('hidden');
+            if (tabKey === 'books') state.activeBookSubmenu = val || '';
+            else if (tabKey === 'tv') state.activeTvSubmenu = val || '';
+            else if (tabKey === 'bookmarks') state.activeBookmarkSubmenu = val || '';
+            render();
+        }
+
         function openBookSubmenuGroup(groupName) {
             state.activeBookSubmenu = groupName || '';
             openKholaJanalaTab('books');
@@ -3802,6 +4013,10 @@
             if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
             const gm = document.getElementById('profileGearMenu');
             if (gm && !gm.classList.contains('hidden')) gm.classList.add('hidden');
+            const tsm = document.getElementById('tabSubmenu');
+            if (tsm && !tsm.classList.contains('hidden')) tsm.classList.add('hidden');
+            const fcm = document.getElementById('flashcardSubmenu');
+            if (fcm && !fcm.classList.contains('hidden')) fcm.classList.add('hidden');
         });
 
         function renderLogin() {
@@ -3893,7 +4108,7 @@
 
         function renderHome() {
             const currentStory = liveStory(fixedStories[storyIndex % fixedStories.length]);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
+            const storyIcons = { st1: 'fa-clock', st2: 'fa-book', st3: 'fa-file-lines', st4: 'fa-pen-nib', st5: 'fa-newspaper' };
             const bookmarkLabel = state.currentUser ? 'আমার সংরক্ষিত' : 'সংরক্ষিত';
             const kholaItems = [
                 { tab: 'books', label: 'বই', icon: 'fa-book' },
@@ -3939,10 +4154,10 @@
                                             ${Array.isArray(nm.waqtPrayers) && nm.waqtPrayers.length ? (() => {
                                                 const wIdx = (window.__waqtPrayerIdx || 0) % nm.waqtPrayers.length;
                                                 return `
-                                                <div class="w-full h-[54px] min-h-[54px] max-h-[54px] overflow-hidden flex items-center">
-                                                    <span id="waqtPrayerRotator" data-prayers="${esc(JSON.stringify(nm.waqtPrayers))}" class="block w-full text-[10px] font-bold text-emerald-900 bg-white/85 border border-emerald-200 px-2.5 py-1.5 rounded-md leading-snug tabular-nums line-clamp-2 transition-opacity duration-300 opacity-100">${esc(nm.waqtPrayers[wIdx])}</span>
+                                                <div class="w-full waqt-prayer-box">
+                                                    <span id="waqtPrayerRotator" data-prayers="${esc(JSON.stringify(nm.waqtPrayers))}" class="waqt-prayer-box w-full text-[10px] font-bold text-emerald-900 bg-white/85 border border-emerald-200 px-2.5 py-1 rounded-md leading-snug tabular-nums transition-opacity duration-300 opacity-100" style="display:flex;align-items:center;">${esc(nm.waqtPrayers[wIdx])}</span>
                                                 </div>`;
-                                            })() : '<div class="w-full h-[54px] min-h-[54px]"></div>'}
+                                            })() : '<div class="w-full waqt-prayer-box"></div>'}
                                         </div>`;
                                     })() : ''}
                                 </div>
@@ -4095,7 +4310,7 @@
             const rawSt = fixedStories.find(x => x.id === state.activeStoryModalId);
             if (!rawSt) return '';
             const st = liveStory(rawSt);
-            const storyIcons = { st1: 'fa-mosque', st2: 'fa-book-quran', st3: 'fa-book-open', st4: 'fa-feather-pointed', st5: 'fa-newspaper' };
+            const storyIcons = { st1: 'fa-clock', st2: 'fa-book', st3: 'fa-file-lines', st4: 'fa-pen-nib', st5: 'fa-newspaper' };
             let bodyHtml = '';
             if (st.id === 'st5' && st.mode !== 'manual' && Array.isArray(st.news) && st.news.length) {
                 bodyHtml = `<ul class="space-y-2.5 list-disc list-inside text-sm text-neutral-800">${st.news.slice(0, 15).map(n => {
@@ -4271,7 +4486,7 @@
 
                     <div data-react-summary="${esc(post.id)}" class="flex items-center justify-between text-[11px] text-neutral-500 border-b border-neutral-100 pb-2 mb-2.5 min-h-[26px] tabular-nums">
                         <div>
-                            ${totalReactions > 0 ? `<span class="font-semibold text-emerald-700">🤲 ${bnNum(totalReactions)}টি প্রতিক্রিয়া</span>` : '<span>প্রতিক্রিয়া নেই</span>'}
+                            ${totalReactions > 0 ? `<span class="font-normal text-neutral-900">${getTopReactionIcon(mCount, dCount, iCount)}${bnNum(totalReactions)}টি প্রতিক্রিয়া</span>` : '<span>প্রতিক্রিয়া নেই</span>'}
                         </div>
                         <div class="space-x-2">
                             ${mCount > 0 ? `<span>মাশাআল্লাহ (${bnNum(mCount)})</span>` : ''}
@@ -4528,6 +4743,12 @@
             await saveDataToCloud();
         }
 
+        function getTopReactionIcon(mCount, dCount, iCount) {
+            if (dCount > mCount && dCount >= iCount) return '<i class="fa-solid fa-moon mr-1"></i>';
+            if (iCount > mCount && iCount > dCount) return '<i class="fa-solid fa-cloud-moon mr-1"></i>';
+            return '<i class="fa-solid fa-star mr-1"></i>';
+        }
+
         function updatePostReactionsDOM(postId) {
             const post = state.posts.find(p => p.id === postId);
             if (!post) return;
@@ -4540,7 +4761,7 @@
             document.querySelectorAll(`[data-react-summary="${postId}"]`).forEach(el => {
                 el.innerHTML = `
                     <div>
-                        ${totalReactions > 0 ? `<span class="font-semibold text-emerald-700">🤲 ${bnNum(totalReactions)}টি প্রতিক্রিয়া</span>` : '<span>প্রতিক্রিয়া নেই</span>'}
+                        ${totalReactions > 0 ? `<span class="font-normal text-neutral-900">${getTopReactionIcon(mCount, dCount, iCount)}${bnNum(totalReactions)}টি প্রতিক্রিয়া</span>` : '<span>প্রতিক্রিয়া নেই</span>'}
                     </div>
                     <div class="space-x-2">
                         ${mCount > 0 ? `<span>মাশাআল্লাহ (${bnNum(mCount)})</span>` : ''}
@@ -5081,6 +5302,7 @@
         let tvMiniPos = null;
         let tvMiniBar = null;
         let tvMinimized = false;
+        let tvMiniDismissed = false;
         function setTvMinimized(val) {
             tvMinimized = !!val;
             syncTvDock();
@@ -5120,7 +5342,13 @@
         function toggleTvMini() {
             tvMini = !tvMini;
             tvMinimized = false;
-            if (tvMini) stopAllMediaExcept('tv');
+            if (tvMini) {
+                tvMiniDismissed = false;
+                stopAllMediaExcept('tv');
+            } else {
+                tvMiniDismissed = true;
+                tvLivePaused = true;
+            }
             try { localStorage.setItem('tvMini', tvMini ? '1' : '0'); } catch (e) {}
             if (!tvMini) tvMiniPos = null;
             render();
@@ -5767,6 +5995,7 @@
         }
 
         function openOtherChannelModal(channelId) {
+            tvMiniDismissed = false;
             const ch = (state.tvChannels || []).find(c => !c.hidden && String(c.id) === String(channelId));
             if (!ch) return;
             stopAllMediaExcept('tv');
@@ -6148,7 +6377,7 @@
                 { front: '৪. যিকির, শুকরিয়া ও সুন্দর ইবাদতের দোয়া\nاللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', back: 'অর্থ: হে আল্লাহ! আপনার যিকির, আপনার কৃতজ্ঞতা আদায় এবং উত্তমরূপে আপনার ইবাদত করার জন্য আমাকে সাহায্য করুন।', ref: 'সুনানে আবু দাউদ: ১৫২২' },
                 { front: '৫. তাসবীহে ফাতেমী (৩৩+৩৩+৩৪ বার)\nسُبْحَانَ اللَّهِ (৩৩ বার) ۞\nالْحَمْدُ لِلَّهِ (৩৩ বার) ۞\nاللَّهُ أَكْبَرُ (৩৪ বার)', back: 'অর্থ: আল্লাহ পবিত্র (৩৩ বার), সমস্ত প্রশংসা আল্লাহর (৩৩ বার), আল্লাহ সর্বশ্রেষ্ঠ (৩৪ বার)। এতে সমুদ্রের ফেনা সমান গুনাহও মাফ হয়।', ref: 'সহীহ মুসলিম: ৫৯৭' },
                 { front: '৬. একশত পূর্ণ করার দোয়া\nلَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ۞ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ', back: 'অর্থ: আল্লাহ ছাড়া কোনো সত্য ইলাহ নেই, তিনি এক, তাঁর কোনো শরীক নেই। রাজত্ব ও প্রশংসা তাঁরই এবং তিনি সর্ববিষয়ে সর্বশক্তিমান।', ref: 'সহীহ মুসলিম: ৫৯৭' },
-                { front: '৭. আয়াতুল কুরসি (প্রতি ফরজ নামাজের পর)\nاللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۞ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۞ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۞ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۞ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۞ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۞ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۞ وَلَا يَئُودُهُ حِفْظُهُمَا ۞ وَهُوَ الْعَلِيُّ الْعَظِيمُ', back: 'অর্থ: আল্লাহ—তিনি ব্যতীত কোনো সত্য উপাস্য নেই। তিনি চিরঞ্জীব, সর্বসত্তার ধারক। (প্রত্যেক ফরজ নামাজের পর পাঠ করলে জান্নাতে প্রবেশে মৃত্যু ছাড়া আর কোনো বাধা থাকে না।)', ref: 'সুনানে নাসায়ী কুবরা: ৯৯২৮' },
+                { front: '৭. আয়াতুল কুরসি (প্রতি ফরজ নামাজের পর)\nاللّٰهُ لَاۤ اِلٰهَ اِلَّا هُوَ الۡحَـىُّ الۡقَيُّوۡمُۚ لَا تَاۡخُذُهٗ سِنَةٌ وَّلَا نَوۡمٌؕ لَهٗ مَا فِى السَّمٰوٰتِ وَمَا فِى الۡاَرۡضِؕ مَنۡ ذَا الَّذِىۡ يَشۡفَعُ عِنۡدَهٗۤ اِلَّا بِاِذۡنِهٖؕ يَعۡلَمُ مَا بَيۡنَ اَيۡدِيۡهِمۡ وَمَا خَلۡفَهُمۡۚ وَلَا يُحِيۡطُوۡنَ بِشَىۡءٍ مِّنۡ عِلۡمِهٖۤ اِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرۡسِيُّهُ السَّمٰوٰتِ وَالۡاَرۡضَۚ وَلَا يَـــُٔوۡدُهٗ حِفۡظُهُمَا ۚ وَ هُوَ الۡعَلِىُّ الۡعَظِيۡمُ ٢٥٥', back: 'অর্থ: আল্লাহ—তিনি ব্যতীত কোনো সত্য উপাস্য নেই। তিনি চিরঞ্জীব, সর্বসত্তার ধারক। তাঁকে তন্দ্রা বা নিদ্রা স্পর্শ করে না। আসমানসমূহ ও জমিনে যা কিছু আছে, সবই তাঁর। কে আছে এমন যে তাঁর অনুমতি ব্যতীত তাঁর কাছে সুপারিশ করবে? তাদের সামনে ও পেছনে যা কিছু আছে, তিনি তা সবই জানেন। আর তাঁর জ্ঞানের কোনো কিছুই তারা আয়ত্ত করতে পারে না, তবে তিনি যা ইচ্ছা করেন তা ছাড়া। তাঁর কুরসি আসমানসমূহ ও জমিনকে পরিব্যাপ্ত করে রেখেছে এবং এগুলোর রক্ষণাবেক্ষণ তাঁকে ক্লান্ত করে না। আর তিনি সুউচ্চ, মহান।\n(প্রতি ফরজ নামাজের পর পাঠ করলে জান্নাতে প্রবেশে মৃত্যু ছাড়া আর কোনো বাধা থাকে না।)', ref: 'সুনানে নাসায়ী কুবরা: ৯৯২৮' },
                 { front: '৮. তিন কুল (সূরা ইখলাস, ফালাক ও নাস)\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝', back: 'অর্থ: প্রতি ফরজ নামাজের পর একবার করে এবং ফজর ও মাগরিবের পর ৩ বার করে সূরা ইখলাস, সূরা ফালাক ও সূরা নাস পাঠ করা সুন্নত।', ref: 'সুনানে আবু দাউদ: ১৫২৩' },
                 { front: '৯. উপকারী জ্ঞান, হালাল রিযিক ও কবুল আমলের দোয়া (ফজরের পর)\nاللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا ۞ وَرِزْقًا طَيِّبًا ۞ وَعَمَلًا مُّتَقَبَّلًا', back: 'অর্থ: হে আল্লাহ! আমি আপনার নিকট উপকারী জ্ঞান, পবিত্র ও হালাল রিযিক এবং গ্রহণযোগ্য নেক আমল প্রার্থনা করছি।', ref: 'ফজরের পর — সুনানে ইবনে মাজাহ: ৯২৫' },
                 { front: '১০. জাহান্নাম থেকে মুক্তির দোয়া (ফজর ও মাগরিবের পর ৭ বার)\nاللَّهُمَّ أَجِرْنِي مِنَ النَّارِ', back: 'অর্থ: হে আল্লাহ! আমাকে জাহান্নামের আগুন থেকে রক্ষা করুন (ফজর ও মাগরিবের নামাজের পর ৭ বার)।', ref: 'ফজর ও মাগরিবের পর — সুনানে আবু দাউদ: ৫০৭৯' },
@@ -6253,7 +6482,7 @@
             const btn = document.getElementById('fcPlayBtn');
             const ic = document.getElementById('fcPlayIcon');
             if (!btn || !ic) return;
-            const playing = !!state.flashcardSpeaking;
+            const playing = !!(state.flashcardAutoPlay || state.flashcardSpeaking);
             btn.setAttribute('aria-label', playing ? 'সাউন্ড বন্ধ করুন' : 'সাউন্ড চালু করুন');
             btn.className = 'w-8 h-8 rounded-full flex items-center justify-center transition ' + (playing ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200');
             ic.className = 'fa-solid ' + (playing ? 'fa-pause' : 'fa-play') + ' text-xs' + (playing ? '' : ' ml-0.5');
@@ -6537,10 +6766,12 @@
         }
 
         function toggleFlashcardVoice() {
-            if (state.flashcardSpeaking) {
+            if (state.flashcardAutoPlay || state.flashcardSpeaking) {
+                state.flashcardAutoPlay = false;
                 stopFlashcardVoice();
             } else {
-                speakFlashcardText(true);
+                state.flashcardAutoPlay = true;
+                speakFlashcardText(false);
             }
         }
 
@@ -6576,9 +6807,11 @@
                 const rect = event.currentTarget.getBoundingClientRect();
                 isLeft = (event.clientX - rect.left) < (rect.width / 2);
             }
+            let sameCardFlip = false;
             if (isLeft) {
                 if (state.flashcardFlipped) {
                     state.flashcardFlipped = false;
+                    sameCardFlip = true;
                 } else {
                     state.flashcardIdx = (idx - 1 + len) % len;
                     state.flashcardFlipped = false;
@@ -6586,13 +6819,39 @@
             } else {
                 if (!state.flashcardFlipped) {
                     state.flashcardFlipped = true;
+                    sameCardFlip = true;
                 } else {
                     state.flashcardIdx = (idx + 1) % len;
                     state.flashcardFlipped = false;
                 }
             }
+            if (sameCardFlip) {
+                const innerEl = document.getElementById('fcCardInner');
+                if (innerEl) {
+                    innerEl.classList.toggle('is-flipped', !!state.flashcardFlipped);
+                    if (state.flashcardAutoPlay || wasPlaying) setTimeout(() => speakFlashcardText(false), 120);
+                    return;
+                }
+            }
+            const prevRow = document.getElementById('fcRoundsRow');
+            const savedScroll = prevRow ? prevRow.scrollLeft : (window.__fcRoundsScrollLeft || 0);
             render();
-            if (wasPlaying) setTimeout(() => speakFlashcardText(true), 80);
+            const row = document.getElementById('fcRoundsRow');
+            if (row) {
+                row.scrollLeft = savedScroll;
+                window.__fcRoundsScrollLeft = savedScroll;
+                const act = row.querySelector('[data-fc-round-active="1"]');
+                if (act) {
+                    const leftEdge = act.offsetLeft;
+                    const rightEdge = leftEdge + act.offsetWidth;
+                    if (leftEdge < row.scrollLeft) {
+                        row.scrollTo({ left: Math.max(0, leftEdge - 8), behavior: 'smooth' });
+                    } else if (rightEdge > row.scrollLeft + row.clientWidth) {
+                        row.scrollTo({ left: rightEdge - row.clientWidth + 8, behavior: 'smooth' });
+                    }
+                }
+            }
+            if (state.flashcardAutoPlay || wasPlaying) setTimeout(() => speakFlashcardText(false), 80);
         }
 
         function flipFlashcard() {
@@ -6607,8 +6866,25 @@
             const len = Math.max(1, deck.cards.length);
             state.flashcardIdx = Math.max(0, Math.min(len - 1, idx));
             state.flashcardFlipped = false;
+            const prevRow = document.getElementById('fcRoundsRow');
+            const savedScroll = prevRow ? prevRow.scrollLeft : (window.__fcRoundsScrollLeft || 0);
             render();
-            if (wasPlaying) setTimeout(() => speakFlashcardText(true), 80);
+            const row = document.getElementById('fcRoundsRow');
+            if (row) {
+                row.scrollLeft = savedScroll;
+                window.__fcRoundsScrollLeft = savedScroll;
+                const act = row.querySelector('[data-fc-round-active="1"]');
+                if (act) {
+                    const leftEdge = act.offsetLeft;
+                    const rightEdge = leftEdge + act.offsetWidth;
+                    if (leftEdge < row.scrollLeft) {
+                        row.scrollTo({ left: Math.max(0, leftEdge - 8), behavior: 'smooth' });
+                    } else if (rightEdge > row.scrollLeft + row.clientWidth) {
+                        row.scrollTo({ left: rightEdge - row.clientWidth + 8, behavior: 'smooth' });
+                    }
+                }
+            }
+            if (state.flashcardAutoPlay || wasPlaying) setTimeout(() => speakFlashcardText(false), 80);
         }
 
         window.__pdfThumbCache = window.__pdfThumbCache || {};
@@ -6879,56 +7155,121 @@
             const driveBooks = state.driveBooks || [];
             const dailyTopic = getActiveFlashcardDeck();
             const fcMode = state.flashcardMode || 'iman_amol';
-            const tabMeta = {
-                books: { title: 'বই', icon: 'fa-book' },
-                flashcard: { title: 'পাঠ-কার্ড', icon: 'fa-layer-group' },
-                tv: { title: 'দূরদর্শন', icon: 'fa-tv' },
-                bookmarks: { title: state.currentUser ? 'আমার সংরক্ষিত' : 'সংরক্ষিত', icon: 'fa-bookmark' }
-            }[tab] || { title: 'বই', icon: 'fa-book' };
+            const bookSubmenus = Array.from(new Set(driveBooks.map(b => (b.submenu || '').trim()).filter(Boolean)));
+            const activeBookSub = bookSubmenus.includes((state.activeBookSubmenu || '').trim()) ? (state.activeBookSubmenu || '').trim() : '';
+            const filteredBooks = activeBookSub ? driveBooks.filter(b => (b.submenu || '').trim() === activeBookSub) : driveBooks;
+
+            const tvSubmenus = Array.from(new Set(extraChannels.map(ch => (ch.submenu || '').trim()).filter(Boolean)));
+            const activeTvSub = tvSubmenus.includes((state.activeTvSubmenu || '').trim()) ? (state.activeTvSubmenu || '').trim() : '';
+            const filteredTvChannels = activeTvSub ? extraChannels.filter(ch => (ch.submenu || '').trim() === activeTvSub) : extraChannels;
+            const visibleTvTotal = (!activeTvSub && !state.mainTvHidden ? 1 : 0) + filteredTvChannels.length;
+
+            const bmSubmenus = Array.from(new Set(sites.map(s => (s.submenu || '').trim()).filter(Boolean)));
+            const rawBmSub = (state.activeBookmarkSubmenu || '').trim();
+            const activeBmSub = (rawBmSub === '__fixed__' && state.currentUser)
+                ? '__fixed__'
+                : (bmSubmenus.includes(rawBmSub) ? rawBmSub : '');
+            const showMyBookmarks = !!state.currentUser && !activeBmSub;
+            const filteredSites = state.currentUser
+                ? (activeBmSub === '__fixed__' ? sites : (activeBmSub ? sites.filter(s => (s.submenu || '').trim() === activeBmSub) : []))
+                : (activeBmSub ? sites.filter(s => (s.submenu || '').trim() === activeBmSub) : sites);
+
+            const fcRounds = getFlashcardRoundsList();
+            const isTopicFc = fcMode === 'iman_amol' || fcMode === 'muamalat';
+            const fcTopicList = isTopicFc ? (fcMode === 'muamalat' ? MUAMALAT_TOPICS : IMAN_AMOL_TOPICS) : [];
 
             const subCountLabel = tab === 'tv'
-                ? `${bnNum(totalChannelsCount)}টি চ্যানেল`
+                ? `${bnNum(activeTvSub ? visibleTvTotal : totalChannelsCount)}টি চ্যানেল`
                 : tab === 'books'
-                    ? `${bnNum(driveBooks.length)}টি বই`
+                    ? `${bnNum(filteredBooks.length)}টি বই`
                     : tab === 'flashcard'
-                        ? `${bnNum(dailyTopic.cards.length)}টি কার্ড`
-                        : `${bnNum(sites.length + myBookmarks.length)}টি ঠিকানা`;
+                        ? (isTopicFc ? `${bnNum(fcTopicList.length)}টি বিষয়` : `${bnNum(dailyTopic.cards.length)}টি কার্ড`)
+                        : `${bnNum(filteredSites.length + (showMyBookmarks ? myBookmarks.length : 0))}টি ঠিকানা`;
+
+            const inlineSubmenuHtml = (() => {
+                if (tab === 'flashcard') {
+                    const activeFc = fcRounds.find(fc => fc.id === fcMode) || fcRounds[0];
+                    const btnLabel = activeFc ? activeFc.label : 'পাঠ-কার্ড';
+                    return `
+                        <div class="relative inline-flex items-center">
+                            <button type="button" onclick="toggleTabSubmenu(event, 'tabSubmenu')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition flex-shrink-0 bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50">
+                                <span>${esc(btnLabel)}</span>
+                                <i class="fa-solid fa-chevron-down text-[9px] text-emerald-700 ml-0.5"></i>
+                            </button>
+                            <div id="tabSubmenu" onclick="event.stopPropagation()" class="absolute left-0 top-full mt-2 w-56 bg-white text-neutral-800 rounded-2xl shadow-xl py-2 hidden border border-neutral-200 z-50">
+                                ${fcRounds.map(fc => `
+                                    <button type="button" onclick="selectFlashcardSubmenuItem('${esc(fc.id)}')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${fcMode === fc.id ? 'text-emerald-800 bg-emerald-50' : ''}">${esc(fc.label)}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                if (tab === 'bookmarks' && state.currentUser) {
+                    const btnLabel = activeBmSub === '__fixed__' ? 'সংরক্ষিত' : (activeBmSub || 'আমার সংরক্ষিত');
+                    return `
+                        <div class="relative inline-flex items-center">
+                            <button type="button" onclick="toggleTabSubmenu(event, 'tabSubmenu')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition flex-shrink-0 bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50">
+                                <span>${esc(btnLabel)}</span>
+                                <i class="fa-solid fa-chevron-down text-[9px] text-emerald-700 ml-0.5"></i>
+                            </button>
+                            <div id="tabSubmenu" onclick="event.stopPropagation()" class="absolute left-0 top-full mt-2 w-56 bg-white text-neutral-800 rounded-2xl shadow-xl py-2 hidden border border-neutral-200 z-50">
+                                <button type="button" onclick="selectTabSubmenuValue('bookmarks', '')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${!activeBmSub ? 'text-emerald-800 bg-emerald-50' : ''}">আমার সংরক্ষিত</button>
+                                <button type="button" onclick="selectTabSubmenuValue('bookmarks', '__fixed__')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${activeBmSub === '__fixed__' ? 'text-emerald-800 bg-emerald-50' : ''}">সংরক্ষিত</button>
+                                ${bmSubmenus.map(sm => `
+                                    <button type="button" data-sub="${esc(sm)}" onclick="selectTabSubmenuValue('bookmarks', this.dataset.sub)" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${activeBmSub === sm ? 'text-emerald-800 bg-emerald-50' : ''}">${esc(sm)}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                const defaultLabel = tab === 'books' ? 'বই' : tab === 'tv' ? 'দূরদর্শন' : 'সংরক্ষিত';
+                const subList = tab === 'books' ? bookSubmenus : tab === 'tv' ? tvSubmenus : bmSubmenus;
+                const activeVal = tab === 'books' ? activeBookSub : tab === 'tv' ? activeTvSub : activeBmSub;
+                const btnLabel = activeVal || defaultLabel;
+                return `
+                    <div class="relative inline-flex items-center">
+                        <button type="button" onclick="toggleTabSubmenu(event, 'tabSubmenu')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition flex-shrink-0 bg-white text-emerald-900 border-emerald-200 hover:bg-emerald-50">
+                            <span>${esc(btnLabel)}</span>
+                            <i class="fa-solid fa-chevron-down text-[9px] text-emerald-700 ml-0.5"></i>
+                        </button>
+                        <div id="tabSubmenu" onclick="event.stopPropagation()" class="absolute left-0 top-full mt-2 w-56 bg-white text-neutral-800 rounded-2xl shadow-xl py-2 hidden border border-neutral-200 z-50">
+                            <button type="button" onclick="selectTabSubmenuValue('${tab}', '')" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${!activeVal ? 'text-emerald-800 bg-emerald-50' : ''}">${esc(defaultLabel)}</button>
+                            ${subList.map(sm => `
+                                <button type="button" data-sub="${esc(sm)}" onclick="selectTabSubmenuValue('${tab}', this.dataset.sub)" class="w-full text-left px-4 py-2 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold ${activeVal === sm ? 'text-emerald-800 bg-emerald-50' : ''}">${esc(sm)}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            })();
 
             return `
                 ${renderNavbar()}
                 <main class="max-w-5xl mx-auto px-4 py-6 flex-grow w-full space-y-5">
                     <div class="clean-card p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2.5 flex-wrap">
-                            <div class="flex items-center gap-2.5">
-                                <button type="button" onclick="switchView('home')" aria-label="হোমে ফিরুন" class="w-8 h-8 rounded-full bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 flex items-center justify-center transition">
+                        <div class="flex items-start sm:items-center justify-between gap-2.5">
+                            <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+                                <button type="button" onclick="switchView('home')" aria-label="হোমে ফিরুন" class="w-8 h-8 rounded-full bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 flex items-center justify-center transition flex-shrink-0">
                                     <i class="fa-solid fa-arrow-left text-xs"></i>
                                 </button>
-                                <h2 class="text-sm sm:text-base font-bold text-emerald-950 flex items-center gap-2">
-                                    <i class="fa-solid ${tabMeta.icon} text-emerald-700"></i> ${tabMeta.title}
-                                </h2>
+                                <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1 py-0.5">
+                                    ${inlineSubmenuHtml}
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs text-emerald-900 font-bold bg-white/80 border border-emerald-200 px-2.5 py-1 rounded-full">${subCountLabel}</span>
-                                <button type="button" onclick="toggleHomeSubmenu('${tab}')" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition ${state.homeSubmenu === tab ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'}">
-                                    <span>সাবমেনু</span>
-                                    <i class="fa-solid fa-chevron-${state.homeSubmenu === tab ? 'up' : 'down'} text-[9px]"></i>
-                                </button>
-                            </div>
+                            <span class="text-xs text-emerald-900 font-bold bg-white/80 border border-emerald-200 px-2.5 py-1 rounded-full flex-shrink-0">${subCountLabel}</span>
                         </div>
-                        ${state.homeSubmenu === tab ? renderHomeSubmenuPanel(tab) : ''}
 
                         ${tab === 'tv' ? `
                             <div class="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
-                                ${state.mainTvHidden ? '' : `
-                                <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1 flex-shrink-0 w-[82px] group focus:outline-none">
+                                ${(!activeTvSub && !state.mainTvHidden) ? `
+                                <button type="button" onclick="closeOtherChannelModal(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none" style="width:80px;min-width:80px;max-width:80px;">
                                     <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${!selCh ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-sm">
                                         বৈ
                                     </div>
                                     <span class="text-[10px] font-bold text-emerald-950 w-full text-center whitespace-normal break-words line-clamp-3 leading-tight">বৈঠকখানা</span>
                                 </button>
-                                `}
-                                ${extraChannels.map(ch => `
-                                    <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1 flex-shrink-0 w-[82px] group focus:outline-none">
+                                ` : ''}
+                                ${filteredTvChannels.map(ch => `
+                                    <button type="button" onclick="openOtherChannelModal('${esc(ch.id)}')" class="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none" style="width:80px;min-width:80px;max-width:80px;">
                                         <div class="rounded-full ${selCh && selCh.id === ch.id ? 'ring-2 ring-emerald-500' : ''} shadow-xs group-hover:scale-105 transition">
                                             ${renderTvChannelAvatar(ch, 'w-11 h-11', 'text-sm')}
                                         </div>
@@ -6939,52 +7280,48 @@
                         ` : ''}
 
                         ${tab === 'flashcard' ? `
-                            <div class="flex items-start gap-3 overflow-x-auto no-scrollbar py-1">
-                                ${[
-                                    { id: 'iman_amol', label: 'ইমান ও আমল', sub: '১১টি কার্ড', icon: 'fa-heart' },
-                                    { id: 'muamalat', label: 'মুআমালাত ও মুআশারাত', sub: '১১টি কার্ড', icon: 'fa-users' },
-                                    { id: 'namaj', label: 'অর্থসহ নামাজ', sub: '১৫টি কার্ড (ফিক্সড)', icon: 'fa-book' },
-                                    { id: 'namaj_por_doa', label: 'নামাজের পরের দোয়া', sub: '১৫টি দোয়া', icon: 'fa-sun' },
-                                    { id: 'doinondin_doa', label: 'দৈনন্দিন দোয়া', sub: '১২টি কার্ড', icon: 'fa-leaf' },
-                                    ...(state.customFlashcards || []).map(cf => ({
-                                        id: 'custom_' + cf.id,
-                                        label: cf.title || 'নতুন রাউন্ড',
-                                        sub: bnNum((cf.cards || []).length) + 'টি কার্ড',
-                                        icon: cf.category === 'general' ? 'fa-circle-dot' : 'fa-bookmark'
-                                    }))
-                                ].map(fc => `
-                                    <button type="button" onclick="setFlashcardMode('${fc.id}')" class="flex flex-col items-center gap-1 flex-shrink-0 w-[82px] group focus:outline-none">
-                                        <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${fcMode === fc.id ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center">
-                                            <i class="fa-solid ${fc.icon} text-sm"></i>
+                            <div id="fcRoundsRow" onscroll="window.__fcRoundsScrollLeft = this.scrollLeft" class="flex items-start gap-3 overflow-x-auto no-scrollbar py-1.5 px-0.5">
+                                ${isTopicFc ? fcTopicList.map((tp, ti) => {
+                                    const activeTIdx = dailyTopic.topicIdx ?? 0;
+                                    const cleanTopic = String(tp.topic || '').replace(/^[০-৯0-9]+\s*[.)।:-]\s*/, '').trim() || tp.topic;
+                                    return `
+                                    <button type="button" ${activeTIdx === ti ? 'data-fc-round-active="1"' : ''} onclick="selectFlashcardTopic(${ti})" class="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none" style="width:80px;min-width:80px;max-width:80px;">
+                                        <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${activeTIdx === ti ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                            ${bnNum(ti + 1)}
                                         </div>
-                                        <span class="text-[10px] font-bold text-neutral-900 text-center leading-tight whitespace-normal break-words line-clamp-3 w-full">${fc.label}</span>
+                                        <span class="text-[9px] font-bold text-neutral-900 text-center leading-tight whitespace-normal break-words" style="display:block;width:80px;max-width:80px;white-space:normal;overflow-wrap:break-word;word-break:break-word;">${esc(cleanTopic)}</span>
                                     </button>
-                                `).join('')}
+                                    `;
+                                }).join('') : dailyTopic.cards.map((c, ci) => {
+                                    const activeCIdx = state.flashcardIdx || 0;
+                                    const rawFirst = (c.front || '').split(/\r?\n/).map(s => s.trim()).find(Boolean) || ('কার্ড ' + bnNum(ci + 1));
+                                    const cleanLabel = rawFirst.replace(/^[০-৯0-9]+\s*[.)।:-]\s*/, '').trim() || rawFirst;
+                                    return `
+                                    <button type="button" ${activeCIdx === ci ? 'data-fc-round-active="1"' : ''} onclick="setFlashcardIdx(${ci})" class="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none" style="width:80px;min-width:80px;max-width:80px;">
+                                        <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${activeCIdx === ci ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                            ${bnNum(ci + 1)}
+                                        </div>
+                                        <span class="text-[9px] font-bold text-neutral-900 text-center leading-tight whitespace-normal break-words" style="display:block;width:80px;max-width:80px;white-space:normal;overflow-wrap:break-word;word-break:break-word;">${esc(cleanLabel)}</span>
+                                    </button>
+                                    `;
+                                }).join('')}
                             </div>
                         ` : ''}
 
                         ${tab === 'books' ? (() => {
-                            const bookSubmenus = Array.from(new Set(driveBooks.map(b => (b.submenu || '').trim()).filter(Boolean)));
-                            const activeSub = (state.activeBookSubmenu || '').trim();
-                            const filteredBooks = activeSub ? driveBooks.filter(b => (b.submenu || '').trim() === activeSub) : driveBooks;
                             if (driveBooks.length === 0) {
                                 return '<p class="text-xs text-neutral-500 py-2">এখনো কোনো বই (পিডিএফ) যুক্ত করা হয়নি।</p>';
                             }
+                            if (filteredBooks.length === 0) {
+                                return '<p class="text-xs text-neutral-500 py-2">এই সাবমেনুতে এখনো কোনো বই নেই।</p>';
+                            }
                             return `
-                                ${bookSubmenus.length > 0 ? `
-                                    <div class="flex flex-wrap items-center gap-1.5 pb-1">
-                                        <button type="button" onclick="state.activeBookSubmenu=''; render();" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${!activeSub ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-200 hover:bg-emerald-50'}">সব বই</button>
-                                        ${bookSubmenus.map(sm => `
-                                            <button type="button" onclick="state.activeBookSubmenu='${esc(sm)}'; render();" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${activeSub === sm ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-neutral-700 border-neutral-200 hover:bg-emerald-50'}">${esc(sm)}</button>
-                                        `).join('')}
-                                    </div>
-                                ` : ''}
                                 <div class="flex flex-wrap items-start gap-3 py-1">
                                     ${filteredBooks.map(b => {
                                         const isSelected = state.activeBookViewer && state.activeBookViewer.id === b.id;
                                         const thumb = getBookFirstPageThumb(b);
                                         return `
-                                            <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 w-[82px] group focus:outline-none">
+                                            <button type="button" onclick="openDriveBookBelow('${esc(b.id)}')" class="flex flex-col items-center gap-1 flex-shrink-0 group focus:outline-none" style="width:80px;min-width:80px;max-width:80px;">
                                                 <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-700 ${isSelected ? 'ring-2 ring-emerald-500' : ''} overflow-hidden shadow-xs group-hover:scale-105 transition flex items-center justify-center relative">
                                                     <i class="fa-solid fa-file-pdf text-sm"></i>
                                                     <img data-book-thumb="${esc(b.id)}" src="${thumb ? safeUrl(thumb) : ''}" alt="${esc(b.title)}" onerror="this.classList.add('hidden')" class="${thumb ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover">
@@ -6999,9 +7336,9 @@
 
                         ${tab === 'bookmarks' ? `
                             <div class="space-y-3">
-                                ${(sites.length > 0 || myBookmarks.length > 0) ? `
+                                ${(filteredSites.length > 0 || (showMyBookmarks && myBookmarks.length > 0)) ? `
                                     <div class="flex flex-wrap items-center gap-4 py-1">
-                                        ${sites.map(s => {
+                                        ${filteredSites.map(s => {
                                             const logo = s.logoUrl || getSiteFaviconUrl(s.url);
                                             let sHost = '';
                                             try { sHost = new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) {}
@@ -7015,8 +7352,8 @@
                                                 </button>
                                             `;
                                         }).join('')}
-                                        ${(sites.length > 0 && myBookmarks.length > 0) ? `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400/40 flex-shrink-0" aria-hidden="true"></span>` : ''}
-                                        ${myBookmarks.map(b => {
+                                        ${(filteredSites.length > 0 && showMyBookmarks && myBookmarks.length > 0) ? `<span class="w-1.5 h-1.5 rounded-full bg-neutral-400/40 flex-shrink-0" aria-hidden="true"></span>` : ''}
+                                        ${showMyBookmarks ? myBookmarks.map(b => {
                                             const su = safeUrl(b.url);
                                             const logo = b.photoUrl || getSiteFaviconUrl(b.url);
                                             return `
@@ -7027,10 +7364,10 @@
                                                     <span class="text-[10px] font-bold text-neutral-900 truncate w-full text-center">${esc(b.name)}</span>
                                                 </button>
                                             `;
-                                        }).join('')}
+                                        }).join('') : ''}
                                     </div>
                                 ` : ''}
-                                ${state.currentUser ? `
+                                ${showMyBookmarks ? `
                                     <div class="flex items-center gap-2.5 pt-1">
                                         <button type="button" onclick="openBookmarkActionModal('add')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200">
                                             <i class="fa-solid fa-plus text-[11px]"></i> যোগ করুন
@@ -7065,7 +7402,7 @@
                                             const isBoithokLive = !selCh && !state.tvArchive && !info.override && info.mode === 'playing';
                                             const isCustomLive = !!selCh && selChType === 'custom' && (!customInfo || (!customInfo.override && customInfo.mode === 'playing'));
                                             const isCurrentlyLive = selCh ? isCustomLive : isBoithokLive;
-                                            const liveOnClick = selCh ? `customTvOverride = null; tvLivePaused = false; tvFrameKey = ''; tvHlsKey = ''; render();` : 'goLiveTv()';
+                                            const liveOnClick = selCh ? `tvMiniDismissed = false; customTvOverride = null; tvLivePaused = false; tvFrameKey = ''; tvHlsKey = ''; render();` : 'goLiveTv()';
                                             return `
                                                 <button type="button" onclick="${liveOnClick}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isCurrentlyLive ? 'bg-rose-600 text-white shadow-xs' : 'bg-neutral-200 hover:bg-rose-600 text-neutral-700 hover:text-white'}">
                                                     <span class="w-1.5 h-1.5 rounded-full ${isCurrentlyLive ? 'bg-white animate-pulse' : 'bg-neutral-500'}"></span> LIVE
@@ -7185,52 +7522,46 @@
                         </div>
                     `; })() : ''}
 
-                    ${tab === 'flashcard' ? `
+                    ${tab === 'flashcard' ? (() => {
+                        const len = Math.max(1, dailyTopic.cards.length);
+                        const idx = Math.max(0, Math.min(len - 1, state.flashcardIdx || 0));
+                        const card = dailyTopic.cards[idx];
+                        const flipped = !!state.flashcardFlipped;
+                        const frontLines = String(card.front || '').split(/\r?\n/);
+                        const hasSeparateHeading = !isTopicFc && frontLines.length > 1 && frontLines[0].trim().length > 0;
+                        const rawHeading = hasSeparateHeading ? frontLines[0].trim() : dailyTopic.topic;
+                        const displayHeading = String(rawHeading || '').replace(/^[০-৯0-9]+\s*[.)।:-]\s*/, '').trim() || rawHeading;
+                        const rawFront = hasSeparateHeading ? frontLines.slice(1).join('\n').trim() : String(card.front || '');
+                        const displayFront = isTopicFc ? (rawFront.replace(/^[০-৯0-9]+\s*[.)।:-]\s*/, '').trim() || rawFront) : rawFront;
+                        const hasArabic = /[\u0600-\u06FF]/.test(displayFront);
+                        const playActive = !!(state.flashcardAutoPlay || state.flashcardSpeaking);
+                        return `
                         <div class="space-y-3 py-1">
                             <div class="text-center space-y-0.5">
-                                ${(fcMode === 'iman_amol' || fcMode === 'muamalat') ? '<span class="text-[11px] font-bold text-emerald-700 block">আজকের বিষয়</span>' : ''}
-                                <h3 class="text-base sm:text-lg font-bold text-neutral-900">${esc(dailyTopic.topic)}</h3>
+                                <h3 class="text-base sm:text-lg font-bold text-neutral-900">${esc(displayHeading)}</h3>
                             </div>
-                            ${(() => {
-                                const len = Math.max(1, dailyTopic.cards.length);
-                                const idx = Math.max(0, Math.min(len - 1, state.flashcardIdx || 0));
-                                const card = dailyTopic.cards[idx];
-                                const flipped = !!state.flashcardFlipped;
-                                return `
-                                    <div onclick="handleFlashcardTap(event)" class="clean-card fc-animate cursor-pointer select-none rounded-2xl p-6 sm:p-8 min-h-[210px] flex flex-col items-center justify-center text-center transition-all duration-300 ease-out hover:shadow-md active:scale-[0.99] ${flipped ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white'}">
-                                        ${!flipped ? `
-                                            <p class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed whitespace-pre-line">${esc(card.front)}</p>
-                                        ` : `
-                                            <p class="text-sm sm:text-base font-medium text-neutral-900 leading-relaxed whitespace-pre-line text-left w-full max-w-xl">${esc(card.back)}</p>
-                                            <span class="mt-3 text-[11px] font-bold text-emerald-800">${esc(card.ref)}</span>
-                                        `}
+                            <div onclick="handleFlashcardTap(event)" class="fc-scene cursor-pointer select-none">
+                                <div id="fcCardInner" class="fc-card-inner ${flipped ? 'is-flipped' : ''}">
+                                    <div class="fc-card-face fc-card-front shadow-xs hover:shadow-md transition-shadow">
+                                        <p class="${hasArabic ? 'fc-arabic-text text-neutral-900' : 'text-base sm:text-lg font-bold text-neutral-900 leading-relaxed'} whitespace-pre-line">${esc(displayFront)}</p>
                                     </div>
-                                    <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
-                                        ${dailyTopic.cards.map((_, i) => `
-                                            <button type="button" onclick="setFlashcardIdx(${i})" aria-label="কার্ড ${bnNum(i + 1)}" class="h-2.5 rounded-full transition-all duration-300 ${idx === i ? 'w-6 bg-emerald-600' : 'w-2.5 bg-emerald-200 hover:bg-emerald-400'}"></button>
-                                        `).join('')}
-                                        <button id="fcPlayBtn" type="button" onclick="toggleFlashcardVoice()" aria-label="${state.flashcardSpeaking ? 'সাউন্ড বন্ধ করুন' : 'সাউন্ড চালু করুন'}" class="w-8 h-8 rounded-full flex items-center justify-center transition ${state.flashcardSpeaking ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'}">
-                                            <i id="fcPlayIcon" class="fa-solid ${state.flashcardSpeaking ? 'fa-pause' : 'fa-play'} text-xs ${state.flashcardSpeaking ? '' : 'ml-0.5'}"></i>
-                                        </button>
+                                    <div class="fc-card-face fc-card-back shadow-xs hover:shadow-md transition-shadow">
+                                        <p class="text-sm sm:text-base font-medium text-neutral-900 leading-relaxed whitespace-pre-line text-left w-full max-w-xl">${esc(card.back)}</p>
+                                        <span class="mt-3 text-[11px] font-bold text-emerald-800">${esc(card.ref)}</span>
                                     </div>
-                                    ${(fcMode === 'iman_amol' || fcMode === 'muamalat') ? (() => {
-                                        const topicList = fcMode === 'muamalat' ? MUAMALAT_TOPICS : IMAN_AMOL_TOPICS;
-                                        const activeTIdx = dailyTopic.topicIdx ?? 0;
-                                        return `
-                                            <div class="pt-3 flex items-center justify-center gap-2 flex-wrap">
-                                                ${topicList.map((tp, ti) => `
-                                                    <button type="button" onclick="selectFlashcardTopic(${ti})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${activeTIdx === ti ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white hover:bg-emerald-50 text-neutral-800 border-neutral-200'}">
-                                                        <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${activeTIdx === ti ? 'bg-white text-emerald-700' : 'bg-emerald-50 text-emerald-700'}">${bnNum(ti + 1)}</span>
-                                                        <span>${esc(tp.topic)}</span>
-                                                    </button>
-                                                `).join('')}
-                                            </div>
-                                        `;
-                                    })() : ''}
-                                `;
-                            })()}
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                                ${dailyTopic.cards.map((_, i) => `
+                                    <button type="button" onclick="setFlashcardIdx(${i})" aria-label="কার্ড ${bnNum(i + 1)}" class="h-2.5 rounded-full transition-all duration-300 ${idx === i ? 'w-6 bg-emerald-600' : 'w-2.5 bg-emerald-200 hover:bg-emerald-400'}"></button>
+                                `).join('')}
+                                <button id="fcPlayBtn" type="button" onclick="toggleFlashcardVoice()" aria-label="${playActive ? 'সাউন্ড বন্ধ করুন' : 'সাউন্ড চালু করুন'}" class="w-8 h-8 rounded-full flex items-center justify-center transition ${playActive ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'}">
+                                    <i id="fcPlayIcon" class="fa-solid ${playActive ? 'fa-pause' : 'fa-play'} text-xs ${playActive ? '' : 'ml-0.5'}"></i>
+                                </button>
+                            </div>
                         </div>
-                    ` : ''}
+                        `;
+                    })() : ''}
                 </main>
             `;
         }
@@ -7653,13 +7984,14 @@
                         </summary>
                         <div class="p-5 space-y-3 border-t border-neutral-100">
                             <form onsubmit="handleAddOtherChannel(event)" class="space-y-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                                     <select id="otherChannelType" onchange="onOtherChannelTypeChange()" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white font-bold text-neutral-800 focus:border-emerald-600 focus:outline-none">
                                         <option value="custom" selected>নিজস্ব (বৈঠকখানা দূরদর্শনের মতো)</option>
                                         <option value="youtube_live">ইউটিউব সরাসরি</option>
                                         <option value="m3u8">সম্প্রচার ঠিকানা (M3U8)</option>
                                     </select>
                                     <input type="text" id="otherChannelName" required placeholder="নতুন চ্যানেলের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                    <input type="text" id="otherChannelSubmenu" placeholder="সাবমেনু / ধরন (যেমন: বাচ্চা, নিউজ, ডকুমেন্টারি)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                     <input type="url" id="otherChannelLogo" placeholder="লোগো ছবির ঠিকানা (ঐচ্ছিক)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                 </div>
                                 <div class="flex gap-2 items-start">
@@ -7676,6 +8008,7 @@
                                         <div class="flex items-center gap-1.5 ${ch.hidden ? 'bg-neutral-100 border-neutral-300 opacity-80' : 'bg-white border-neutral-200'} border px-3 py-1.5 rounded-full">
                                             ${renderTvChannelAvatar(ch, "w-6 h-6", "text-[10px]")}
                                             <span class="text-xs font-bold text-neutral-900">${esc(ch.name)}</span>
+                                            ${ch.submenu ? `<span class="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded-full">${esc(ch.submenu)}</span>` : ''}
                                             <span class="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded-full">${ctLabel}</span>
                                             ${ch.hidden ? `<span class="text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-full">লুকানো</span>` : ''}
                                             ${idx > 0 ? `<button type="button" onclick="moveOtherChannel(${idx}, -1)" title="সামনে নিন" class="text-neutral-600 hover:text-neutral-900 text-[10px] px-0.5"><i class="fa-solid fa-arrow-left"></i></button>` : ''}
@@ -7702,8 +8035,9 @@
                             </div>
                         </summary>
                         <div class="p-5 space-y-3 border-t border-neutral-100">
-                            <form onsubmit="handleAddEssentialSite(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
+                            <form onsubmit="handleAddEssentialSite(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
                                 <input type="text" id="essentialSiteName" required placeholder="সাইটের নাম" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
+                                <input type="text" id="essentialSiteSubmenu" placeholder="সাবমেনু / বিভাগ (ঐচ্ছিক)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                 <input type="url" id="essentialSiteLogo" placeholder="লোগো ঠিকানা (ঐচ্ছিক)" class="px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
                                 <div class="flex gap-2">
                                     <input type="url" id="essentialSiteUrl" required placeholder="https://example.com" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs bg-white focus:border-emerald-600 focus:outline-none">
@@ -7716,6 +8050,7 @@
                                         <div class="flex items-center gap-1.5 bg-white border border-neutral-200 px-3 py-1.5 rounded-full">
                                             <img src="${safeUrl(s.logoUrl || getSiteFaviconUrl(s.url))}" alt="${esc(s.name)}" class="w-6 h-6 rounded-full object-cover border border-emerald-300">
                                             <span class="text-xs font-bold text-neutral-900">${esc(s.name)}</span>
+                                            ${s.submenu ? `<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-full">${esc(s.submenu)}</span>` : ''}
                                             ${idx > 0 ? `<button type="button" onclick="moveEssentialSite(${idx}, -1)" title="সামনে নিন" class="text-neutral-600 hover:text-neutral-900 text-[10px] px-0.5"><i class="fa-solid fa-arrow-left"></i></button>` : ''}
                                             ${idx < arr.length - 1 ? `<button type="button" onclick="moveEssentialSite(${idx}, 1)" title="পিছনে নিন" class="text-neutral-600 hover:text-neutral-900 text-[10px] px-0.5"><i class="fa-solid fa-arrow-right"></i></button>` : ''}
                                             <button type="button" onclick="editEssentialSite('${esc(s.id)}')" class="text-emerald-700 text-xs px-1"><i class="fa-solid fa-pen"></i></button>
@@ -7757,6 +8092,7 @@
                                             <div class="inline-flex items-center gap-1 flex-shrink-0">
                                                 ${idx > 0 ? `<button type="button" onclick="moveDriveBook(${idx}, -1)" title="উপরে নিন" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>` : ''}
                                                 ${idx < arr.length - 1 ? `<button type="button" onclick="moveDriveBook(${idx}, 1)" title="নিচে নিন" class="w-6 h-6 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 flex items-center justify-center"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>` : ''}
+                                                <button type="button" onclick="editDriveBook('${esc(b.id)}')" title="এডিট করুন" class="text-emerald-700 hover:text-emerald-900 px-1.5"><i class="fa-solid fa-pen"></i></button>
                                                 <button type="button" onclick="deleteDriveBook('${esc(b.id)}')" class="text-rose-600 hover:text-rose-800 px-1.5"><i class="fa-solid fa-trash-can"></i></button>
                                             </div>
                                         </div>
@@ -8049,6 +8385,7 @@
             if (!state.currentUser?.isEditor) return;
             const channelType = document.getElementById('otherChannelType')?.value || 'custom';
             const name = (document.getElementById('otherChannelName')?.value || '').trim();
+            const submenu = (document.getElementById('otherChannelSubmenu')?.value || '').trim();
             const logoUrl = (document.getElementById('otherChannelLogo')?.value || '').trim();
             const rawStream = (document.getElementById('otherChannelUrl')?.value || '').trim();
             if (!name || !rawStream) return;
@@ -8059,6 +8396,7 @@
             const nextChannels = [...(state.tvChannels || []), {
                 id: 'ch_' + Date.now(),
                 name,
+                ...(submenu ? { submenu } : {}),
                 channelType,
                 logoUrl,
                 streamUrl,
@@ -8072,6 +8410,7 @@
                 }, { merge: true });
                 state.tvChannels = nextChannels;
                 document.getElementById('otherChannelName').value = '';
+                if (document.getElementById('otherChannelSubmenu')) document.getElementById('otherChannelSubmenu').value = '';
                 document.getElementById('otherChannelLogo').value = '';
                 document.getElementById('otherChannelUrl').value = '';
                 showToast('নতুন টিভি চ্যানেল যুক্ত হয়েছে!');
@@ -8149,6 +8488,9 @@
 
         async function deleteOtherChannel(channelId) {
             if (!state.currentUser?.isEditor) return;
+            const ch = (state.tvChannels || []).find(c => c.id === channelId);
+            const ok = await showConfirmModal(`"${ch ? ch.name : 'এই'}" চ্যানেলটি মুছে ফেলবেন?`, 'হ্যাঁ, মুছুন');
+            if (!ok) return;
             const nextChannels = (state.tvChannels || []).filter(c => c.id !== channelId);
             try {
                 await db.collection('config').doc('television').set({
@@ -8422,6 +8764,8 @@
             if (!ch) return;
             const name = await showPromptModal({ title: 'চ্যানেলের নাম', defaultValue: ch.name, confirmLabel: 'পরবর্তী' });
             if (name === null || !name.trim()) return;
+            const submenu = await showPromptModal({ title: 'সাবমেনু / ধরন (ঐচ্ছিক, যেমন: বাচ্চা, নিউজ, ডকুমেন্টারি)', defaultValue: ch.submenu || '', confirmLabel: 'পরবর্তী' });
+            if (submenu === null) return;
             const logoUrl = await showPromptModal({ title: 'লোগো ছবির ঠিকানা (ঐচ্ছিক)', defaultValue: ch.logoUrl || '', confirmLabel: 'পরবর্তী' });
             if (logoUrl === null) return;
             const rawStream = await showPromptModal({ title: 'YouTube / Stream ঠিকানা', defaultValue: ch.streamUrl || '', confirmLabel: 'আপডেট' });
@@ -8430,7 +8774,7 @@
             showToast('চ্যানেল আপডেট হচ্ছে...');
             const streamUrl = chType === 'm3u8' ? rawStream.trim() : await resolveCustomTvLinks(rawStream.trim());
             const customSchedule = chType === 'custom' ? await buildCustomChannelSchedule(streamUrl) : (ch.customSchedule || []);
-            const nextChannels = (state.tvChannels || []).map(c => c.id === channelId ? { ...c, name: name.trim(), logoUrl: logoUrl.trim(), streamUrl, ...(chType === 'custom' ? { customSchedule } : {}) } : c);
+            const nextChannels = (state.tvChannels || []).map(c => c.id === channelId ? { ...c, name: name.trim(), submenu: submenu.trim(), logoUrl: logoUrl.trim(), streamUrl, ...(chType === 'custom' ? { customSchedule } : {}) } : c);
             try {
                 await db.collection('config').doc('television').set({ channels: nextChannels, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.tvChannels = nextChannels;
@@ -8443,6 +8787,7 @@
             event.preventDefault();
             if (!state.currentUser?.isEditor) return;
             const name = (document.getElementById('essentialSiteName')?.value || '').trim();
+            const submenu = (document.getElementById('essentialSiteSubmenu')?.value || '').trim();
             let logoUrl = (document.getElementById('essentialSiteLogo')?.value || '').trim();
             const url = (document.getElementById('essentialSiteUrl')?.value || '').trim();
             if (!name || !url) return;
@@ -8450,11 +8795,12 @@
                 const prev = await fetchLinkPreview(url).catch(() => null);
                 logoUrl = (prev && prev.favicon) ? prev.favicon : getSiteFaviconUrl(url);
             }
-            const nextSites = [...(state.essentialSites || []), { id: 'site_' + Date.now(), name, logoUrl, url }];
+            const nextSites = [...(state.essentialSites || []), { id: 'site_' + Date.now(), name, ...(submenu ? { submenu } : {}), logoUrl, url }];
             try {
                 await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.essentialSites = nextSites;
                 document.getElementById('essentialSiteName').value = '';
+                if (document.getElementById('essentialSiteSubmenu')) document.getElementById('essentialSiteSubmenu').value = '';
                 document.getElementById('essentialSiteLogo').value = '';
                 document.getElementById('essentialSiteUrl').value = '';
                 showToast('প্রয়োজনীয় সাইট যুক্ত হয়েছে!');
@@ -8468,12 +8814,14 @@
             if (!s) return;
             const name = await showPromptModal({ title: 'সাইটের নাম', defaultValue: s.name, confirmLabel: 'পরবর্তী' });
             if (name === null || !name.trim()) return;
+            const submenu = await showPromptModal({ title: 'সাবমেনু / বিভাগ (ঐচ্ছিক)', defaultValue: s.submenu || '', confirmLabel: 'পরবর্তী' });
+            if (submenu === null) return;
             const url = await showPromptModal({ title: 'সাইটের ঠিকানা', defaultValue: s.url, confirmLabel: 'পরবর্তী' });
             if (url === null || !url.trim()) return;
             const logoUrl = await showPromptModal({ title: 'লোগো ঠিকানা (খালি রাখলে অটো)', defaultValue: s.logoUrl || '', confirmLabel: 'আপডেট' });
             if (logoUrl === null) return;
             const finalLogo = logoUrl.trim() || getSiteFaviconUrl(url.trim());
-            const nextSites = (state.essentialSites || []).map(x => x.id === siteId ? { ...x, name: name.trim(), url: url.trim(), logoUrl: finalLogo } : x);
+            const nextSites = (state.essentialSites || []).map(x => x.id === siteId ? { ...x, name: name.trim(), submenu: submenu.trim(), url: url.trim(), logoUrl: finalLogo } : x);
             try {
                 await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 state.essentialSites = nextSites;
@@ -8484,6 +8832,9 @@
 
         async function deleteEssentialSite(siteId) {
             if (!state.currentUser?.isEditor) return;
+            const s = (state.essentialSites || []).find(x => x.id === siteId);
+            const ok = await showConfirmModal(`"${s ? s.name : 'এই'}" সাইটটি মুছে ফেলবেন?`, 'হ্যাঁ, মুছুন');
+            if (!ok) return;
             const nextSites = (state.essentialSites || []).filter(x => x.id !== siteId);
             try {
                 await db.collection('config').doc('television').set({ essentialSites: nextSites, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
@@ -8517,8 +8868,35 @@
             } catch (e) { showToast('বই যুক্ত করা যায়নি।', true); }
         }
 
+        async function editDriveBook(bookId) {
+            if (!state.currentUser?.isEditor) return;
+            const b = (state.driveBooks || []).find(x => x.id === bookId);
+            if (!b) return;
+            const title = await showPromptModal({ title: 'বইয়ের নাম', defaultValue: b.title || '', confirmLabel: 'পরবর্তী' });
+            if (title === null || !title.trim()) return;
+            const submenu = await showPromptModal({ title: 'সাবমেনু / বিভাগ (ঐচ্ছিক)', defaultValue: b.submenu || '', confirmLabel: 'পরবর্তী' });
+            if (submenu === null) return;
+            const url = await showPromptModal({ title: 'গুগল ড্রাইভ / PDF ঠিকানা', defaultValue: b.url || '', confirmLabel: 'আপডেট' });
+            if (url === null || !url.trim()) return;
+            const isPdfOrDrive = /\.pdf(\?|#|$)/i.test(url.trim()) || /drive\.google\.com|docs\.google\.com/i.test(url.trim());
+            if (!isPdfOrDrive) {
+                showToast('কেবল বই (পিডিএফ) বা গুগল ড্রাইভের ঠিকানা দিন।', true);
+                return;
+            }
+            const nextBooks = (state.driveBooks || []).map(x => x.id === bookId ? { ...x, title: title.trim(), submenu: submenu.trim(), url: url.trim() } : x);
+            try {
+                await db.collection('config').doc('television').set({ driveBooks: nextBooks, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                state.driveBooks = nextBooks;
+                showToast('বই আপডেট হয়েছে!');
+                render();
+            } catch (e) { showToast('আপডেট করা যায়নি।', true); }
+        }
+
         async function deleteDriveBook(bookId) {
             if (!state.currentUser?.isEditor) return;
+            const b = (state.driveBooks || []).find(x => x.id === bookId);
+            const ok = await showConfirmModal(`"${b ? b.title : 'এই'}" বইটি মুছে ফেলবেন?`, 'হ্যাঁ, মুছুন');
+            if (!ok) return;
             const nextBooks = (state.driveBooks || []).filter(b => b.id !== bookId);
             try {
                 await db.collection('config').doc('television').set({ driveBooks: nextBooks, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
@@ -9000,7 +9378,7 @@
         }
 
         function maybeAutoPopTv() {
-            if (state.currentView === 'television' && state.windowTab === 'tv' && !tvLivePaused && getActiveTvPlayback()) {
+            if (state.currentView === 'television' && state.windowTab === 'tv' && !tvLivePaused && !tvMiniDismissed && getActiveTvPlayback()) {
                 tvMini = true;
                 tvMinimized = false;
                 stopAllMediaExcept('tv');
@@ -9014,6 +9392,7 @@
                 view = 'login';
             }
             if (view === 'about') view = 'home';
+            state.flashcardAutoPlay = false;
             stopFlashcardVoice();
             if (view !== 'television') maybeAutoPopTv();
             clearFlashcardTimer();
