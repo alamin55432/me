@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বৈঠকখানা — বই ও PDF রিডার</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://i.ytimg.com">
+    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
+    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+    <script>
+        window.BK_PAGE = { view: 'television', tab: 'books', file: 'books.html' };
+    </script>
+</head>
+<body class="bg-white text-neutral-900 antialiased min-h-screen">
+
+    <div id="app" class="min-h-screen flex flex-col"></div>
+    <div id="tvDock" style="position:absolute;display:none;z-index:30;top:0;left:0" class="rounded-2xl overflow-hidden bg-black"></div>
+
+    <div id="bk-offline-bar" role="status" aria-live="polite">
+        <span id="bk-offline-dot" class="bk-dot offline"></span>
+        <span id="bk-offline-text">অফলাইন · ক্যাশ থেকে দেখানো হচ্ছে</span>
+        <span id="bk-pending-badge" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:9999px;padding:1px 7px;font-size:10px;font-weight:700;"></span>
+        <button type="button" id="bk-sync-now-btn" class="bk-sync-btn" style="display:none;" onclick="window.BoithokOffline && window.BoithokOffline.flushQueue()">সিঙ্ক</button>
+    </div>
+
+    <script src="assets/app.js"></script>
+    <script src="assets/offline.js"></script>
+    <script src="assets/enhancements.js"></script>
+    <script src="assets/multipage.js"></script>
+</body>
+</html>
